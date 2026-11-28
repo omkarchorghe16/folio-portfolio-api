@@ -172,23 +172,21 @@ script and this `application-k8s.env`. Behind the UI's nginx all calls are same-
 
 ## CI/CD (GitHub Actions)
 
-`.github/workflows/ci-cd.yml` matches the folio-market-feed-svc pipeline and runs on every push, pull request and
-manual run:
+`.github/workflows/ci-cd.yml` matches the folio-market-feed-svc and folio-pro-ui pipelines and runs on every push,
+pull request and manual run:
 
 | Job | Runs on | Does |
 |---|---|---|
 | Build | every run | `mvn -DskipTests package` |
 | Tests and Docker image | every run | `mvn package` (all tests, H2, no database) and `docker build`; uploads the Surefire reports |
-| Publish image to GHCR | pushes to `main`, manual runs | builds and pushes `ghcr.io/omkarchorghe16/folio-portfolio-api:<sha>` and `:latest` |
-| Deploy to Kubernetes | only when enabled (below) | applies `k8s/` with the published image to the `dev` namespace |
+| Publish image to GHCR | pushes to `main`, manual runs | pushes `ghcr.io/omkarchorghe16/folio-portfolio-api:<sha>` and `:latest` to the GitHub Container Registry |
+| Deploy to dev (Docker Desktop Kubernetes) | pushes to `main` and manual runs on `main`, once enabled | on the self-hosted runner on the Mac: builds the image, updates the `folio-pro-secrets` Secret from the repository secret `APP_SECRETS_ENV` (the `KEY=value` lines of `application-k8s.env`) when set, otherwise keeps the one `scripts/deploy-local-k8s.sh` created, applies `k8s/` to namespace `dev` and waits for the rollout |
 
-Deployment is off by default: GitHub's runners cannot reach Docker Desktop on a Mac, so local clusters are deployed
-with `scripts/deploy-local-k8s.sh`. To deploy to a remote cluster, add under **Settings → Secrets and variables →
-Actions** the variable `KUBE_DEPLOY_ENABLED` = `true`, the secret `KUBE_CONFIG` (kubeconfig contents with permission to
-manage the `dev` namespace) and the secret `APP_SECRETS_ENV` (the same `KEY=value` lines as `application-k8s.env`:
-`POSTGRES_URL`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, optionally `FRONTEND_ORIGIN`). The job fails with a message if
-a secret is missing. The cluster must be able to pull the GHCR image (public package or an image pull secret), and
-`POSTGRES_URL` must point at a database it can reach.
+The deploy job runs on a GitHub Actions runner installed on the Mac (label `folio-dev`), because GitHub's own machines
+cannot reach Docker Desktop. It is skipped until the repository variable `KUBE_DEPLOY_ENABLED` is `true`, and it never
+runs for pull requests. It uses the same names as `scripts/deploy-local-k8s.sh`, so local deploys work as before. The
+one-time setup for all three repositories (fork pull request approval, runner install, the variable) is in the
+folio-pro-ui README, section "Deploy from GitHub to Docker Desktop (dev)".
 
 ## Engineering conventions
 
