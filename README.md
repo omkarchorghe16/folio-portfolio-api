@@ -156,11 +156,16 @@ values reachable from Docker Desktop Kubernetes (for a Mac-hosted PostgreSQL ins
 `POSTGRES_URL=jdbc:postgresql://host.docker.internal:5432/folio_pro`), and deploy with:
 
 ```bash
-docker build -t folio-pro-api:local .
+tag="local-$(date +%Y%m%d%H%M%S)"
+docker build -t "folio-pro-api:$tag" .
 # Store POSTGRES_URL, POSTGRES_USER, POSTGRES_PASSWORD, and FRONTEND_ORIGIN in
 # application-k8s.env (KEY=value, one per line); this file is ignored by git.
-bash scripts/deploy-local-k8s.sh local
+bash scripts/deploy-local-k8s.sh "$tag"
 ```
+
+Use a new tag for every build: the cluster can keep running its cached copy of a reused tag.
+The Deployment uses the `Recreate` strategy and at most 5 database connections: the old pod stops before the new
+one starts, so the service is briefly unavailable on each deploy.
 
 Set `APP_SECRETS_FILE` to use a different env file. The script refuses to deploy unless the active
 Kubernetes context is `docker-desktop`, the image exists locally, and the env file is present. It

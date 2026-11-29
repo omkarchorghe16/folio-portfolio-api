@@ -5,6 +5,11 @@ metadata:
   namespace: dev
 spec:
   replicas: 1
+  # Stop the old pod before starting the new one: it frees its database connections. The API is
+  # unavailable until the new pod is ready. rollingUpdate: null clears the default on an existing Deployment.
+  strategy:
+    type: Recreate
+    rollingUpdate: null
   selector:
     matchLabels:
       app: folio-pro-api
@@ -23,6 +28,9 @@ spec:
           env:
             - name: SERVER_PORT
               value: "8081"
+            # PostgreSQL on the Mac is shared (max 100 connections by default), so keep this service's pool small.
+            - name: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+              value: "5"
           envFrom:
             - secretRef:
                 name: folio-pro-secrets
