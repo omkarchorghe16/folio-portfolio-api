@@ -302,6 +302,9 @@ reported as 404.
 | `DELETE /api/v1/watchlists/india/{id}/items/{symbol}?userId=1` | Deletes one stock from `watchlist_items_india`; symbol matched case-insensitively. **204**, or 404 if the list or symbol is not found |
 | `POST /api/v1/watchlists/us/{id}/items?userId=1` | Same as the India add, into `watchlist_items_usa` |
 | `DELETE /api/v1/watchlists/us/{id}/items/{symbol}?userId=1` | Same as the India delete, from `watchlist_items_usa` |
+| `PUT /api/v1/watchlists/{us\|india}/favorite-symbols/{symbol}?userId=1` | Body `{"isFavorite": true\|false}`. Updates `is_favorite` for that symbol in all of the user's rows of `watchlist_items_usa` / `watchlist_items_india`. 204; 404 when no list has it |
+
+Unknown paths answer `404` and wrong methods `405`.
 
 `userId` defaults to 1. Symbols match `[A-Za-z0-9.&$-]{1,15}`, so `M&M`, `BRK.B` and `ABR$D` are
 valid; URL-encode `&` and `$` in the path (`M%26M`).

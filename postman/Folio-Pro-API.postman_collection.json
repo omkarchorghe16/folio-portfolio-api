@@ -324,6 +324,43 @@
           }
         },
         {
+          "name": "Mark stock as favorite (star)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"isFavorite\": true}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/watchlists/us/favorite-symbols/AAPL?userId={{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "watchlists",
+                "us",
+                "favorite-symbols",
+                "AAPL"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            },
+            "description": "Stars a stock in all of the user's watchlists of that market. 404 if none has it."
+          }
+        },
+        {
           "name": "Mark watchlist as favorite (star)",
           "request": {
             "method": "PATCH",

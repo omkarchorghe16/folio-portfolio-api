@@ -6,11 +6,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -73,6 +75,19 @@ public class ApiExceptionHandler {
         return ResponseEntity.status(exception.getStatusCode()).body(new ApiError(
                 Instant.now(), exception.getStatusCode().value(), exception.getStatusCode().toString(),
                 exception.getReason(), Map.of()));
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    ResponseEntity<ApiError> unknownPath(NoResourceFoundException exception, HttpServletRequest request) {
+        logClientFailure(HttpStatus.NOT_FOUND.value(), "unknown path", request);
+        return response(HttpStatus.NOT_FOUND, "No such endpoint", Map.of());
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    ResponseEntity<ApiError> wrongMethod(HttpRequestMethodNotSupportedException exception,
+                                         HttpServletRequest request) {
+        logClientFailure(HttpStatus.METHOD_NOT_ALLOWED.value(), "method not allowed", request);
+        return response(HttpStatus.METHOD_NOT_ALLOWED, "Method not allowed for this endpoint", Map.of());
     }
 
     @ExceptionHandler(Exception.class)

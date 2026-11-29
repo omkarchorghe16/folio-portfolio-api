@@ -44,6 +44,7 @@ See [docs/API_ENDPOINTS.md](docs/API_ENDPOINTS.md) for a per-endpoint reference,
 | DELETE | `/watchlists/india/{id}/items/{symbol}?userId=1` | Remove one stock from an India watchlist owned by the user (204). 404 for a USA list, another user's list, or a symbol not in the list |
 | POST | `/watchlists/us/{id}/items?userId=1` | Same as the India bulk-add, into `watchlist_items_usa`; 404 for an India list or another user's list |
 | DELETE | `/watchlists/us/{id}/items/{symbol}?userId=1` | Remove one stock from a USA watchlist owned by the user (204); 404 otherwise |
+| PUT | `/watchlists/{us\|india}/favorite-symbols/{symbol}?userId=1` | `{"isFavorite": true}`: star or un-star a stock in all of the user's watchlists of that market (204); 404 if none has it |
 | GET | `/users/{userId}/portfolio-entries/{market}/summary` | Totals, per-asset lines and allocation of the latest recorded month, and every month's totals |
 | GET, PUT | `/users/{userId}/portfolio-entries/{market}/months/{yyyy-MM}` | One month's invested amount and value per asset type. GET suggests the latest earlier month when the month is not saved and lists the user's asset types; PUT replaces the month and, with the optional `assetTypes` and `subAssetTypes`, adds, renames, hides or shows asset types and their sub asset types in the same transaction |
 | GET, POST | `/users/{userId}/stock-holdings/{market}` | List / add held stocks and ETFs (201; 409 if already held) |

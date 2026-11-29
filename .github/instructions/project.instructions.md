@@ -13,7 +13,9 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   `repository` and `model` (JPA), `dto` (transport types), `exception/ApiExceptionHandler` (error
   mapping), `config/LoggingAspect` (controller/service logging).
 - Match `PortfolioController` / `PortfolioService` and `WatchlistController` / `WatchlistService`.
-  Tests: `ApiIntegrationTest`, `WatchlistColumnPreferencesIntegrationTest`, `LoggingAspectTest`.
+  Tests: `ApiIntegrationTest`, `WatchlistColumnPreferencesIntegrationTest`, `LoggingAspectTest`,
+  `RequestLoggingFilterTest`,
+  `FavoriteStockAndErrorIntegrationTest`.
 - The project does not use Lombok; write constructors and loggers explicitly.
 
 ## Naming exceptions
@@ -44,6 +46,7 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 
 - `LoggingAspect` logs start/completion and duration of public controller and service methods with
   HTTP method and sanitized path; do not add per-method logs.
+- Unknown paths answer 404 and wrong methods 405; the catch-all handler is for unexpected errors only.
 - `ApiExceptionHandler` logs handled 4xx without payloads (validation: field names) and 5xx with stack traces.
 - `config/RequestLoggingFilter` logs each request once with status and duration, and puts the `requestId` MDC
   value (the `X-Request-ID` header) on every line of the request.
@@ -63,6 +66,8 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 - Docker Compose (`docker compose up --build -d`, reads `.env`) runs only the app, which connects
   to PostgreSQL on the Mac host through `host.docker.internal:5432`. The `Dockerfile` is multi-stage and
   builds the jar itself. `k8s/` and `scripts/deploy-local-k8s.sh` are optional, Docker Desktop only.
+- `k8s/deployment.yaml` uses the `Recreate` strategy (frees database connections before the new pod starts) and at
+  most 5 database connections.
 - `.github/workflows/ci-cd.yml` tests and builds the image on every push and pull request, publishes it to GHCR
   from `main`, and deploys to Docker Desktop Kubernetes through the self-hosted Mac runner (label `folio-dev`) when
   the repository variable `KUBE_DEPLOY_ENABLED` is `true`; optional secret `APP_SECRETS_ENV`.

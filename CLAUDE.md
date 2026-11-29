@@ -31,7 +31,7 @@ It loads the project rules, which live in `.github/` and are shared with GitHub 
 
 `controller` (HTTP) → `service` (use cases, transactions) → `repository` / `model` (JPA).
 DTOs are in `dto`, error mapping in `exception/ApiExceptionHandler`, and controller/service logging
-in `config/LoggingAspect`.
+in `config/LoggingAspect` and `config/RequestLoggingFilter` (request ID and status).
 
 ## Commands
 
@@ -43,6 +43,8 @@ docker compose up --build -d                     # app only (PostgreSQL on the h
 
 ## Things to know
 
+- Dev environment: a push to `main` deploys to Docker Desktop Kubernetes (`dev`). Logs:
+  http://localhost:3000/d/folio-logs; start everything from `../folio-pro-ui` (its README has the command table).
 - Flyway owns the schema (`src/main/resources/db/migration`) and Hibernate only validates it. Add a
   new `V<n>__*.sql` for every schema change, never edit an applied one, and mirror it in
   `src/test/resources/test-schema.sql`.

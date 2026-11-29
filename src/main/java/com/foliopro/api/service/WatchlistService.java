@@ -200,6 +200,23 @@ public class WatchlistService {
         deleteItem(item);
     }
 
+    /**
+     * Stars or un-stars a stock of one market for a user: sets is_favorite on that symbol in all of the user's
+     * watchlists of the market. 404 when none of them has it.
+     */
+    @Transactional
+    public void setStockFavorite(String market, long userId, String symbol, boolean isFavorite) {
+        String normalized = normalizeSymbol(symbol);
+        List<? extends WatchlistItemEntity> items = WatchlistMarket.US.equals(WatchlistMarket.normalize(market))
+                ? usaItemRepository.findByWatchlistUserIdAndSymbol(userId, normalized)
+                : indiaItemRepository.findByWatchlistUserIdAndSymbol(userId, normalized);
+        if (items.isEmpty()) {
+            throw new NoSuchElementException(ITEM_NOT_FOUND);
+        }
+        // The entities are managed, so the change is saved when the transaction ends.
+        items.forEach(item -> item.setFavorite(isFavorite));
+    }
+
     // ---- Helpers ----
 
     /** A watchlist of the given market owned by {@code userId}; anything else is reported as not found. */

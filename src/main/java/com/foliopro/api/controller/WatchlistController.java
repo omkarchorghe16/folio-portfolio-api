@@ -77,6 +77,19 @@ public class WatchlistController {
         return watchlistService.setWatchlistFavorite(id, userId, request.isFavorite());
     }
 
+    @Operation(summary = "Mark or unmark a stock as favorite",
+            description = "market is us or india. Sets is_favorite on the symbol in every watchlist of that market "
+                    + "owned by userId (defaults to 1). Returns 204, or 404 if none of those watchlists has it.")
+    @PutMapping("/{market:us|india}/favorite-symbols/{symbol}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void setStockFavorite(
+            @PathVariable String market,
+            @PathVariable @Pattern(regexp = SYMBOL_PATTERN) String symbol,
+            @RequestParam(defaultValue = "1") @Positive long userId,
+            @Valid @RequestBody WatchlistFavoriteRequest request) {
+        watchlistService.setStockFavorite(market, userId, symbol, request.isFavorite());
+    }
+
     @Operation(summary = "Delete a watchlist", description = "Deletes the watchlist and its items.")
     @DeleteMapping("/{id}")
     public void deleteWatchlist(@PathVariable @Positive long id) {
