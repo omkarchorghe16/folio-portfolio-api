@@ -14,6 +14,7 @@ pages, `/watchlists/us` and `/watchlists/india`. Both call this service directly
 - `GET /watchlists/export?market=US|India&userId=1&watchlistId=…` for "Export CSV".
 - `POST`/`DELETE /watchlists/us/{id}/items` and `/watchlists/india/{id}/items` to add and remove stocks.
 - `GET`/`PUT /users/1/watchlist-column-preferences` for "Edit columns".
+- `GET`/`PUT /users/1/favorite-sectors/{us|india}` for the stars on the Sectors page.
 
 Prices, market cap and fundamentals are **not** stored here. The UI loads them per symbol from
 `folio-market-feed-svc` (port 8082): FMP profiles for US, Tapetide profiles for India.
@@ -49,6 +50,8 @@ See [docs/API_ENDPOINTS.md](docs/API_ENDPOINTS.md) for a per-endpoint reference,
 | GET, PUT | `/users/{userId}/portfolio-entries/{market}/months/{yyyy-MM}` | One month's invested amount and value per asset type. GET suggests the latest earlier month when the month is not saved and lists the user's asset types; PUT replaces the month and, with the optional `assetTypes` and `subAssetTypes`, adds, renames, hides or shows asset types and their sub asset types in the same transaction |
 | GET, POST | `/users/{userId}/stock-holdings/{market}` | List / add held stocks and ETFs (201; 409 if already held) |
 | PUT, DELETE | `/users/{userId}/stock-holdings/{market}/{id}` | Change quantity, average cost and sector / remove (204) |
+| GET | `/users/{userId}/favorite-sectors/{market}` | IDs of the user's favorite research sectors (`us` or `india`) |
+| PUT | `/users/{userId}/favorite-sectors/{market}/{sectorId}` | `{"isFavorite": true}`: add or remove a favorite sector (204; repeating it changes nothing) |
 | GET, PUT | `/users/{userId}/watchlist-column-preferences` | The user's watchlist table columns and order (GET returns 404 until first saved) |
 
 Watchlist items contain `symbol`, `name`, and `isFavorite` (false by default). These items are only for symbol tracking/favorites; market quote and technical data are not stored in these tables. USA items are stored in `watchlist_items_usa` and reference `watchlists_usa`; India items are stored in `watchlist_items_india` and reference `watchlists_india`. Portfolio holdings include `symbol`, `instrument`, `quantity`, `averageCost`, `marketValue`, and `currency`.
@@ -215,4 +218,4 @@ news-scheduler jobs, notification channels, or provider credentials into this ap
 
 ## Tests and limitations
 
-`mvn test` runs Spring integration tests against H2 (`src/test/resources/test-schema.sql`, which must be kept in step with the Flyway migrations). They cover CRUD, bulk duplicate handling, listing every watchlist and item without pagination, request validation, CSV import into both markets (including adding to existing same-named watchlists), CSV export and its round trip back through the import, one watchlist name per user and market, favorites and their ordering, and column preferences. There is intentionally no authentication or multi-user authorization, and this API serves no market data or financial advice. Known gaps are listed in [docs/API_ENDPOINTS.md](docs/API_ENDPOINTS.md#5-known-issues--improvement-notes).
+`mvn test` runs Spring integration tests against H2 (`src/test/resources/test-schema.sql`, which must be kept in step with the Flyway migrations). They cover CRUD, bulk duplicate handling, listing every watchlist and item without pagination, request validation, CSV import into both markets (including adding to existing same-named watchlists), CSV export and its round trip back through the import, one watchlist name per user and market, favorites and their ordering, column preferences and favorite sectors. There is intentionally no authentication or multi-user authorization, and this API serves no market data or financial advice. Known gaps are listed in [docs/API_ENDPOINTS.md](docs/API_ENDPOINTS.md#8-known-issues--improvement-notes).

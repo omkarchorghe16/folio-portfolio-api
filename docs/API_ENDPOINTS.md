@@ -27,6 +27,7 @@ Schema is managed by Flyway (`src/main/resources/db/migration`, V1–V15). Hiber
 | `portfolio_sub_asset_types_usa`, `portfolio_sub_asset_types_india` | Many sub asset types per asset type | `id` identity, `user_id`, `country` (CHECK), `asset_type_id` NOT NULL, `code` ≤40, `name` ≤60, `is_hidden` default false, `created_at`, `updated_at`; FK(`user_id`,`asset_type_id`) → `portfolio_asset_types_*`(`user_id`,`id`); UNIQUE(`user_id`,`code`). A default asset type gets its row when its first sub asset type is added | `UsaPortfolioSubAssetTypeEntity`, `IndiaPortfolioSubAssetTypeEntity` |
 | `stock_holdings_usa`, `stock_holdings_india` | Stocks and ETFs held | `id` identity, `user_id`, `country`, `currency` (both CHECK), `symbol` ≤20, `exchange` (India only, `NSE`/`BSE`, default `NSE`), `name` ≤160, `asset_type` (`STOCK`/`ETF`), `quantity` > 0 or null (not known), `average_cost` ≥ 0, `sector` ≤100 (name, nullable), `created_at`, `updated_at`; UNIQUE(`user_id`,`symbol`), plus `exchange` for India | `UsaStockHoldingEntity`, `IndiaStockHoldingEntity` |
 | `watchlist_column_preferences` | Each user's watchlist table columns and their order | PK (`user_id`,`column_key`), `display_order` ≥ 1, UNIQUE(`user_id`,`display_order`), `created_at`, `updated_at` | `WatchlistColumnPreferenceEntity` |
+| `favorite_sectors_usa`, `favorite_sectors_india` | Research sectors each user marked as favorite | `id` PK, UNIQUE(`user_id`,`sector_id`), `created_at`; no foreign key (sectors belong to folio-market-feed-svc) | `UsaFavoriteSectorEntity`, `IndiaFavoriteSectorEntity` |
 
 The legacy `user_preferences` table and its `/api/v1/preferences` endpoint were removed (V8).
 
@@ -461,7 +462,23 @@ folio-market-feed-svc by `symbol` (US, `fmp_stock_profiles`) or `symbol` + `exch
 
 ---
 
-## 7. Known issues / improvement notes
+## 7. Favorite sectors — `FavoriteSectorController`
+
+Base path `/api/v1/users/{userId}/favorite-sectors/{market}`; `market` is `us`, `usa` or `india`, in any case.
+
+| Endpoint | Behavior | Queries |
+|---|---|---|
+| `GET …` | `{"userId":1,"market":"US","sectorIds":[4,9]}`; empty list when none | SELECT the market's table by `user_id` order by `sector_id` |
+| `PUT …/{sectorId}` | Body `{"isFavorite": true\|false}`. 204; repeating it changes nothing. 400 for a bad market, ID or body | Add: SELECT, then INSERT if absent. Remove: DELETE |
+
+`sectorId` is the ID of a research sector of folio-market-feed-svc (`GET /api/research/sectors`) and is not checked.
+
+```bash
+curl -X PUT localhost:8081/api/v1/users/1/favorite-sectors/us/4 -H 'Content-Type: application/json' \
+  -d '{"isFavorite":true}'
+```
+
+## 8. Known issues / improvement notes
 
 1. **Unknown routes return 500, not 404.** A request to a path with no endpoint (for example
    `PATCH /api/v1/watchlists/1/favorite` on a build that predates it) reaches the generic 500 handler

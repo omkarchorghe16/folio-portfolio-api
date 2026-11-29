@@ -688,6 +688,14 @@
           }
         }
       ]
+    },
+    {
+      "name": "Favorite sectors",
+      "item": [
+        {"name": "List favorite sectors", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/v1/users/1/favorite-sectors/us"}},
+        {"name": "Add favorite sector", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/users/1/favorite-sectors/us/1", "body": {"mode": "raw", "raw": "{\"isFavorite\": true}"}}},
+        {"name": "Remove favorite sector", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/users/1/favorite-sectors/us/1", "body": {"mode": "raw", "raw": "{\"isFavorite\": false}"}}}
+      ]
     }
   ],
   "variable": [
