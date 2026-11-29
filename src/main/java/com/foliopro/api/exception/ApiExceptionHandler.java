@@ -39,19 +39,19 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ResponseEntity<ApiError> validation(MethodArgumentNotValidException exception, HttpServletRequest request) {
-        logClientFailure(HttpStatus.BAD_REQUEST.value(), "validation", request);
         Map<String, String> details = new LinkedHashMap<>();
         exception.getBindingResult().getFieldErrors()
                 .forEach(error -> details.put(error.getField(), error.getDefaultMessage()));
+        logValidationFailure(details, request);
         return response(HttpStatus.BAD_REQUEST, "Request validation failed", details);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
     ResponseEntity<ApiError> constraintViolation(ConstraintViolationException exception, HttpServletRequest request) {
-        logClientFailure(HttpStatus.BAD_REQUEST.value(), "validation", request);
         Map<String, String> details = new LinkedHashMap<>();
         exception.getConstraintViolations()
                 .forEach(violation -> details.put(violation.getPropertyPath().toString(), violation.getMessage()));
+        logValidationFailure(details, request);
         return response(HttpStatus.BAD_REQUEST, "Request validation failed", details);
     }
 
@@ -64,7 +64,12 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(ResponseStatusException.class)
     ResponseEntity<ApiError> statusException(ResponseStatusException exception, HttpServletRequest request) {
-        logClientFailure(exception.getStatusCode().value(), "request rejected", request);
+        if (exception.getStatusCode().is5xxServerError()) {
+            log.error("API request failed: status={} method={} path={}", exception.getStatusCode().value(),
+                    request.getMethod(), sanitize(request.getRequestURI()), exception);
+        } else {
+            logClientFailure(exception.getStatusCode().value(), "request rejected", request);
+        }
         return ResponseEntity.status(exception.getStatusCode()).body(new ApiError(
                 Instant.now(), exception.getStatusCode().value(), exception.getStatusCode().toString(),
                 exception.getReason(), Map.of()));
@@ -80,6 +85,12 @@ public class ApiExceptionHandler {
     private void logClientFailure(int status, String category, HttpServletRequest request) {
         log.warn("API request failed: status={} category={} method={} path={}", status, category,
                 request.getMethod(), sanitize(request.getRequestURI()));
+    }
+
+    private void logValidationFailure(Map<String, String> details, HttpServletRequest request) {
+        // Field names only: the messages and rejected values can repeat what the user sent.
+        log.warn("API request failed: status=400 category=validation method={} path={} fields={}",
+                request.getMethod(), sanitize(request.getRequestURI()), sanitize(String.join(",", details.keySet())));
     }
 
     private String sanitize(String value) {

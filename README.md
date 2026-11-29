@@ -142,6 +142,12 @@ To run this API together with the UI and folio-market-feed-svc, use `docker comp
 in `../folio-pro-ui` (http://localhost:8080); it includes this `compose.yaml` and reads this `.env`. Stop the container with `docker compose down`; it never touches database data,
 because the database lives outside Compose. Do not commit `.env` or put secrets in the Docker image.
 
+Every request is logged once with its status and duration (INFO, WARN for 4xx, ERROR for 5xx; not `/actuator`),
+and each line shows an ID in brackets: the request's `X-Request-ID`, returned in the response headers. Search the
+logs for it to see everything one request did. A failed controller or service call adds a line with the exception
+type and the file and line where it started; server errors add the stack trace. On Kubernetes, run
+`bash scripts/folio-pro.sh logs k8s errors` in `../folio-pro-ui`.
+
 Application controller/service invocation logs and exceptions are written to standard output.
 Follow container logs with `docker compose logs -f folio-pro-api`; set `APP_LOG_LEVEL=DEBUG` in
 `.env` to increase application detail. Method arguments and request bodies are intentionally not

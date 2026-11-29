@@ -44,7 +44,9 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 
 - `LoggingAspect` logs start/completion and duration of public controller and service methods with
   HTTP method and sanitized path; do not add per-method logs.
-- `ApiExceptionHandler` logs handled 4xx without payloads and unexpected exceptions with stack traces.
+- `ApiExceptionHandler` logs handled 4xx without payloads (validation: field names) and 5xx with stack traces.
+- `config/RequestLoggingFilter` logs each request once with status and duration, and puts the `requestId` MDC
+  value (the `X-Request-ID` header) on every line of the request.
 - `APP_LOG_LEVEL` sets the `com.foliopro.api` log level; container logs:
   `docker compose logs -f folio-pro-api`.
 

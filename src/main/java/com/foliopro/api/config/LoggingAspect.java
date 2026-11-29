@@ -44,8 +44,10 @@ public class LoggingAspect {
             return result;
         } catch (Throwable exception) {
             if (context.loggedExceptions.add(exception)) {
-                log.warn("Invocation failed: {}{}; exceptionType={}", method,
-                        request.logSuffix(), exception.getClass().getSimpleName());
+                // The innermost method reports the failure once, with the line where it started.
+                log.warn("Invocation failed: {} after {} ms{}; exceptionType={} origin={}", method,
+                        elapsedMillis(startNanos), request.logSuffix(), exception.getClass().getSimpleName(),
+                        origin(exception));
             }
             throw exception;
         } finally {
@@ -54,6 +56,16 @@ public class LoggingAspect {
                 invocationContext.remove();
             }
         }
+    }
+
+    /** The first stack frame in this application, as File.java:line. */
+    private String origin(Throwable exception) {
+        for (StackTraceElement frame : exception.getStackTrace()) {
+            if (frame.getClassName().startsWith("com.foliopro.") && frame.getLineNumber() > 0) {
+                return frame.getFileName() + ":" + frame.getLineNumber();
+            }
+        }
+        return "unknown";
     }
 
     private RequestInfo currentRequest() {

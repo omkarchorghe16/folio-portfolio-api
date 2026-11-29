@@ -28,6 +28,9 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
 logging:
+  pattern:
+    # requestId groups the lines of one request.
+    level: "%5p [%X{requestId:-}]"
   level:
     com.foliopro.api: ${APP_LOG_LEVEL:INFO}
 management:
