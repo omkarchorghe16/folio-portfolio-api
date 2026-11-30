@@ -28,6 +28,7 @@ Schema is managed by Flyway (`src/main/resources/db/migration`, V1–V15). Hiber
 | `stock_holdings_usa`, `stock_holdings_india` | Stocks and ETFs held | `id` identity, `user_id`, `country`, `currency` (both CHECK), `symbol` ≤20, `exchange` (India only, `NSE`/`BSE`, default `NSE`), `name` ≤160, `asset_type` (`STOCK`/`ETF`), `quantity` > 0 or null (not known), `average_cost` ≥ 0, `sector` ≤100 (name, nullable), `created_at`, `updated_at`; UNIQUE(`user_id`,`symbol`), plus `exchange` for India | `UsaStockHoldingEntity`, `IndiaStockHoldingEntity` |
 | `watchlist_column_preferences` | Each user's watchlist table columns and their order | PK (`user_id`,`column_key`), `display_order` ≥ 1, UNIQUE(`user_id`,`display_order`), `created_at`, `updated_at` | `WatchlistColumnPreferenceEntity` |
 | `favorite_sectors_usa`, `favorite_sectors_india` | Research sectors each user marked as favorite | `id` PK, UNIQUE(`user_id`,`sector_id`), `created_at`; no foreign key (sectors belong to folio-market-feed-svc) | `UsaFavoriteSectorEntity`, `IndiaFavoriteSectorEntity` |
+| `sector_orders_usa`, `sector_orders_india` | Each user's order of the research sector list | `id` PK, `sort_order` ≥ 1 (1 is the top), UNIQUE(`user_id`,`sector_id`), `updated_at`; no foreign key | `UsaSectorOrderEntity`, `IndiaSectorOrderEntity` |
 
 The legacy `user_preferences` table and its `/api/v1/preferences` endpoint were removed (V8).
 
@@ -478,7 +479,24 @@ curl -X PUT localhost:8081/api/v1/users/1/favorite-sectors/us/4 -H 'Content-Type
   -d '{"isFavorite":true}'
 ```
 
-## 8. Known issues / improvement notes
+## 8. Sector order — `SectorOrderController`
+
+Base path `/api/v1/users/{userId}/sector-order/{market}`; `market` is `us`, `usa` or `india`, in any case.
+
+| Endpoint | Behavior | Queries |
+|---|---|---|
+| `GET …` | `{"userId":1,"market":"US","sectorIds":[9,4]}`, top of the list first; empty list when none is saved | SELECT the market's table by `user_id` order by `sort_order` |
+| `PUT …` | Body `{"sectorIds":[9,4]}` replaces the whole order and returns it; `[]` removes it. 400 for a bad market or ID, a repeated ID, more than 1000 IDs or a missing list | DELETE by `user_id`, then one INSERT per sector |
+
+The IDs are research sector IDs of folio-market-feed-svc and are not checked. A sector that is not in the saved order,
+such as one added later, is for the client to place (the UI lists it last).
+
+```bash
+curl -X PUT localhost:8081/api/v1/users/1/sector-order/us -H 'Content-Type: application/json' \
+  -d '{"sectorIds":[9,4]}'
+```
+
+## 9. Known issues / improvement notes
 
 1. **Unknown routes return 500, not 404.** A request to a path with no endpoint (for example
    `PATCH /api/v1/watchlists/1/favorite` on a build that predates it) reaches the generic 500 handler

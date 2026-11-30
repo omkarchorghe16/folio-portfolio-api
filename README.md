@@ -15,6 +15,7 @@ pages, `/watchlists/us` and `/watchlists/india`. Both call this service directly
 - `POST`/`DELETE /watchlists/us/{id}/items` and `/watchlists/india/{id}/items` to add and remove stocks.
 - `GET`/`PUT /users/1/watchlist-column-preferences` for "Edit columns".
 - `GET`/`PUT /users/1/favorite-sectors/{us|india}` for the stars on the Sectors page.
+- `GET`/`PUT /users/1/sector-order/{us|india}` for the order the user arranged the sector list in.
 
 Prices, market cap and fundamentals are **not** stored here. The UI loads them per symbol from
 `folio-market-feed-svc` (port 8082): FMP profiles for US, Tapetide profiles for India.
@@ -52,6 +53,7 @@ See [docs/API_ENDPOINTS.md](docs/API_ENDPOINTS.md) for a per-endpoint reference,
 | PUT, DELETE | `/users/{userId}/stock-holdings/{market}/{id}` | Change quantity, average cost and sector / remove (204) |
 | GET | `/users/{userId}/favorite-sectors/{market}` | IDs of the user's favorite research sectors (`us` or `india`) |
 | PUT | `/users/{userId}/favorite-sectors/{market}/{sectorId}` | `{"isFavorite": true}`: add or remove a favorite sector (204; repeating it changes nothing) |
+| GET, PUT | `/users/{userId}/sector-order/{market}` | The user's order of the research sector list, top first (`us` or `india`); PUT `{"sectorIds": [9, 4]}` replaces it, an empty list removes it |
 | GET, PUT | `/users/{userId}/watchlist-column-preferences` | The user's watchlist table columns and order (GET returns 404 until first saved) |
 
 Watchlist items contain `symbol`, `name`, and `isFavorite` (false by default). These items are only for symbol tracking/favorites; market quote and technical data are not stored in these tables. USA items are stored in `watchlist_items_usa` and reference `watchlists_usa`; India items are stored in `watchlist_items_india` and reference `watchlists_india`. Portfolio holdings include `symbol`, `instrument`, `quantity`, `averageCost`, `marketValue`, and `currency`.
@@ -218,4 +220,4 @@ news-scheduler jobs, notification channels, or provider credentials into this ap
 
 ## Tests and limitations
 
-`mvn test` runs Spring integration tests against H2 (`src/test/resources/test-schema.sql`, which must be kept in step with the Flyway migrations). They cover CRUD, bulk duplicate handling, listing every watchlist and item without pagination, request validation, CSV import into both markets (including adding to existing same-named watchlists), CSV export and its round trip back through the import, one watchlist name per user and market, favorites and their ordering, column preferences and favorite sectors. There is intentionally no authentication or multi-user authorization, and this API serves no market data or financial advice. Known gaps are listed in [docs/API_ENDPOINTS.md](docs/API_ENDPOINTS.md#8-known-issues--improvement-notes).
+`mvn test` runs Spring integration tests against H2 (`src/test/resources/test-schema.sql`, which must be kept in step with the Flyway migrations). They cover CRUD, bulk duplicate handling, listing every watchlist and item without pagination, request validation, CSV import into both markets (including adding to existing same-named watchlists), CSV export and its round trip back through the import, one watchlist name per user and market, favorites and their ordering, column preferences, favorite sectors and the sector order. There is intentionally no authentication or multi-user authorization, and this API serves no market data or financial advice. Known gaps are listed in [docs/API_ENDPOINTS.md](docs/API_ENDPOINTS.md#9-known-issues--improvement-notes).
