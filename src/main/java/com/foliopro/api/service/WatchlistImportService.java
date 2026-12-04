@@ -150,8 +150,9 @@ public class WatchlistImportService {
     /**
      * Reads the header row and the symbol cells. A cell that is not a valid symbol, sits in a column with no
      * header, or repeats a symbol already read for that watchlist is counted and skipped, not rejected. The
-     * same name over two columns merges them into one watchlist. Only a file that cannot be read as watchlist
-     * columns at all (no header, an unusable name, broken quoting) is rejected.
+     * same name over two columns merges them into one watchlist. A column whose name is empty or longer than
+     * the limit is skipped, with its symbols counted as invalid. Only a file that cannot be read as watchlist
+     * columns at all (no header row, no usable watchlist name, broken quoting) is rejected.
      */
     private ParsedCsv parse(String csv) {
         List<List<String>> rows = parseRows(csv);
@@ -164,15 +165,20 @@ public class WatchlistImportService {
 
         List<String> headers = nonEmptyRows.getFirst();
         Map<String, WatchlistData> byName = new LinkedHashMap<>();
+        // One entry per header cell; null for a column whose name cannot be used.
         List<WatchlistData> columns = new ArrayList<>(headers.size());
         for (String header : headers) {
             String name = withoutPlainTextPrefix(header.trim());
             if (name.isEmpty() || name.length() > MAX_WATCHLIST_NAME_LENGTH) {
-                throw new IllegalArgumentException("Watchlist names must contain 1 to "
-                        + MAX_WATCHLIST_NAME_LENGTH + " characters");
+                columns.add(null);
+            } else {
+                columns.add(byName.computeIfAbsent(nameKey(name),
+                        key -> new WatchlistData(name, new ArrayList<>(), new HashSet<>())));
             }
-            columns.add(byName.computeIfAbsent(nameKey(name),
-                    key -> new WatchlistData(name, new ArrayList<>(), new HashSet<>())));
+        }
+        if (byName.isEmpty()) {
+            throw new IllegalArgumentException("The first row must contain at least one watchlist name of 1 to "
+                    + MAX_WATCHLIST_NAME_LENGTH + " characters");
         }
 
         int invalid = 0;
@@ -184,8 +190,8 @@ public class WatchlistImportService {
                 if (symbol.isEmpty()) {
                     continue;
                 }
-                if (column >= columns.size() || symbol.length() > MAX_SYMBOL_LENGTH
-                        || !symbol.matches(SYMBOL_PATTERN)) {
+                if (column >= columns.size() || columns.get(column) == null
+                        || symbol.length() > MAX_SYMBOL_LENGTH || !symbol.matches(SYMBOL_PATTERN)) {
                     invalid++;
                     continue;
                 }

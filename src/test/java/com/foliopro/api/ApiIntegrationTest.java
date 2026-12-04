@@ -134,6 +134,16 @@ class ApiIntegrationTest {
   importCsv("USA", 31, "Core,Extra\nAAPL,MSFT\n").andExpect(jsonPath("$.itemsCreated").value(0))
    .andExpect(jsonPath("$.itemsSkipped").value(2));
  }
+ @Test void importSkipsColumnsWithUnusableNamesInsteadOfRejectingTheFile() throws Exception {
+  // Blank header cell (trailing comma) and a name over 40 characters: those columns are skipped, "Good" is saved.
+  importCsv("India", 34, "Good,,"+"N".repeat(41)+"\nTCS,INFY,WIPRO\nHDFCBANK,,\n")
+   .andExpect(status().isCreated())
+   .andExpect(jsonPath("$.watchlistsCreated").value(1))
+   .andExpect(jsonPath("$.itemsCreated").value(2))
+   .andExpect(jsonPath("$.itemsInvalid").value(2));
+  // No usable watchlist name at all: nothing to import into, so the file is rejected.
+  importCsv("India", 34, "N".repeat(41)+"\nTCS\n").andExpect(status().isBadRequest());
+ }
  @Test void togglesFavoriteOnUsaAndIndiaWatchlists() throws Exception {
   for(String market:new String[]{"US","India"}){
    String created=mvc.perform(post("/api/v1/watchlists").contentType(MediaType.APPLICATION_JSON)
