@@ -115,14 +115,24 @@ class ApiIntegrationTest {
   org.junit.jupiter.api.Assertions.assertEquals(1L,
    jdbc.queryForObject("SELECT user_id FROM watchlists_india WHERE name='India Picks'",Long.class));
  }
- @Test void rejectsDuplicateSymbolsBeforeCreatingImportedWatchlists() throws Exception {
-  long before=watchlists.count();
-  MockMultipartFile file=new MockMultipartFile("file","duplicates.csv","text/csv",
-   "Duplicate Test\nAAPL\naapl\n".getBytes(java.nio.charset.StandardCharsets.UTF_8));
-  mvc.perform(multipart("/api/v1/watchlists/import").file(file))
-   .andExpect(status().isBadRequest())
-   .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Duplicate symbol")));
-  org.junit.jupiter.api.Assertions.assertEquals(before,watchlists.count());
+ @Test void importSkipsRepeatedAndInvalidSymbolsAndSavesTheRest() throws Exception {
+  // aapl repeats AAPL in Core; "BAD SYM" and "WAYTOOLONGSYMBOL1" are not symbols; ORPHAN has no header column.
+  // MSFT is in both Core and Extra: the same stock may be in different watchlists.
+  importCsv("USA", 31, "Core,Extra\nAAPL,MSFT\naapl,GOOG\nMSFT,BAD SYM\nNVDA,WAYTOOLONGSYMBOL1,ORPHAN\n")
+   .andExpect(status().isCreated())
+   .andExpect(jsonPath("$.watchlistsCreated").value(2))
+   .andExpect(jsonPath("$.itemsCreated").value(5))
+   .andExpect(jsonPath("$.itemsSkipped").value(1))
+   .andExpect(jsonPath("$.itemsInvalid").value(3));
+  org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of("AAPL","MSFT","NVDA"),
+   jdbc.queryForList("SELECT i.symbol FROM watchlist_items_usa i JOIN watchlists_usa w ON i.watchlist_id=w.id "
+     +"WHERE w.user_id=31 AND w.name='Core' ORDER BY i.id",String.class));
+  org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of("MSFT","GOOG"),
+   jdbc.queryForList("SELECT i.symbol FROM watchlist_items_usa i JOIN watchlists_usa w ON i.watchlist_id=w.id "
+     +"WHERE w.user_id=31 AND w.name='Extra' ORDER BY i.id",String.class));
+  // Re-importing the same file adds nothing new: every valid symbol is already in its own watchlist.
+  importCsv("USA", 31, "Core,Extra\nAAPL,MSFT\n").andExpect(jsonPath("$.itemsCreated").value(0))
+   .andExpect(jsonPath("$.itemsSkipped").value(2));
  }
  @Test void togglesFavoriteOnUsaAndIndiaWatchlists() throws Exception {
   for(String market:new String[]{"US","India"}){

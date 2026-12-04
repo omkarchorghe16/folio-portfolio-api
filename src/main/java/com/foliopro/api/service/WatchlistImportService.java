@@ -23,7 +23,11 @@ import java.util.*;
  * Imports column-oriented watchlist CSV files. Imports only ever add: a column whose name matches one
  * of the user's existing watchlists in the same market (ignoring case and surrounding spaces) adds its
  * new symbols to that watchlist, and any other column creates a new watchlist. Existing watchlists and
- * stocks are never removed or renamed, and symbols already in a watchlist are skipped.
+ * stocks are never removed or renamed.
+ *
+ * <p>The same stock may appear in different watchlists, but not twice in one: a symbol already in that
+ * watchlist (or listed earlier in its column) is skipped. Symbols that are not valid are skipped too. Neither
+ * stops the import: every other symbol in the file is still saved, and the response counts what was skipped.
  */
 @Service
 public class WatchlistImportService {
@@ -51,15 +55,15 @@ public class WatchlistImportService {
             throw new IllegalArgumentException("User ID must be a positive number");
         }
         String normalizedMarket = WatchlistMarket.normalize(market);
-        List<WatchlistData> parsed = parse(readCsv(file));
+        ParsedCsv parsed = parse(readCsv(file));
         Map<String, WatchlistEntity> existingByName = findExistingWatchlistsByName(userId, normalizedMarket);
 
         int watchlistsCreated = 0;
         int watchlistsUpdated = 0;
         int itemsCreated = 0;
-        int itemsSkipped = 0;
-        List<String> watchlistNames = new ArrayList<>(parsed.size());
-        for (WatchlistData data : parsed) {
+        int itemsSkipped = parsed.repeated();
+        List<String> watchlistNames = new ArrayList<>(parsed.watchlists().size());
+        for (WatchlistData data : parsed.watchlists()) {
             WatchlistEntity watchlist = existingByName.get(nameKey(data.name()));
             Set<String> existingSymbols;
             if (watchlist == null) {
@@ -73,17 +77,16 @@ public class WatchlistImportService {
             watchlistNames.add(watchlist.getName());
 
             for (String symbol : data.symbols()) {
-                if (existingSymbols.contains(symbol)) {
-                    itemsSkipped++;
-                } else {
+                if (existingSymbols.add(symbol)) {
                     addItem(watchlist, symbol);
-                    existingSymbols.add(symbol);
                     itemsCreated++;
+                } else {
+                    itemsSkipped++;
                 }
             }
         }
         return new WatchlistImportResponse(watchlistsCreated, watchlistsUpdated, itemsCreated, itemsSkipped,
-                watchlistNames);
+                parsed.invalid(), watchlistNames);
     }
 
     private String readCsv(MultipartFile file) {
@@ -144,7 +147,13 @@ public class WatchlistImportService {
         }
     }
 
-    private List<WatchlistData> parse(String csv) {
+    /**
+     * Reads the header row and the symbol cells. A cell that is not a valid symbol, sits in a column with no
+     * header, or repeats a symbol already read for that watchlist is counted and skipped, not rejected. The
+     * same name over two columns merges them into one watchlist. Only a file that cannot be read as watchlist
+     * columns at all (no header, an unusable name, broken quoting) is rejected.
+     */
+    private ParsedCsv parse(String csv) {
         List<List<String>> rows = parseRows(csv);
         List<List<String>> nonEmptyRows = rows.stream()
                 .filter(row -> row.stream().anyMatch(cell -> !cell.isBlank()))
@@ -154,45 +163,42 @@ public class WatchlistImportService {
         }
 
         List<String> headers = nonEmptyRows.getFirst();
-        List<WatchlistData> watchlistData = new ArrayList<>(headers.size());
-        Set<String> names = new HashSet<>();
+        Map<String, WatchlistData> byName = new LinkedHashMap<>();
+        List<WatchlistData> columns = new ArrayList<>(headers.size());
         for (String header : headers) {
             String name = withoutPlainTextPrefix(header.trim());
             if (name.isEmpty() || name.length() > MAX_WATCHLIST_NAME_LENGTH) {
                 throw new IllegalArgumentException("Watchlist names must contain 1 to "
                         + MAX_WATCHLIST_NAME_LENGTH + " characters");
             }
-            if (!names.add(name.toLowerCase(Locale.ROOT))) {
-                throw new IllegalArgumentException("Duplicate watchlist name: " + name);
-            }
-            watchlistData.add(new WatchlistData(name, new ArrayList<>(), new HashSet<>()));
+            columns.add(byName.computeIfAbsent(nameKey(name),
+                    key -> new WatchlistData(name, new ArrayList<>(), new HashSet<>())));
         }
 
+        int invalid = 0;
+        int repeated = 0;
         for (int rowIndex = 1; rowIndex < nonEmptyRows.size(); rowIndex++) {
             List<String> row = nonEmptyRows.get(rowIndex);
-            if (row.size() > headers.size()) {
-                throw new IllegalArgumentException("CSV row " + (rowIndex + 1)
-                        + " has more columns than the watchlist header row");
-            }
             for (int column = 0; column < row.size(); column++) {
                 String symbol = withoutPlainTextPrefix(row.get(column).trim());
                 if (symbol.isEmpty()) {
                     continue;
                 }
-                if (symbol.length() > MAX_SYMBOL_LENGTH || !symbol.matches(SYMBOL_PATTERN)) {
-                    throw new IllegalArgumentException("Invalid stock symbol at row "
-                            + (rowIndex + 1) + ", column " + (column + 1));
+                if (column >= columns.size() || symbol.length() > MAX_SYMBOL_LENGTH
+                        || !symbol.matches(SYMBOL_PATTERN)) {
+                    invalid++;
+                    continue;
                 }
-                WatchlistData list = watchlistData.get(column);
+                WatchlistData list = columns.get(column);
                 String normalized = symbol.toUpperCase(Locale.ROOT);
-                if (!list.seenSymbols().add(normalized)) {
-                    throw new IllegalArgumentException("Duplicate symbol in watchlist "
-                            + list.name() + ": " + normalized);
+                if (list.seenSymbols().add(normalized)) {
+                    list.symbols().add(normalized);
+                } else {
+                    repeated++;
                 }
-                list.symbols().add(normalized);
             }
         }
-        return watchlistData;
+        return new ParsedCsv(new ArrayList<>(byName.values()), invalid, repeated);
     }
 
     private List<List<String>> parseRows(String csv) {
@@ -288,4 +294,7 @@ public class WatchlistImportService {
     }
 
     private record WatchlistData(String name, List<String> symbols, Set<String> seenSymbols) {}
+
+    /** Watchlists in column order, plus how many cells were not valid symbols and how many repeated one. */
+    private record ParsedCsv(List<WatchlistData> watchlists, int invalid, int repeated) {}
 }

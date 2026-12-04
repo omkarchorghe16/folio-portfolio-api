@@ -28,8 +28,11 @@ public final class ApiDtos {
     public record WatchlistResponse(Long id, String name, String market, String currency, Long userId,
       boolean isFavorite, List<WatchlistItemResponse> items) {}
     public record WatchlistFavoriteRequest(@NotNull Boolean isFavorite) {}
-    /** itemsCreated counts newly added stocks; itemsSkipped counts symbols that were already in the watchlist. */
+    /**
+     * itemsCreated counts newly added stocks. itemsSkipped counts repeats: a symbol listed twice in the file or
+     * already in that watchlist. itemsInvalid counts cells that are not a valid symbol.
+     */
     public record WatchlistImportResponse(int watchlistsCreated, int watchlistsUpdated, int itemsCreated,
-      int itemsSkipped, List<String> watchlistNames) {}
+      int itemsSkipped, int itemsInvalid, List<String> watchlistNames) {}
     public record PageResponse<T>(List<T> content, int page, int size, long totalElements, int totalPages) {}
 }
