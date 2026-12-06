@@ -790,6 +790,22 @@
         {"name": "Save IPO order", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/users/1/ipo-order/india", "body": {"mode": "raw", "raw": "{\"ipoIds\": [\"cloud-interiors-limited-ipo\"]}"}}},
         {"name": "Reset IPO order", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/users/1/ipo-order/india", "body": {"mode": "raw", "raw": "{\"ipoIds\": []}"}}}
       ]
+    },
+    {
+      "name": "ETF page",
+      "item": [
+        {"name": "Get groups and ETFs", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/v1/etf-catalog/india"}},
+        {"name": "Add a group", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/etf-catalog/india/categories", "body": {"mode": "raw", "raw": "{\"kind\":\"TYPE\",\"name\":\"Large cap\"}"}}},
+        {"name": "Delete a group", "request": {"method": "DELETE", "header": [], "url": "{{baseUrl}}/api/v1/etf-catalog/india/categories/1"}},
+        {"name": "Save group order", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/etf-catalog/india/category-order", "body": {"mode": "raw", "raw": "{\"kind\":\"TYPE\",\"categoryIds\":[1]}"}}},
+        {"name": "Add an ETF", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/etf-catalog/india/etfs", "body": {"mode": "raw", "raw": "{\"symbol\":\"NIFTYBEES\",\"name\":\"Nippon Nifty 50 BeES\",\"categoryIds\":[1]}"}}},
+        {"name": "Delete an ETF", "request": {"method": "DELETE", "header": [], "url": "{{baseUrl}}/api/v1/etf-catalog/india/etfs/1"}},
+        {"name": "Put an ETF in a group", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/etf-catalog/india/categories/1/etfs", "body": {"mode": "raw", "raw": "{\"etfId\":1}"}}},
+        {"name": "Take an ETF out of a group", "request": {"method": "DELETE", "header": [], "url": "{{baseUrl}}/api/v1/etf-catalog/india/categories/1/etfs/1"}},
+        {"name": "Save ETF order in a group", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/etf-catalog/india/categories/1/etf-order", "body": {"mode": "raw", "raw": "{\"etfIds\":[1]}"}}},
+        {"name": "Favorite an ETF", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/etf-catalog/india/favorites/1?userId=1", "body": {"mode": "raw", "raw": "{\"isFavorite\":true}"}}},
+        {"name": "Export CSV", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/v1/etf-catalog/india/export"}}
+      ]
     }
   ],
   "variable": [

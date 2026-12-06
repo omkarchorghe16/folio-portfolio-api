@@ -1,0 +1,341 @@
+package com.foliopro.api.service;
+
+import com.foliopro.api.dto.EtfCatalogDtos.*;
+import com.foliopro.api.model.*;
+import com.foliopro.api.repository.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * The ETF page: groups (types such as Large cap, and sectors) per market, the ETFs in them in the user's order, and
+ * favorite ETFs. The groups, ETFs and their order are shared by all users; favorites are per user.
+ */
+@Service
+public class EtfCatalogService {
+    private final EtfCategoryRepository categories;
+    private final EtfRepository etfs;
+    private final EtfMemberRepository members;
+    private final FavoriteEtfRepository favorites;
+
+    public EtfCatalogService(EtfCategoryRepository categories, EtfRepository etfs, EtfMemberRepository members,
+                             FavoriteEtfRepository favorites) {
+        this.categories = categories;
+        this.etfs = etfs;
+        this.members = members;
+        this.favorites = favorites;
+    }
+
+    @Transactional(readOnly = true)
+    public CatalogResponse catalog(String market, long userId) {
+        String m = WatchlistMarket.normalize(market);
+        List<EtfCategoryEntity> groups = categories.findByMarketOrderByKindDescSortOrderAscNameAsc(m);
+        Map<Long, List<Long>> idsByCategory = new HashMap<>();
+        if (!groups.isEmpty()) {
+            members.findByCategoryIdInOrderBySortOrderAsc(groups.stream().map(EtfCategoryEntity::getId).toList())
+                    .forEach(member -> idsByCategory.computeIfAbsent(member.getCategoryId(), k -> new ArrayList<>())
+                            .add(member.getEtfId()));
+        }
+        Set<Long> favoriteIds = new HashSet<>(favorites.findEtfIdsByUserIdAndMarket(userId, m));
+        return new CatalogResponse(m,
+                groups.stream().map(g -> toResponse(g, idsByCategory.getOrDefault(g.getId(), List.of()))).toList(),
+                etfs.findByMarketOrderBySymbolAsc(m).stream()
+                        .map(e -> new EtfResponse(e.getId(), e.getSymbol(), e.getName(), e.getNotes(),
+                                favoriteIds.contains(e.getId()))).toList());
+    }
+
+    @Transactional
+    public CategoryResponse addCategory(String market, CategoryRequest request) {
+        String m = WatchlistMarket.normalize(market);
+        String kind = request.kind().toUpperCase(Locale.ROOT);
+        String name = request.name().trim();
+        boolean exists = categories.findByMarketOrderByKindDescSortOrderAscNameAsc(m).stream()
+                .anyMatch(c -> c.getKind().equals(kind) && c.getName().equalsIgnoreCase(name));
+        if (exists) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "There is already a group called " + name + ".");
+        }
+        return toResponse(createCategory(m, kind, name, blankToNull(request.description())), List.of());
+    }
+
+    @Transactional
+    public void deleteCategory(String market, long categoryId) {
+        // The database removes the group's places with it (ON DELETE CASCADE); the ETFs themselves stay.
+        categories.delete(category(market, categoryId));
+    }
+
+    @Transactional
+    public void replaceCategoryOrder(String market, CategoryOrderRequest request) {
+        String m = WatchlistMarket.normalize(market);
+        String kind = request.kind().toUpperCase(Locale.ROOT);
+        List<EtfCategoryEntity> current = categories.findByMarketOrderByKindDescSortOrderAscNameAsc(m).stream()
+                .filter(c -> c.getKind().equals(kind)).toList();
+        requireSameIds(current.stream().map(EtfCategoryEntity::getId).toList(), request.categoryIds(), "groups");
+        Map<Long, EtfCategoryEntity> byId = current.stream().collect(Collectors.toMap(EtfCategoryEntity::getId, c -> c));
+        int place = 1;
+        List<EtfCategoryEntity> reordered = new ArrayList<>();
+        for (Long id : request.categoryIds()) {
+            EtfCategoryEntity group = byId.get(id);
+            group.setSortOrder(place++);
+            reordered.add(group);
+        }
+        categories.saveAll(reordered);
+    }
+
+    @Transactional
+    public EtfResponse addEtf(String market, EtfRequest request, long userId) {
+        String m = WatchlistMarket.normalize(market);
+        String symbol = request.symbol().trim().toUpperCase(Locale.ROOT);
+        EtfEntity etf = etfs.findByMarketAndSymbol(m, symbol).orElseGet(
+                () -> etfs.save(new EtfEntity(m, symbol, blankToNull(request.name()), blankToNull(request.notes()))));
+        if (etf.getName() == null && blankToNull(request.name()) != null) {
+            etf.setName(request.name().trim());
+        }
+        for (Long categoryId : new LinkedHashSet<>(request.categoryIds())) {
+            addToCategory(category(m, categoryId), etf);
+        }
+        return new EtfResponse(etf.getId(), etf.getSymbol(), etf.getName(), etf.getNotes(),
+                favorites.existsByUserIdAndEtfId(userId, etf.getId()));
+    }
+
+    @Transactional
+    public void addMembership(String market, long categoryId, long etfId) {
+        String m = WatchlistMarket.normalize(market);
+        addToCategory(category(m, categoryId), etf(m, etfId));
+    }
+
+    @Transactional
+    public void removeMembership(String market, long categoryId, long etfId) {
+        String m = WatchlistMarket.normalize(market);
+        category(m, categoryId);
+        members.findByCategoryIdAndEtfId(categoryId, etfId).ifPresent(member -> {
+            members.delete(member);
+            members.flush();
+            renumber(categoryId, null);
+        });
+    }
+
+    @Transactional
+    public void deleteEtf(String market, long etfId) {
+        etfs.delete(etf(WatchlistMarket.normalize(market), etfId));
+    }
+
+    @Transactional
+    public void replaceEtfOrder(String market, long categoryId, List<Long> etfIds) {
+        category(market, categoryId);
+        List<EtfMemberEntity> current = members.findByCategoryIdOrderBySortOrderAsc(categoryId);
+        requireSameIds(current.stream().map(EtfMemberEntity::getEtfId).toList(), etfIds, "ETFs");
+        renumber(categoryId, etfIds);
+    }
+
+    @Transactional
+    public void setFavorite(long userId, String market, long etfId, boolean favorite) {
+        etf(WatchlistMarket.normalize(market), etfId);
+        boolean present = favorites.existsByUserIdAndEtfId(userId, etfId);
+        if (favorite && !present) {
+            favorites.save(new FavoriteEtfEntity(userId, etfId));
+        } else if (!favorite && present) {
+            favorites.deleteByUserIdAndEtfId(userId, etfId);
+        }
+    }
+
+    // ---- CSV ----------------------------------------------------------------------------------------------
+
+    /** One row per ETF in a group: kind,group,description,symbol,name,notes. Groups with no ETF get a row with no symbol. */
+    @Transactional(readOnly = true)
+    public String exportCsv(String market) {
+        String m = WatchlistMarket.normalize(market);
+        CatalogResponse catalog = catalog(m, 0);
+        Map<Long, EtfResponse> byId = catalog.etfs().stream().collect(Collectors.toMap(EtfResponse::id, e -> e));
+        StringBuilder csv = new StringBuilder("kind,group,description,symbol,name,notes\r\n");
+        for (CategoryResponse group : catalog.categories()) {
+            if (group.etfIds().isEmpty()) {
+                csv.append(row(group.kind(), group.name(), group.description(), "", "", ""));
+            }
+            for (Long id : group.etfIds()) {
+                EtfResponse e = byId.get(id);
+                csv.append(row(group.kind(), group.name(), group.description(), e.symbol(), e.name(), e.notes()));
+            }
+        }
+        return csv.toString();
+    }
+
+    /** Only adds: new groups, new ETFs and new places of ETFs in groups. Rows that cannot be read are counted. */
+    @Transactional
+    public EtfImportResponse importCsv(String market, String text) {
+        String m = WatchlistMarket.normalize(market);
+        List<List<String>> rows = parseCsv(text);
+        if (rows.isEmpty()) {
+            throw new IllegalArgumentException("The CSV file is empty.");
+        }
+        List<String> header = rows.get(0).stream().map(h -> h.trim().toLowerCase(Locale.ROOT)).toList();
+        int kindAt = header.indexOf("kind"), groupAt = header.indexOf("group"), symbolAt = header.indexOf("symbol");
+        if (kindAt < 0 || groupAt < 0 || symbolAt < 0) {
+            throw new IllegalArgumentException("The first row must name the columns kind, group and symbol "
+                    + "(description, name and notes are optional).");
+        }
+        int descriptionAt = header.indexOf("description"), nameAt = header.indexOf("name"), notesAt = header.indexOf("notes");
+        int categoriesAdded = 0, etfsAdded = 0, membershipsAdded = 0, skipped = 0;
+        Map<String, EtfCategoryEntity> groups = new HashMap<>();
+        for (EtfCategoryEntity c : categories.findByMarketOrderByKindDescSortOrderAscNameAsc(m)) {
+            groups.put(c.getKind() + "|" + c.getName().toLowerCase(Locale.ROOT), c);
+        }
+        for (List<String> row : rows.subList(1, rows.size())) {
+            if (row.stream().allMatch(String::isBlank)) {
+                continue;
+            }
+            String kind = cell(row, kindAt).toUpperCase(Locale.ROOT);
+            String group = cell(row, groupAt);
+            String symbol = cell(row, symbolAt).toUpperCase(Locale.ROOT);
+            boolean badSymbol = !symbol.isEmpty() && !symbol.matches(SYMBOL_PATTERN);
+            if (!(kind.equals(EtfCategoryEntity.TYPE) || kind.equals(EtfCategoryEntity.SECTOR)) || group.isEmpty()
+                    || group.length() > 100 || badSymbol) {
+                skipped++;
+                continue;
+            }
+            String key = kind + "|" + group.toLowerCase(Locale.ROOT);
+            EtfCategoryEntity category = groups.get(key);
+            if (category == null) {
+                category = createCategory(m, kind, group, blankToNull(cell(row, descriptionAt)));
+                groups.put(key, category);
+                categoriesAdded++;
+            }
+            if (symbol.isEmpty()) {
+                continue;
+            }
+            Optional<EtfEntity> existing = etfs.findByMarketAndSymbol(m, symbol);
+            EtfEntity etf = existing.orElseGet(() -> etfs.save(new EtfEntity(m, symbol,
+                    limit(blankToNull(cell(row, nameAt)), 200), limit(blankToNull(cell(row, notesAt)), 1000))));
+            if (existing.isEmpty()) {
+                etfsAdded++;
+            }
+            if (members.findByCategoryIdAndEtfId(category.getId(), etf.getId()).isEmpty()) {
+                addToCategory(category, etf);
+                membershipsAdded++;
+            }
+        }
+        return new EtfImportResponse(m, categoriesAdded, etfsAdded, membershipsAdded, skipped);
+    }
+
+    // ---- helpers ------------------------------------------------------------------------------------------
+
+    private EtfCategoryEntity createCategory(String market, String kind, String name, String description) {
+        return categories.save(new EtfCategoryEntity(market, kind, name, description,
+                categories.findMaxSortOrder(market, kind) + 1));
+    }
+
+    private void addToCategory(EtfCategoryEntity category, EtfEntity etf) {
+        if (members.findByCategoryIdAndEtfId(category.getId(), etf.getId()).isEmpty()) {
+            members.save(new EtfMemberEntity(category.getId(), etf.getId(), members.findMaxSortOrder(category.getId()) + 1));
+        }
+    }
+
+    /** Numbers a group's ETFs 1, 2, 3…, in the given order or, when null, in their current order. */
+    private void renumber(long categoryId, List<Long> order) {
+        List<EtfMemberEntity> current = members.findByCategoryIdOrderBySortOrderAsc(categoryId);
+        if (order != null) {
+            Map<Long, EtfMemberEntity> byEtf = current.stream().collect(Collectors.toMap(EtfMemberEntity::getEtfId, x -> x));
+            current = order.stream().map(byEtf::get).toList();
+        }
+        int place = 1;
+        for (EtfMemberEntity member : current) {
+            member.setSortOrder(place++);
+        }
+        members.saveAll(current);
+    }
+
+    private EtfCategoryEntity category(String market, long id) {
+        String m = WatchlistMarket.normalize(market);
+        return categories.findById(id).filter(c -> c.getMarket().equals(m))
+                .orElseThrow(() -> new NoSuchElementException("Group " + id + " was not found in " + m + "."));
+    }
+
+    private EtfEntity etf(String market, long id) {
+        return etfs.findById(id).filter(e -> e.getMarket().equals(market))
+                .orElseThrow(() -> new NoSuchElementException("ETF " + id + " was not found in " + market + "."));
+    }
+
+    private static void requireSameIds(List<Long> current, List<Long> requested, String what) {
+        if (requested.size() != new HashSet<>(requested).size() || !new HashSet<>(current).equals(new HashSet<>(requested))) {
+            throw new IllegalArgumentException("The new order must list each of the " + current.size() + " " + what
+                    + " once. Reload the page and try again.");
+        }
+    }
+
+    private static CategoryResponse toResponse(EtfCategoryEntity c, List<Long> etfIds) {
+        return new CategoryResponse(c.getId(), c.getKind(), c.getName(), c.getDescription(), c.getSortOrder(), etfIds);
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    private static String limit(String value, int max) {
+        return value == null || value.length() <= max ? value : value.substring(0, max);
+    }
+
+    private static String cell(List<String> row, int index) {
+        return index < 0 || index >= row.size() ? "" : row.get(index).trim();
+    }
+
+    private static String row(String... cells) {
+        return Arrays.stream(cells).map(EtfCatalogService::quote).collect(Collectors.joining(",")) + "\r\n";
+    }
+
+    private static String quote(String value) {
+        if (value == null) {
+            return "";
+        }
+        // A cell starting with = + - @ would run as a formula in a spreadsheet, so a space is put in front of it.
+        String safe = !value.isEmpty() && "=+-@".indexOf(value.charAt(0)) >= 0 ? " " + value : value;
+        return safe.contains(",") || safe.contains("\"") || safe.contains("\n") || safe.contains("\r")
+                ? "\"" + safe.replace("\"", "\"\"") + "\"" : safe;
+    }
+
+    /** Reads comma separated text with "quoted, cells" and "" for a quote inside one. */
+    static List<List<String>> parseCsv(String text) {
+        List<List<String>> rows = new ArrayList<>();
+        List<String> row = new ArrayList<>();
+        StringBuilder cell = new StringBuilder();
+        boolean quoted = false;
+        String input = text.startsWith("﻿") ? text.substring(1) : text;
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+            if (quoted) {
+                if (c == '"' && i + 1 < input.length() && input.charAt(i + 1) == '"') {
+                    cell.append('"');
+                    i++;
+                } else if (c == '"') {
+                    quoted = false;
+                } else {
+                    cell.append(c);
+                }
+            } else if (c == '"') {
+                quoted = true;
+            } else if (c == ',') {
+                row.add(cell.toString());
+                cell.setLength(0);
+            } else if (c == '\n' || c == '\r') {
+                if (c == '\r' && i + 1 < input.length() && input.charAt(i + 1) == '\n') {
+                    i++;
+                }
+                row.add(cell.toString());
+                cell.setLength(0);
+                rows.add(row);
+                row = new ArrayList<>();
+            } else {
+                cell.append(c);
+            }
+        }
+        if (cell.length() > 0 || !row.isEmpty()) {
+            row.add(cell.toString());
+            rows.add(row);
+        }
+        return rows;
+    }
+
+    private static final String SYMBOL_PATTERN = com.foliopro.api.dto.EtfCatalogDtos.SYMBOL_PATTERN;
+}

@@ -526,7 +526,32 @@ curl -X PUT localhost:8081/api/v1/users/1/ipo-order/india -H 'Content-Type: appl
   -d '{"ipoIds":["cloud-interiors-limited-ipo"]}'
 ```
 
-## 10. Known issues / improvement notes
+## 10. ETF page — `EtfCatalogController`
+
+`/api/v1/etf-catalog/{market}` (market `US`, `USA` or `India`). The ETF page keeps its own tables, apart from the
+watchlist and research tables: groups of ETFs (kind `TYPE`, such as Large cap, Mid cap, Flexi cap, ELSS, Sectoral/Thematic,
+Index, Hybrid, Multi-asset, Arbitrage; or kind `SECTOR`), the ETFs, which ETF sits in which group and in what place, and
+favorites. Groups, ETFs and their order are shared by all users; favorites belong to `userId` (query parameter, default 1).
+An ETF may sit in several groups. Tables (`V20__create_etf_catalog.sql`): `etf_categories` (UNIQUE market, kind, name),
+`etf_funds` (UNIQUE market, symbol), `etf_category_members` (UNIQUE category, ETF; `sort_order` from 1; both foreign keys
+ON DELETE CASCADE) and `etf_favorites` (UNIQUE user, ETF).
+
+| Endpoint | Behavior |
+|---|---|
+| `GET /` | `{market, categories:[{id, kind, name, description, sortOrder, etfIds}], etfs:[{id, symbol, name, notes, favorite}]}`; types first, then sectors, each in its order; `etfIds` in the group's order |
+| `POST /categories` | Body `{kind, name, description?}`. 201 with the group at the end of its kind; 409 if the market has a group of that kind and name (ignoring case) |
+| `DELETE /categories/{categoryId}` | 204; its ETFs stay in the market and in their other groups. 404 if not in this market |
+| `PUT /category-order` | Body `{kind, categoryIds}`; must list every group of that kind once. 204; 400 otherwise |
+| `POST /etfs` | Body `{symbol, name?, notes?, categoryIds}`. 201; the symbol is upper-cased and reused if the market has it, then put at the end of each group listed |
+| `DELETE /etfs/{etfId}` | 204; leaves every group and every favorites list |
+| `POST /categories/{categoryId}/etfs` | Body `{etfId}`. 204; repeating it changes nothing |
+| `DELETE /categories/{categoryId}/etfs/{etfId}` | 204; the ETF stays elsewhere; the others are renumbered |
+| `PUT /categories/{categoryId}/etf-order` | Body `{etfIds}`; must list every ETF in the group once. 204; 400 otherwise |
+| `PUT /favorites/{etfId}?userId=` | Body `{isFavorite}`. 204; repeating it changes nothing |
+| `GET /export` | CSV attachment `us-etfs.csv` / `india-etfs.csv`, columns `kind,group,description,symbol,name,notes`, one row per ETF in a group; a group with no ETF has a row with no symbol; cells starting with `=`, `+`, `-` or `@` get a leading space |
+| `POST /import` | Multipart `file` (5 MB at most), the same columns; `kind`, `group` and `symbol` are required. Only adds. Returns `{market, categoriesAdded, etfsAdded, membershipsAdded, rowsSkipped}`; a row with another kind, no group or an invalid symbol is skipped. 400 for an empty file or a missing column |
+
+## 11. Known issues / improvement notes
 
 1. **Unknown routes return 500, not 404.** A request to a path with no endpoint (for example
    `PATCH /api/v1/watchlists/1/favorite` on a build that predates it) reaches the generic 500 handler

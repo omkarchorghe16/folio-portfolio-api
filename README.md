@@ -18,6 +18,7 @@ pages, `/watchlists/us` and `/watchlists/india`. Both call this service directly
 - `GET`/`PUT /users/1/favorite-sectors/{us|india}` for the stars on the Sectors page.
 - `GET`/`PUT /users/1/sector-order/{us|india}` for the order the user arranged the sector list in.
 - `GET`/`PUT /users/1/favorite-ipos/{us|india}[/{ipoId}]` and `GET`/`PUT /users/1/ipo-order/{us|india}` for the stars and the order of the IPO list on the IPO screen.
+- `/etf-catalog/{us|india}` for the ETF page: groups (ETF types and sectors), ETFs, their order, favorites, and CSV `export` / `import` (see `docs/API_ENDPOINTS.md`, section 10).
 
 Prices, market cap and fundamentals are **not** stored here. The UI loads them per symbol from
 `folio-market-feed-svc` (port 8082): FMP profiles for US, Tapetide profiles for India.
