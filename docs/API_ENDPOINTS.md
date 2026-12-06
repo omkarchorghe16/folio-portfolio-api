@@ -503,7 +503,30 @@ curl -X PUT localhost:8081/api/v1/users/1/sector-order/us -H 'Content-Type: appl
   -d '{"sectorIds":[9,4]}'
 ```
 
-## 9. Known issues / improvement notes
+## 9. IPO favorites and order — `IpoPreferenceController`
+
+Base path `/api/v1/users/{userId}`; `market` is `us`, `usa` or `india`, in any case. An IPO is named by the id the IPO list
+of folio-market-feed-svc gives it (`GET /api/ipo/us`, `/api/ipo/india`): a symbol or a name slug, 1 to 150 characters of
+letters, digits, `.`, `_` and `-`. The ids are not checked, and the market is stored as `US` or `India` in one table for
+both markets.
+
+| Endpoint | Behavior | Queries |
+|---|---|---|
+| `GET /favorite-ipos/{market}` | `{"userId":1,"market":"US","ipoIds":["FBLLU","RACV"]}`; empty list when none | SELECT `favorite_ipos` by `user_id` and `market` order by `ipo_id` |
+| `PUT /favorite-ipos/{market}/{ipoId}` | Body `{"isFavorite": true\|false}`. 204; repeating it changes nothing. 400 for a bad market, ID or body | Add: SELECT, then INSERT if absent. Remove: DELETE |
+| `GET /ipo-order/{market}` | `{"userId":1,"market":"India","ipoIds":["b-ipo","a-ipo"]}`, top of the list first; empty list when none is saved | SELECT `ipo_orders` by `user_id` and `market` order by `sort_order` |
+| `PUT /ipo-order/{market}` | Body `{"ipoIds":["b-ipo","a-ipo"]}` replaces the whole order of the market and returns it; `[]` removes it. 400 for a bad market or ID, a repeated ID, more than 1000 IDs or a missing list | DELETE by `user_id` and `market`, then one INSERT per IPO |
+
+An IPO that is not in the saved order, such as a new one, is for the client to place (the UI lists it after the others).
+
+```bash
+curl -X PUT localhost:8081/api/v1/users/1/favorite-ipos/us/RACV -H 'Content-Type: application/json' \
+  -d '{"isFavorite":true}'
+curl -X PUT localhost:8081/api/v1/users/1/ipo-order/india -H 'Content-Type: application/json' \
+  -d '{"ipoIds":["cloud-interiors-limited-ipo"]}'
+```
+
+## 10. Known issues / improvement notes
 
 1. **Unknown routes return 500, not 404.** A request to a path with no endpoint (for example
    `PATCH /api/v1/watchlists/1/favorite` on a build that predates it) reaches the generic 500 handler

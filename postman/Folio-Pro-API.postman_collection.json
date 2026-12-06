@@ -779,6 +779,17 @@
         {"name": "Add favorite sector", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/users/1/favorite-sectors/us/1", "body": {"mode": "raw", "raw": "{\"isFavorite\": true}"}}},
         {"name": "Remove favorite sector", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/users/1/favorite-sectors/us/1", "body": {"mode": "raw", "raw": "{\"isFavorite\": false}"}}}
       ]
+    },
+    {
+      "name": "IPO favorites and order",
+      "item": [
+        {"name": "List favorite IPOs", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/v1/users/1/favorite-ipos/us"}},
+        {"name": "Add favorite IPO", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/users/1/favorite-ipos/us/RACV", "body": {"mode": "raw", "raw": "{\"isFavorite\": true}"}}},
+        {"name": "Remove favorite IPO", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/users/1/favorite-ipos/us/RACV", "body": {"mode": "raw", "raw": "{\"isFavorite\": false}"}}},
+        {"name": "Get IPO order", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/v1/users/1/ipo-order/india"}},
+        {"name": "Save IPO order", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/users/1/ipo-order/india", "body": {"mode": "raw", "raw": "{\"ipoIds\": [\"cloud-interiors-limited-ipo\"]}"}}},
+        {"name": "Reset IPO order", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/users/1/ipo-order/india", "body": {"mode": "raw", "raw": "{\"ipoIds\": []}"}}}
+      ]
     }
   ],
   "variable": [
