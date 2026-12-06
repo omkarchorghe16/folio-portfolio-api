@@ -548,8 +548,8 @@ ON DELETE CASCADE) and `etf_favorites` (UNIQUE user, ETF).
 | `DELETE /categories/{categoryId}/etfs/{etfId}` | 204; the ETF stays elsewhere; the others are renumbered |
 | `PUT /categories/{categoryId}/etf-order` | Body `{etfIds}`; must list every ETF in the group once. 204; 400 otherwise |
 | `PUT /favorites/{etfId}?userId=` | Body `{isFavorite}`. 204; repeating it changes nothing |
-| `GET /export` | CSV attachment `us-etfs.csv` / `india-etfs.csv`, columns `kind,group,description,symbol,name,notes`, one row per ETF in a group; a group with no ETF has a row with no symbol; cells starting with `=`, `+`, `-` or `@` get a leading space |
-| `POST /import` | Multipart `file` (5 MB at most), the same columns; `kind`, `group` and `symbol` are required. Only adds. Returns `{market, categoriesAdded, etfsAdded, membershipsAdded, rowsSkipped}`; a row with another kind, no group or an invalid symbol is skipped. 400 for an empty file or a missing column |
+| `GET /export` | CSV attachment `us-etfs.csv` / `india-etfs.csv` in the layout of the owner's "ETFs by Type" files: the first row holds the type names (kind `TYPE` only) and each column below lists that type's symbols in its order; cells starting with `=`, `+`, `-` or `@` get a leading space |
+| `POST /import` | Multipart `file` (5 MB at most). Reads that column layout (every column is a type, created when the market has none of that name, ignoring case; symbols are upper-cased, and a symbol already in the market is reused) or, when the first row has the columns `kind`, `group` and `symbol` (optional `description`, `name`, `notes`), one membership per row. Only adds. Returns `{market, categoriesAdded, etfsAdded, membershipsAdded, rowsSkipped}`; `rowsSkipped` counts symbols or rows that cannot be read (invalid symbol, no type name, kind other than TYPE or SECTOR). 400 for an empty file or a first row without type names |
 
 ## 11. Known issues / improvement notes
 

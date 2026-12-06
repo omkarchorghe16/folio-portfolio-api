@@ -144,26 +144,33 @@ public class EtfCatalogService {
 
     // ---- CSV ----------------------------------------------------------------------------------------------
 
-    /** One row per ETF in a group: kind,group,description,symbol,name,notes. Groups with no ETF get a row with no symbol. */
+    /**
+     * Column per ETF type: the first row holds the type names and each column lists that type's symbols in its order
+     * (the layout of the owner's "ETFs by Type" files, and of the watchlist CSV). Only types are written.
+     */
     @Transactional(readOnly = true)
     public String exportCsv(String market) {
         String m = WatchlistMarket.normalize(market);
         CatalogResponse catalog = catalog(m, 0);
         Map<Long, EtfResponse> byId = catalog.etfs().stream().collect(Collectors.toMap(EtfResponse::id, e -> e));
-        StringBuilder csv = new StringBuilder("kind,group,description,symbol,name,notes\r\n");
-        for (CategoryResponse group : catalog.categories()) {
-            if (group.etfIds().isEmpty()) {
-                csv.append(row(group.kind(), group.name(), group.description(), "", "", ""));
-            }
-            for (Long id : group.etfIds()) {
-                EtfResponse e = byId.get(id);
-                csv.append(row(group.kind(), group.name(), group.description(), e.symbol(), e.name(), e.notes()));
-            }
+        List<CategoryResponse> types = catalog.categories().stream()
+                .filter(group -> EtfCategoryEntity.TYPE.equals(group.kind())).toList();
+        StringBuilder csv = new StringBuilder(row(types.stream().map(CategoryResponse::name).toArray(String[]::new)));
+        int rows = types.stream().mapToInt(group -> group.etfIds().size()).max().orElse(0);
+        for (int index = 0; index < rows; index++) {
+            final int at = index;
+            csv.append(row(types.stream()
+                    .map(group -> at < group.etfIds().size() ? byId.get(group.etfIds().get(at)).symbol() : "")
+                    .toArray(String[]::new)));
         }
         return csv.toString();
     }
 
-    /** Only adds: new groups, new ETFs and new places of ETFs in groups. Rows that cannot be read are counted. */
+    /**
+     * Only adds: new types, new ETFs and ETFs in new types; nothing is removed or renamed. Reads the column layout of
+     * {@link #exportCsv} (type names in the first row, symbols below) and also rows with the columns kind, group and
+     * symbol (description, name and notes optional). Whatever cannot be read is counted as skipped.
+     */
     @Transactional
     public EtfImportResponse importCsv(String market, String text) {
         String m = WatchlistMarket.normalize(market);
@@ -172,17 +179,78 @@ public class EtfCatalogService {
             throw new IllegalArgumentException("The CSV file is empty.");
         }
         List<String> header = rows.get(0).stream().map(h -> h.trim().toLowerCase(Locale.ROOT)).toList();
+        Import work = new Import(m);
+        if (header.contains("kind") && header.contains("group") && header.contains("symbol")) {
+            importRows(work, rows, header);
+        } else if (header.stream().anyMatch(name -> !name.isEmpty())) {
+            importColumns(work, rows);
+        } else {
+            throw new IllegalArgumentException("The first row must hold the ETF type names.");
+        }
+        return new EtfImportResponse(m, work.categoriesAdded, work.etfsAdded, work.membershipsAdded, work.skipped);
+    }
+
+    /** Counts of one import, and the groups of the market by kind and lower-case name. */
+    private final class Import {
+        final String market;
+        final Map<String, EtfCategoryEntity> groups = new HashMap<>();
+        int categoriesAdded, etfsAdded, membershipsAdded, skipped;
+
+        Import(String market) {
+            this.market = market;
+            for (EtfCategoryEntity c : categories.findByMarketOrderByKindDescSortOrderAscNameAsc(market)) {
+                groups.put(c.getKind() + "|" + c.getName().toLowerCase(Locale.ROOT), c);
+            }
+        }
+
+        EtfCategoryEntity group(String kind, String name, String description) {
+            String key = kind + "|" + name.toLowerCase(Locale.ROOT);
+            EtfCategoryEntity group = groups.get(key);
+            if (group == null) {
+                group = createCategory(market, kind, name, description);
+                groups.put(key, group);
+                categoriesAdded++;
+            }
+            return group;
+        }
+
+        /** Puts the symbol (already upper case) in the group, creating the ETF when the market has none. */
+        void place(EtfCategoryEntity group, String symbol, String name, String notes) {
+            Optional<EtfEntity> existing = etfs.findByMarketAndSymbol(market, symbol);
+            EtfEntity etf = existing.orElseGet(() -> etfs.save(new EtfEntity(market, symbol, limit(name, 200), limit(notes, 1000))));
+            if (existing.isEmpty()) {
+                etfsAdded++;
+            }
+            if (members.findByCategoryIdAndEtfId(group.getId(), etf.getId()).isEmpty()) {
+                addToCategory(group, etf);
+                membershipsAdded++;
+            }
+        }
+    }
+
+    private void importColumns(Import work, List<List<String>> rows) {
+        List<String> header = rows.get(0);
+        for (int column = 0; column < header.size(); column++) {
+            String name = header.get(column).trim();
+            boolean usable = !name.isEmpty() && name.length() <= 100;
+            EtfCategoryEntity group = usable ? work.group(EtfCategoryEntity.TYPE, name, null) : null;
+            for (List<String> row : rows.subList(1, rows.size())) {
+                String symbol = cell(row, column).toUpperCase(Locale.ROOT);
+                if (symbol.isEmpty()) {
+                    continue;
+                }
+                if (group == null || !symbol.matches(SYMBOL_PATTERN)) {
+                    work.skipped++;
+                } else {
+                    work.place(group, symbol, null, null);
+                }
+            }
+        }
+    }
+
+    private void importRows(Import work, List<List<String>> rows, List<String> header) {
         int kindAt = header.indexOf("kind"), groupAt = header.indexOf("group"), symbolAt = header.indexOf("symbol");
-        if (kindAt < 0 || groupAt < 0 || symbolAt < 0) {
-            throw new IllegalArgumentException("The first row must name the columns kind, group and symbol "
-                    + "(description, name and notes are optional).");
-        }
         int descriptionAt = header.indexOf("description"), nameAt = header.indexOf("name"), notesAt = header.indexOf("notes");
-        int categoriesAdded = 0, etfsAdded = 0, membershipsAdded = 0, skipped = 0;
-        Map<String, EtfCategoryEntity> groups = new HashMap<>();
-        for (EtfCategoryEntity c : categories.findByMarketOrderByKindDescSortOrderAscNameAsc(m)) {
-            groups.put(c.getKind() + "|" + c.getName().toLowerCase(Locale.ROOT), c);
-        }
         for (List<String> row : rows.subList(1, rows.size())) {
             if (row.stream().allMatch(String::isBlank)) {
                 continue;
@@ -193,31 +261,14 @@ public class EtfCatalogService {
             boolean badSymbol = !symbol.isEmpty() && !symbol.matches(SYMBOL_PATTERN);
             if (!(kind.equals(EtfCategoryEntity.TYPE) || kind.equals(EtfCategoryEntity.SECTOR)) || group.isEmpty()
                     || group.length() > 100 || badSymbol) {
-                skipped++;
+                work.skipped++;
                 continue;
             }
-            String key = kind + "|" + group.toLowerCase(Locale.ROOT);
-            EtfCategoryEntity category = groups.get(key);
-            if (category == null) {
-                category = createCategory(m, kind, group, blankToNull(cell(row, descriptionAt)));
-                groups.put(key, category);
-                categoriesAdded++;
-            }
-            if (symbol.isEmpty()) {
-                continue;
-            }
-            Optional<EtfEntity> existing = etfs.findByMarketAndSymbol(m, symbol);
-            EtfEntity etf = existing.orElseGet(() -> etfs.save(new EtfEntity(m, symbol,
-                    limit(blankToNull(cell(row, nameAt)), 200), limit(blankToNull(cell(row, notesAt)), 1000))));
-            if (existing.isEmpty()) {
-                etfsAdded++;
-            }
-            if (members.findByCategoryIdAndEtfId(category.getId(), etf.getId()).isEmpty()) {
-                addToCategory(category, etf);
-                membershipsAdded++;
+            EtfCategoryEntity category = work.group(kind, group, blankToNull(cell(row, descriptionAt)));
+            if (!symbol.isEmpty()) {
+                work.place(category, symbol, blankToNull(cell(row, nameAt)), blankToNull(cell(row, notesAt)));
             }
         }
-        return new EtfImportResponse(m, categoriesAdded, etfsAdded, membershipsAdded, skipped);
     }
 
     // ---- helpers ------------------------------------------------------------------------------------------

@@ -136,36 +136,83 @@ class EtfCatalogIntegrationTest {
         mvc.perform(get(BASE, "India").param("userId", "7")).andExpect(jsonPath("$.etfs[0].favorite").value(false));
     }
 
+    private String upload(String market, String csv) throws Exception {
+        return mvc.perform(multipart(BASE + "/import", market)
+                        .file(new MockMultipartFile("file", "etfs.csv", "text/csv", csv.getBytes())))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+    }
+
     @Test
-    void exportsCsvAndImportsItBackAddingOnly() throws Exception {
-        long large = category("India", "TYPE", "Large cap");
-        category("India", "SECTOR", "Banking");
-        etf("India", "NIFTYBEES", large);
+    void importsTheColumnLayoutTypeNamesAcrossAndSymbolsBelowAndExportsTheSame() throws Exception {
+        String file = "Nifty 50,Banking (Nifty Bank / Top 10 Banks),Gold,Empty type\r\n"
+                + "NIFTYBEES,BANKBEES,GOLDBEES,\r\n"
+                + "junior bees,NIFTYBEES,,\r\n"
+                + "ABC,,SBIGOLD,\r\n";
+        mvc.perform(multipart(BASE + "/import", "India")
+                        .file(new MockMultipartFile("file", "India ETFs by Type.csv", "text/csv", file.getBytes())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.categoriesAdded").value(4))
+                .andExpect(jsonPath("$.etfsAdded").value(5))
+                .andExpect(jsonPath("$.membershipsAdded").value(6))
+                .andExpect(jsonPath("$.rowsSkipped").value(1));
+
+        mvc.perform(get(BASE, "India"))
+                .andExpect(jsonPath("$.categories[*].kind", everyItem(is("TYPE"))))
+                .andExpect(jsonPath("$.categories[*].name",
+                        contains("Nifty 50", "Banking (Nifty Bank / Top 10 Banks)", "Gold", "Empty type")))
+                .andExpect(jsonPath("$.categories[0].etfIds", hasSize(2)))
+                .andExpect(jsonPath("$.categories[1].etfIds", hasSize(2)))
+                .andExpect(jsonPath("$.etfs[*].symbol", containsInAnyOrder("NIFTYBEES", "BANKBEES", "GOLDBEES", "ABC", "SBIGOLD")));
 
         String csv = mvc.perform(get(BASE + "/export", "India")).andExpect(status().isOk())
                 .andExpect(header().string("Content-Disposition", containsString("india-etfs.csv")))
                 .andReturn().getResponse().getContentAsString();
-        org.junit.jupiter.api.Assertions.assertTrue(csv.startsWith("kind,group,description,symbol,name,notes"));
-        org.junit.jupiter.api.Assertions.assertTrue(csv.contains("TYPE,Large cap,,NIFTYBEES,NIFTYBEES fund,"));
-        org.junit.jupiter.api.Assertions.assertTrue(csv.contains("SECTOR,Banking,,,,"));
+        org.junit.jupiter.api.Assertions.assertEquals("Nifty 50,Banking (Nifty Bank / Top 10 Banks),Gold,Empty type\r\n"
+                + "NIFTYBEES,BANKBEES,GOLDBEES,\r\nABC,NIFTYBEES,SBIGOLD,\r\n", csv);
 
+        // Again: nothing new. The one symbol with a space in it was skipped both times.
+        mvc.perform(multipart(BASE + "/import", "India")
+                        .file(new MockMultipartFile("file", "etfs.csv", "text/csv", csv.getBytes())))
+                .andExpect(jsonPath("$.categoriesAdded").value(0))
+                .andExpect(jsonPath("$.etfsAdded").value(0))
+                .andExpect(jsonPath("$.membershipsAdded").value(0))
+                .andExpect(jsonPath("$.rowsSkipped").value(0));
+    }
+
+    @Test
+    void addsNewSymbolsToATypeThatExistsAndKeepsTheOrderOfWhatWasThere() throws Exception {
+        upload("US", "S&P 500,Gold\r\nSPY,GLD\r\nIVV,\r\n");
+        String again = upload("US", "gold,S&P 500\r\nIAU,VOO\r\n");
+
+        org.junit.jupiter.api.Assertions.assertTrue(again.contains("\"categoriesAdded\":0"));
+        mvc.perform(get(BASE, "US"))
+                .andExpect(jsonPath("$.categories[*].name", contains("S&P 500", "Gold")))
+                .andExpect(jsonPath("$.categories[0].etfIds", hasSize(3)))
+                .andExpect(jsonPath("$.categories[1].etfIds", hasSize(2)));
+        String csv = mvc.perform(get(BASE + "/export", "US")).andReturn().getResponse().getContentAsString();
+        org.junit.jupiter.api.Assertions.assertEquals("S&P 500,Gold\r\nSPY,GLD\r\nIVV,IAU\r\nVOO,\r\n", csv);
+    }
+
+    @Test
+    void stillImportsRowsWithKindGroupAndSymbolColumns() throws Exception {
         String file = "kind,group,symbol,name\r\nTYPE,Large cap,NIFTYBEES,Nifty\r\nTYPE,Large cap,JUNIORBEES,\"Junior, Nifty\"\r\n"
                 + "SECTOR,Banking,BANKBEES,Bank\r\nTYPE,Hybrid,,\r\nOTHER,x,AAA,\r\nTYPE,Large cap,bad symbol,\r\n";
-        mvc.perform(multipart(BASE + "/import", "India")
-                        .file(new MockMultipartFile("file", "etfs.csv", "text/csv", file.getBytes())))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.categoriesAdded").value(1))
-                .andExpect(jsonPath("$.etfsAdded").value(2))
-                .andExpect(jsonPath("$.membershipsAdded").value(2))
-                .andExpect(jsonPath("$.rowsSkipped").value(2));
+        String result = upload("India", file);
+        org.junit.jupiter.api.Assertions.assertTrue(result.contains("\"categoriesAdded\":3"));
+        org.junit.jupiter.api.Assertions.assertTrue(result.contains("\"rowsSkipped\":2"));
 
         mvc.perform(get(BASE, "India"))
                 .andExpect(jsonPath("$.categories[*].name", contains("Large cap", "Hybrid", "Banking")))
-                .andExpect(jsonPath("$.etfs[?(@.symbol=='JUNIORBEES')].name", contains("Junior, Nifty")))
-                .andExpect(jsonPath("$.etfs[?(@.symbol=='NIFTYBEES')].name", contains("NIFTYBEES fund")));
+                .andExpect(jsonPath("$.etfs[?(@.symbol=='JUNIORBEES')].name", contains("Junior, Nifty")));
+    }
 
+    @Test
+    void rejectsAnEmptyFileAndAFirstRowWithNoTypeNames() throws Exception {
         mvc.perform(multipart(BASE + "/import", "India")
-                        .file(new MockMultipartFile("file", "etfs.csv", "text/csv", "name\r\nx\r\n".getBytes())))
+                        .file(new MockMultipartFile("file", "etfs.csv", "text/csv", ",,\r\nSPY,,\r\n".getBytes())))
+                .andExpect(status().isBadRequest());
+        mvc.perform(multipart(BASE + "/import", "India")
+                        .file(new MockMultipartFile("file", "etfs.csv", "text/csv", new byte[0])))
                 .andExpect(status().isBadRequest());
     }
 
