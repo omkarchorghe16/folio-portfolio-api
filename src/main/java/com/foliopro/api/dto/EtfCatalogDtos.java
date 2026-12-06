@@ -42,9 +42,9 @@ public final class EtfCatalogDtos {
     public record FavoriteEtfRequest(@NotNull Boolean isFavorite) {
     }
 
-    /** etfIds are in the group's order. */
+    /** etfIds are in the group's order; favorite is the requesting user's. */
     public record CategoryResponse(Long id, String kind, String name, String description, int sortOrder,
-                                   List<Long> etfIds) {
+                                   List<Long> etfIds, boolean favorite) {
     }
 
     public record EtfResponse(Long id, String symbol, String name, String notes, boolean favorite) {

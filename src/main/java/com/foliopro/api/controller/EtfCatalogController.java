@@ -111,6 +111,15 @@ public class EtfCatalogController {
         service.setFavorite(userId, market, etfId, request.isFavorite());
     }
 
+    @Operation(summary = "Mark or unmark an ETF group (type) as the user's favorite")
+    @PutMapping("/category-favorites/{categoryId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void setCategoryFavorite(@PathVariable String market, @PathVariable @Positive long categoryId,
+                                    @RequestParam(defaultValue = "1") @Positive long userId,
+                                    @Valid @RequestBody FavoriteEtfRequest request) {
+        service.setCategoryFavorite(userId, market, categoryId, request.isFavorite());
+    }
+
     @Operation(summary = "Export the market's groups and ETFs as CSV",
             description = "Columns kind, group, description, symbol, name, notes; the same file POST import reads.")
     @GetMapping(value = "/export", produces = "text/csv")

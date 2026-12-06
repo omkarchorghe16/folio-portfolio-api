@@ -803,6 +803,7 @@
         {"name": "Put an ETF in a group", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/etf-catalog/india/categories/1/etfs", "body": {"mode": "raw", "raw": "{\"etfId\":1}"}}},
         {"name": "Take an ETF out of a group", "request": {"method": "DELETE", "header": [], "url": "{{baseUrl}}/api/v1/etf-catalog/india/categories/1/etfs/1"}},
         {"name": "Save ETF order in a group", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/etf-catalog/india/categories/1/etf-order", "body": {"mode": "raw", "raw": "{\"etfIds\":[1]}"}}},
+        {"name": "Favorite an ETF type", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/etf-catalog/india/category-favorites/1?userId=1", "body": {"mode": "raw", "raw": "{\"isFavorite\":true}"}}},
         {"name": "Favorite an ETF", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/etf-catalog/india/favorites/1?userId=1", "body": {"mode": "raw", "raw": "{\"isFavorite\":true}"}}},
         {"name": "Export CSV", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/v1/etf-catalog/india/export"}}
       ]

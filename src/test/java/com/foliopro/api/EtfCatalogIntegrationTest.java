@@ -26,6 +26,7 @@ class EtfCatalogIntegrationTest {
 
     @BeforeEach
     void clean() {
+        jdbc.update("DELETE FROM etf_category_favorites");
         jdbc.update("DELETE FROM etf_favorites");
         jdbc.update("DELETE FROM etf_category_members");
         jdbc.update("DELETE FROM etf_funds");
@@ -134,6 +135,39 @@ class EtfCatalogIntegrationTest {
         mvc.perform(put(BASE + "/favorites/{e}", "India", a).param("userId", "7").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"isFavorite\":false}")).andExpect(status().isNoContent());
         mvc.perform(get(BASE, "India").param("userId", "7")).andExpect(jsonPath("$.etfs[0].favorite").value(false));
+    }
+
+    @Test
+    void keepsFavoriteTypesPerUserAndForgetsThemWithTheType() throws Exception {
+        long large = category("India", "TYPE", "Large cap");
+        long other = category("India", "TYPE", "Gold");
+
+        for (int i = 0; i < 2; i++) {
+            mvc.perform(put(BASE + "/category-favorites/{c}", "India", large).param("userId", "7")
+                    .contentType(MediaType.APPLICATION_JSON).content("{\"isFavorite\":true}"))
+                    .andExpect(status().isNoContent());
+        }
+
+        mvc.perform(get(BASE, "India").param("userId", "7"))
+                .andExpect(jsonPath("$.categories[?(@.name=='Large cap')].favorite").value(true))
+                .andExpect(jsonPath("$.categories[?(@.name=='Gold')].favorite").value(false));
+        mvc.perform(get(BASE, "India").param("userId", "8"))
+                .andExpect(jsonPath("$.categories[?(@.name=='Large cap')].favorite").value(false));
+        mvc.perform(put(BASE + "/category-favorites/{c}", "US", large).param("userId", "7")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"isFavorite\":true}"))
+                .andExpect(status().isNotFound());
+
+        mvc.perform(put(BASE + "/category-favorites/{c}", "India", large).param("userId", "7")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"isFavorite\":false}"))
+                .andExpect(status().isNoContent());
+        mvc.perform(get(BASE, "India").param("userId", "7"))
+                .andExpect(jsonPath("$.categories[?(@.name=='Large cap')].favorite").value(false));
+
+        mvc.perform(put(BASE + "/category-favorites/{c}", "India", other).param("userId", "7")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"isFavorite\":true}"));
+        mvc.perform(delete(BASE + "/categories/{c}", "India", other)).andExpect(status().isNoContent());
+        org.junit.jupiter.api.Assertions.assertEquals(0,
+                jdbc.queryForObject("SELECT COUNT(*) FROM etf_category_favorites", Integer.class));
     }
 
     private String upload(String market, String csv) throws Exception {

@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 
 /**
  * The ETF page: groups (types such as Large cap, and sectors) per market, the ETFs in them in the user's order, and
- * favorite ETFs. The groups, ETFs and their order are shared by all users; favorites are per user.
+ * favorite ETFs and groups. The groups, ETFs and their order are shared by all users; favorites are per user.
  */
 @Service
 public class EtfCatalogService {
@@ -21,13 +21,15 @@ public class EtfCatalogService {
     private final EtfRepository etfs;
     private final EtfMemberRepository members;
     private final FavoriteEtfRepository favorites;
+    private final FavoriteEtfCategoryRepository categoryFavorites;
 
     public EtfCatalogService(EtfCategoryRepository categories, EtfRepository etfs, EtfMemberRepository members,
-                             FavoriteEtfRepository favorites) {
+                             FavoriteEtfRepository favorites, FavoriteEtfCategoryRepository categoryFavorites) {
         this.categories = categories;
         this.etfs = etfs;
         this.members = members;
         this.favorites = favorites;
+        this.categoryFavorites = categoryFavorites;
     }
 
     @Transactional(readOnly = true)
@@ -41,8 +43,10 @@ public class EtfCatalogService {
                             .add(member.getEtfId()));
         }
         Set<Long> favoriteIds = new HashSet<>(favorites.findEtfIdsByUserIdAndMarket(userId, m));
+        Set<Long> favoriteCategoryIds = new HashSet<>(categoryFavorites.findCategoryIdsByUserIdAndMarket(userId, m));
         return new CatalogResponse(m,
-                groups.stream().map(g -> toResponse(g, idsByCategory.getOrDefault(g.getId(), List.of()))).toList(),
+                groups.stream().map(g -> toResponse(g, idsByCategory.getOrDefault(g.getId(), List.of()),
+                        favoriteCategoryIds.contains(g.getId()))).toList(),
                 etfs.findByMarketOrderBySymbolAsc(m).stream()
                         .map(e -> new EtfResponse(e.getId(), e.getSymbol(), e.getName(), e.getNotes(),
                                 favoriteIds.contains(e.getId()))).toList());
@@ -58,7 +62,7 @@ public class EtfCatalogService {
         if (exists) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "There is already a group called " + name + ".");
         }
-        return toResponse(createCategory(m, kind, name, blankToNull(request.description())), List.of());
+        return toResponse(createCategory(m, kind, name, blankToNull(request.description())), List.of(), false);
     }
 
     @Transactional
@@ -139,6 +143,17 @@ public class EtfCatalogService {
             favorites.save(new FavoriteEtfEntity(userId, etfId));
         } else if (!favorite && present) {
             favorites.deleteByUserIdAndEtfId(userId, etfId);
+        }
+    }
+
+    @Transactional
+    public void setCategoryFavorite(long userId, String market, long categoryId, boolean favorite) {
+        category(market, categoryId);
+        boolean present = categoryFavorites.existsByUserIdAndCategoryId(userId, categoryId);
+        if (favorite && !present) {
+            categoryFavorites.save(new FavoriteEtfCategoryEntity(userId, categoryId));
+        } else if (!favorite && present) {
+            categoryFavorites.deleteByUserIdAndCategoryId(userId, categoryId);
         }
     }
 
@@ -316,8 +331,9 @@ public class EtfCatalogService {
         }
     }
 
-    private static CategoryResponse toResponse(EtfCategoryEntity c, List<Long> etfIds) {
-        return new CategoryResponse(c.getId(), c.getKind(), c.getName(), c.getDescription(), c.getSortOrder(), etfIds);
+    private static CategoryResponse toResponse(EtfCategoryEntity c, List<Long> etfIds, boolean favorite) {
+        return new CategoryResponse(c.getId(), c.getKind(), c.getName(), c.getDescription(), c.getSortOrder(), etfIds,
+                favorite);
     }
 
     private static String blankToNull(String value) {

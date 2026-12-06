@@ -534,7 +534,7 @@ Index, Hybrid, Multi-asset, Arbitrage; or kind `SECTOR`), the ETFs, which ETF si
 favorites. Groups, ETFs and their order are shared by all users; favorites belong to `userId` (query parameter, default 1).
 An ETF may sit in several groups. Tables (`V20__create_etf_catalog.sql`): `etf_categories` (UNIQUE market, kind, name),
 `etf_funds` (UNIQUE market, symbol), `etf_category_members` (UNIQUE category, ETF; `sort_order` from 1; both foreign keys
-ON DELETE CASCADE) and `etf_favorites` (UNIQUE user, ETF).
+ON DELETE CASCADE) and `etf_favorites` (UNIQUE user, ETF) and, from `V21__create_etf_category_favorites.sql`, `etf_category_favorites` (UNIQUE user, group; ON DELETE CASCADE).
 
 | Endpoint | Behavior |
 |---|---|
@@ -548,6 +548,7 @@ ON DELETE CASCADE) and `etf_favorites` (UNIQUE user, ETF).
 | `DELETE /categories/{categoryId}/etfs/{etfId}` | 204; the ETF stays elsewhere; the others are renumbered |
 | `PUT /categories/{categoryId}/etf-order` | Body `{etfIds}`; must list every ETF in the group once. 204; 400 otherwise |
 | `PUT /favorites/{etfId}?userId=` | Body `{isFavorite}`. 204; repeating it changes nothing |
+| `PUT /category-favorites/{categoryId}?userId=` | Body `{isFavorite}`: marks a group (type) as the user's favorite. 204; repeating it changes nothing; 404 for a group of another market. Every group in `GET` carries the user's `favorite` flag |
 | `GET /export` | CSV attachment `us-etfs.csv` / `india-etfs.csv` in the layout of the owner's "ETFs by Type" files: the first row holds the type names (kind `TYPE` only) and each column below lists that type's symbols in its order; cells starting with `=`, `+`, `-` or `@` get a leading space |
 | `POST /import` | Multipart `file` (5 MB at most). Reads that column layout (every column is a type, created when the market has none of that name, ignoring case; symbols are upper-cased, and a symbol already in the market is reused) or, when the first row has the columns `kind`, `group` and `symbol` (optional `description`, `name`, `notes`), one membership per row. Only adds. Returns `{market, categoriesAdded, etfsAdded, membershipsAdded, rowsSkipped}`; `rowsSkipped` counts symbols or rows that cannot be read (invalid symbol, no type name, kind other than TYPE or SECTOR). 400 for an empty file or a first row without type names |
 
