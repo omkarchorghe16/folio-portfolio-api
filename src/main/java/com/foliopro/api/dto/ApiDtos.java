@@ -28,6 +28,8 @@ public final class ApiDtos {
     public record WatchlistResponse(Long id, String name, String market, String currency, Long userId,
       boolean isFavorite, List<WatchlistItemResponse> items) {}
     public record WatchlistFavoriteRequest(@NotNull Boolean isFavorite) {}
+    /** watchlistIds from the top of the dropdown down: every watchlist of the user in the market, once each. */
+    public record WatchlistOrderRequest(@NotNull @Size(max=1000) List<@NotNull @Positive Long> watchlistIds) {}
     /**
      * itemsCreated counts newly added stocks. itemsSkipped counts repeats: a symbol listed twice in the file or
      * already in that watchlist. itemsInvalid counts cells that are not a valid symbol.

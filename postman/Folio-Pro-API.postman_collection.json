@@ -324,6 +324,42 @@
           }
         },
         {
+          "name": "Save watchlist dropdown order",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"watchlistIds\": [{{watchlistId}}]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/watchlists/us/order?userId={{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "watchlists",
+                "us",
+                "order"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            },
+            "description": "Saves the order of the user's US watchlists (use india for the India page). Watchlists left out follow the named ones; an empty list removes the order."
+          }
+        },
+        {
           "name": "Mark stock as favorite (star)",
           "request": {
             "method": "PUT",

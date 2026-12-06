@@ -16,8 +16,8 @@ Schema is managed by Flyway (`src/main/resources/db/migration`, V1–V15). Hiber
 
 | Table | Purpose | Key columns | Entity |
 |---|---|---|---|
-| `watchlists_usa` | US watchlists | `id` (from sequence `watchlists_id_seq`), `name` ≤40, `market` = `'US'` (CHECK), `currency` default `USD`, `user_id` NOT NULL default 1 (indexed), `is_favorite` NOT NULL default false, `created_at` | `UsaWatchlistEntity` |
-| `watchlists_india` | India watchlists | `id` (same sequence), `name`, `market` = `'India'` (CHECK), `currency` default `INR`, `user_id` NOT NULL default 1 (indexed), `is_favorite` NOT NULL default false, `created_at` | `IndiaWatchlistEntity` |
+| `watchlists_usa` | US watchlists | `id` (from sequence `watchlists_id_seq`), `name` ≤40, `market` = `'US'` (CHECK), `currency` default `USD`, `user_id` NOT NULL default 1 (indexed), `is_favorite` NOT NULL default false, `sort_order` (the user's own place in the dropdown, ≥ 1; NULL = not arranged), `created_at` | `UsaWatchlistEntity` |
+| `watchlists_india` | India watchlists | `id` (same sequence), `name`, `market` = `'India'` (CHECK), `currency` default `INR`, `user_id` NOT NULL default 1 (indexed), `is_favorite` NOT NULL default false, `sort_order` (as in `watchlists_usa`), `created_at` | `IndiaWatchlistEntity` |
 | `watchlist_items_usa` | Tickers in US watchlists | `id` identity, `watchlist_id` → `watchlists_usa.id` ON DELETE CASCADE, `symbol` ≤15, `name` ≤160, `is_favorite`; UNIQUE(`watchlist_id`,`symbol`) | `UsaWatchlistItemEntity` |
 | `watchlist_items_india` | Tickers in India watchlists | same shape, FK → `watchlists_india.id` | `IndiaWatchlistItemEntity` |
 | `portfolios` | Portfolios | `id`, `name`, `country`, `currency`, `asset_type`, `created_at`, `updated_at` | `PortfolioEntity` |
@@ -107,7 +107,7 @@ Shared DTOs (`ApiDtos`):
 
 Not paginated: the response is a JSON **array** (`WatchlistResponse[]`) of every matching watchlist, each
 with **all** of its items. `page`/`size` are no longer read (extra query parameters are ignored).
-Sorted with favorites first (`is_favorite` true before false), then by `id` ascending within each group.
+Sorted by the user's own order (`sort_order`, set by `PUT /watchlists/{us|india}/order`) first; watchlists without one (never arranged, or new) follow, favorites first, then by `id` ascending.
 
 **Tables read:** `watchlists_usa`, `watchlists_india`, `watchlist_items_usa`, `watchlist_items_india`.
 
@@ -182,6 +182,13 @@ the watchlist's own name is allowed.
 SELECT all items from the matching items table for the response.
 
 Errors: 404 not found, 400 market mismatch / name already used / validation.
+
+### 2.4b `PUT /api/v1/watchlists/{us|india}/order?userId=1` — save the dropdown order
+
+Body `{"watchlistIds": [12, 7, 9]}`: the user's watchlists of that market from the top of the dropdown down. Saved as
+`sort_order` 1, 2, 3; watchlists left out go back to NULL (listed after the named ones); an empty list removes the
+order. **204.** 404 if an ID is not this user's watchlist in that market, 400 if an ID repeats.
+**Tables:** SELECT the user's watchlists of the market → UPDATE `watchlists_usa`/`watchlists_india` `set sort_order`.
 
 ### 2.4a `PATCH /api/v1/watchlists/{id}/favorite?userId=1` — star / un-star a watchlist
 

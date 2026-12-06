@@ -24,6 +24,12 @@ public class WatchlistService {
 
     /** Favorites (is_favorite = true) first, then the rest; each group in creation (id) order. Same for USA and India. */
     private static final Sort WATCHLIST_ORDER = Sort.by(Sort.Order.desc("favorite"), Sort.Order.asc("id"));
+    /**
+     * Applied after {@link #WATCHLIST_ORDER} (the sort is stable): the user's own order (sort_order) first; watchlists
+     * never arranged, such as new ones, keep their favorites-then-id order after the arranged ones.
+     */
+    private static final Comparator<WatchlistEntity> USER_ORDER =
+            Comparator.comparing(WatchlistEntity::getSortOrder, Comparator.nullsLast(Comparator.naturalOrder()));
 
     private final WatchlistRepository watchlistRepository;
     private final UsaWatchlistItemRepository usaItemRepository;
@@ -42,9 +48,11 @@ public class WatchlistService {
     /** Returns every watchlist with all of its items, loading items in one query per market. */
     @Transactional(readOnly = true)
     public List<WatchlistResponse> listWatchlists(String market) {
-        List<WatchlistEntity> watchlists = market == null
+        List<WatchlistEntity> watchlists = new ArrayList<>(market == null
                 ? watchlistRepository.findAll(WATCHLIST_ORDER)
-                : watchlistRepository.findByMarket(WatchlistMarket.normalize(market), WATCHLIST_ORDER);
+                : watchlistRepository.findByMarket(WatchlistMarket.normalize(market), WATCHLIST_ORDER));
+        // sort_order is per user and market, so ordering by it alone keeps each user's own sequence.
+        watchlists.sort(USER_ORDER);
 
         List<Long> usaIds = idsOf(watchlists, UsaWatchlistEntity.class);
         List<Long> indiaIds = idsOf(watchlists, IndiaWatchlistEntity.class);
@@ -114,6 +122,29 @@ public class WatchlistService {
                 .orElseThrow(() -> new NoSuchElementException(WATCHLIST_NOT_FOUND));
         watchlist.setFavorite(isFavorite);
         return toResponse(watchlistRepository.save(watchlist));
+    }
+
+    /**
+     * Saves the order of the user's watchlists of one market, top of the dropdown first. Watchlists the request does not
+     * name go back to "not arranged" and follow the named ones. An empty list removes the whole order.
+     */
+    @Transactional
+    public void replaceWatchlistOrder(String market, long userId, List<Long> watchlistIds) {
+        if (new HashSet<>(watchlistIds).size() != watchlistIds.size()) {
+            throw new IllegalArgumentException("watchlistIds must not repeat a watchlist");
+        }
+        List<WatchlistEntity> owned = watchlistRepository
+                .findByUserIdAndMarketOrderByIdAsc(userId, WatchlistMarket.normalize(market));
+        Map<Long, WatchlistEntity> ownedById = new HashMap<>();
+        owned.forEach(watchlist -> ownedById.put(watchlist.getId(), watchlist));
+        if (!ownedById.keySet().containsAll(watchlistIds)) {
+            throw new NoSuchElementException(WATCHLIST_NOT_FOUND);
+        }
+        owned.forEach(watchlist -> watchlist.setSortOrder(null));
+        for (int index = 0; index < watchlistIds.size(); index++) {
+            ownedById.get(watchlistIds.get(index)).setSortOrder(index + 1);
+        }
+        watchlistRepository.saveAll(owned);
     }
 
     @Transactional

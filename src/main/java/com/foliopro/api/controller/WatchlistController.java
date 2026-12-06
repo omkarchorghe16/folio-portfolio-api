@@ -77,6 +77,20 @@ public class WatchlistController {
         return watchlistService.setWatchlistFavorite(id, userId, request.isFavorite());
     }
 
+    @Operation(summary = "Save the order of the watchlist dropdown",
+            description = "market is us or india. watchlistIds are the user's watchlists of that market from the top of the "
+                    + "dropdown down; they are saved as sort_order 1, 2, ... and listed in that order. Watchlists left out "
+                    + "follow the named ones; an empty list removes the order. 404 if an ID is not the user's watchlist "
+                    + "in that market, 400 if an ID repeats. Returns 204.")
+    @PutMapping("/{market:us|india}/order")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void replaceWatchlistOrder(
+            @PathVariable String market,
+            @RequestParam(defaultValue = "1") @Positive long userId,
+            @Valid @RequestBody WatchlistOrderRequest request) {
+        watchlistService.replaceWatchlistOrder(market, userId, request.watchlistIds());
+    }
+
     @Operation(summary = "Mark or unmark a stock as favorite",
             description = "market is us or india. Sets is_favorite on the symbol in every watchlist of that market "
                     + "owned by userId (defaults to 1). Returns 204, or 404 if none of those watchlists has it.")

@@ -8,7 +8,8 @@ The Folio Pro UI (`../folio-pro-ui`, http://localhost:4200) has two watchlist
 pages, `/watchlists/us` and `/watchlists/india`. Both call this service directly at
 `http://localhost:8081` (CORS origin `FRONTEND_ORIGIN`):
 
-- `GET /watchlists?market=US|USA|India` (every watchlist with all its tickers, not paginated) to fill the watchlist dropdown; favorites come first.
+- `GET /watchlists?market=US|USA|India` (every watchlist with all its tickers, not paginated) to fill the watchlist dropdown, in the user's own order (favorites first until they arrange it).
+- `PUT /watchlists/{us|india}/order` when the user drags a watchlist in the dropdown.
 - `PATCH /watchlists/{id}/favorite` when the user clicks the star in the dropdown.
 - `POST /watchlists/import?market=USA|India&userId=1` for "Import CSV".
 - `GET /watchlists/export?market=US|India&userId=1&watchlistId=…` for "Export CSV".
@@ -38,6 +39,7 @@ See [docs/API_ENDPOINTS.md](docs/API_ENDPOINTS.md) for a per-endpoint reference,
 | POST | `/watchlists` | Create `{name,market,userId?}`; `userId` defaults to `1`. If that user already has a watchlist with the same name in the same market (case-insensitive), the existing one is returned instead of creating a duplicate |
 | POST | `/watchlists/import?market=USA&userId=1` | Import a column-oriented CSV (`multipart/form-data`, field `file`); each header is a watchlist name and cells beneath it are symbols. `market=USA` (or `US`) writes to `watchlists_usa`, `market=India` to `watchlists_india`; both store `userId` (default `1`). Market defaults to `USA`. Imports only add: a column whose name matches one of that user's watchlists in the same market (case-insensitive) appends its new symbols there and skips ones already present; other columns create new watchlists. Nothing is deleted. |
 | GET, PATCH, DELETE | `/watchlists/{id}` | Read with all items / rename (400 if the owner already has another watchlist with that name in the market) / delete |
+| PUT | `/watchlists/{us\|india}/order?userId=1` | `{"watchlistIds": [12, 7]}`: save the user's order of the watchlist dropdown (`sort_order` 1, 2, ...; 204); listed in that order afterwards, unarranged lists last; an empty list removes it |
 | PATCH | `/watchlists/{id}/favorite?userId=1` | Star or un-star a USA or India watchlist: body `{"isFavorite": true}` |
 | POST | `/watchlists/{id}/items` | Atomic bulk-add `{items:[...]}` |
 | GET | `/watchlists/export?market=US\|USA\|India&userId=1[&watchlistId=]` | CSV download in the import format: row 1 holds the watchlist names, one per column, and rows 2+ hold each watchlist's ticker symbols in its column. One list with `watchlistId`, else all of the user's lists in the market. Cells starting with `=`, `+`, `-` or `@` get a leading `'` so spreadsheets show them as plain text (never a formula or hyperlink); the import removes it. 404 if the list is not the user's in that market |
