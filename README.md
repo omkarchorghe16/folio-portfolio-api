@@ -20,6 +20,8 @@ pages, `/watchlists/us` and `/watchlists/india`. Both call this service directly
 - `GET`/`PUT /users/1/favorite-ipos/{us|india}[/{ipoId}]` and `GET`/`PUT /users/1/ipo-order/{us|india}` for the stars and the order of the IPO list on the IPO screen.
 - `/etf-catalog/{us|india}` for the ETF page: ETF types, ETFs, their order, favorite ETFs and favorite types per user, and CSV `export` / `import` (type names in the first row, symbols below) (see `docs/API_ENDPOINTS.md`, section 10).
 
+- `/crypto-catalog` for the Crypto page (US only): the user's own groups of coins, coins, order and favorites, in tables `crypto_*` (see `docs/API_ENDPOINTS.md`, section 11). Migration V22 seeds 12 groups and 74 coins for user 1.
+
 Prices, market cap and fundamentals are **not** stored here. The UI loads them per symbol from
 `folio-market-feed-svc` (port 8082): FMP profiles for US, Tapetide profiles for India.
 

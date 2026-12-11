@@ -552,7 +552,31 @@ ON DELETE CASCADE) and `etf_favorites` (UNIQUE user, ETF) and, from `V21__create
 | `GET /export` | CSV attachment `us-etfs.csv` / `india-etfs.csv` in the layout of the owner's "ETFs by Type" files: the first row holds the type names (kind `TYPE` only) and each column below lists that type's symbols in its order; cells starting with `=`, `+`, `-` or `@` get a leading space |
 | `POST /import` | Multipart `file` (5 MB at most). Reads that column layout (every column is a type, created when the market has none of that name, ignoring case; symbols are upper-cased, and a symbol already in the market is reused) or, when the first row has the columns `kind`, `group` and `symbol` (optional `description`, `name`, `notes`), one membership per row. Only adds. Returns `{market, categoriesAdded, etfsAdded, membershipsAdded, rowsSkipped}`; `rowsSkipped` counts symbols or rows that cannot be read (invalid symbol, no type name, kind other than TYPE or SECTOR). 400 for an empty file or a first row without type names |
 
-## 11. Known issues / improvement notes
+## 11. Crypto page — `CryptoCatalogController`
+
+`/api/v1/crypto-catalog` (US only, so there is no market in the path). Unlike the ETF page, **everything belongs to the user**
+(`userId` query parameter, default 1): groups of coins (Layer 1 blockchains, DeFi, Stablecoins, Meme coins…), the coins, which
+coin sits in which group and in what place, and the favorites (`is_favorite` on a group and on a coin). A coin may sit in
+several groups. Another user's ids answer 404. Tables (`V22__create_crypto_catalog.sql`): `crypto_categories` (UNIQUE user, name),
+`crypto_coins` (UNIQUE user, symbol) and `crypto_category_members` (UNIQUE group, coin; `sort_order` from 1; both foreign keys
+ON DELETE CASCADE). The migration also writes a starting list for user 1 (12 groups, 74 coins, 77 places), taken from public
+knowledge and not from a market API; no prices are stored. There is no CSV import or export.
+
+| Endpoint | Behavior |
+|---|---|
+| `GET /` | `{categories:[{id, name, description, sortOrder, coinIds, favorite}], coins:[{id, symbol, name, notes, favorite}]}`; groups in the user's order, `coinIds` in the group's order, coins by symbol |
+| `POST /categories` | Body `{name, description?}`. 201 with the group at the bottom; 409 if the user has a group of that name (ignoring case) |
+| `DELETE /categories/{categoryId}` | 204; its coins stay in the user's coins and in their other groups |
+| `PUT /category-order` | Body `{categoryIds}`; must list every group of the user once. 204; 400 otherwise |
+| `POST /coins` | Body `{symbol, name?, notes?, categoryIds}` (at least one group; letters and digits only). 201; the symbol is upper-cased and reused if the user has it, then put at the end of each group listed |
+| `DELETE /coins/{coinId}` | 204; leaves every group |
+| `POST /categories/{categoryId}/coins` | Body `{coinId}`. 204; repeating it changes nothing |
+| `DELETE /categories/{categoryId}/coins/{coinId}` | 204; the coin stays elsewhere; the others are renumbered |
+| `PUT /categories/{categoryId}/coin-order` | Body `{coinIds}`; must list every coin in the group once. 204; 400 otherwise |
+| `PUT /coin-favorites/{coinId}` | Body `{isFavorite}`. 204; repeating it changes nothing |
+| `PUT /category-favorites/{categoryId}` | Body `{isFavorite}`. 204; repeating it changes nothing |
+
+## 12. Known issues / improvement notes
 
 1. **Unknown routes return 500, not 404.** A request to a path with no endpoint (for example
    `PATCH /api/v1/watchlists/1/favorite` on a build that predates it) reaches the generic 500 handler
