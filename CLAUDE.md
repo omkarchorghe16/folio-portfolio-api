@@ -29,8 +29,9 @@ It loads the project rules, which live in `.github/` and are shared with GitHub 
 
 ## Layout
 
-`controller` (HTTP) → `service` (use cases, transactions) → `repository` / `model` (JPA).
-DTOs are in `dto`, error mapping in `common/exception/ApiExceptionHandler`, and controller/service logging
+One package per feature under `com.foliopro.api`: `watchlist`, `portfolio`, `holding`, `sector`, `etf`, `crypto`,
+`ipo` and `mutualfund`. Within a feature the layers are controller (HTTP) → service (use cases, transactions) →
+repository / entity (JPA). Error mapping is in `common/exception/ApiExceptionHandler`, and controller/service logging
 in `common/config/LoggingAspect` and `common/config/RequestLoggingFilter` (request ID and status).
 
 ## Commands
