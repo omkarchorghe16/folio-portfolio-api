@@ -45,6 +45,9 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 
 ## Logging
 
+- `LoggingAspect` picks what to log by stereotype (`@RestController`, `@Service`), because controllers and services sit
+  in the feature packages. A use-case class without one is not logged unless the pointcut names it, as it does
+  `PortfolioSummaryCalculator`.
 - `LoggingAspect` logs start/completion and duration of public controller and service methods with
   HTTP method and sanitized path; do not add per-method logs.
 - Unknown paths answer 404 and wrong methods 405; the catch-all handler is for unexpected errors only.
