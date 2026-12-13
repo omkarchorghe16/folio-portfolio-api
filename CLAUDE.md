@@ -30,8 +30,8 @@ It loads the project rules, which live in `.github/` and are shared with GitHub 
 ## Layout
 
 `controller` (HTTP) → `service` (use cases, transactions) → `repository` / `model` (JPA).
-DTOs are in `dto`, error mapping in `exception/ApiExceptionHandler`, and controller/service logging
-in `config/LoggingAspect` and `config/RequestLoggingFilter` (request ID and status).
+DTOs are in `dto`, error mapping in `common/exception/ApiExceptionHandler`, and controller/service logging
+in `common/config/LoggingAspect` and `common/config/RequestLoggingFilter` (request ID and status).
 
 ## Commands
 

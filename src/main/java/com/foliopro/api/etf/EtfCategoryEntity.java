@@ -1,5 +1,6 @@
 package com.foliopro.api.etf;
 
+import com.foliopro.api.watchlist.WatchlistMarket;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
