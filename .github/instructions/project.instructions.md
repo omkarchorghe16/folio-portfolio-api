@@ -9,9 +9,11 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 
 ## Layout and reference classes
 
-- Base package `com.foliopro.api`: `controller` (HTTP), `service` (use cases, transactions),
-  `repository` and `model` (JPA), `dto` (transport types), `exception/ApiExceptionHandler` (error
-  mapping), `config/LoggingAspect` (controller/service logging).
+- Base package `com.foliopro.api`, one package per feature: `watchlist`, `portfolio`, `holding`, `sector`, `etf`,
+  `crypto`, `ipo` and `mutualfund`. A feature package holds its controllers (HTTP), services (use cases,
+  transactions), JPA entities, repositories and DTOs. Shared code is in `common/config` (including `LoggingAspect`)
+  and `common/exception/ApiExceptionHandler`. This replaces the shared rules' `controller` / `service` layer packages;
+  the layering itself (controller -> service -> repository) still applies.
 - Match `PortfolioController` / `PortfolioService` and `WatchlistController` / `WatchlistService`.
   Tests: `ApiIntegrationTest`, `WatchlistColumnPreferencesIntegrationTest`, `LoggingAspectTest`,
   `RequestLoggingFilterTest`,
@@ -23,8 +25,7 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 - JPA entities end in `Entity`: `UsaWatchlistItemEntity`.
 - Use verb + noun method names everywhere (`listWatchlists`, `createWatchlist`), including
   single-resource services.
-- Wildcard imports are allowed only for the DTO holder classes (`ApiDtos.*`) and model packages that
-  already use them.
+- Wildcard imports are allowed only for the DTO holder classes (such as `WatchlistDtos.*`).
 - Class and method names appear in `LoggingAspect` log lines; a rename must be mentioned for anyone
   searching logs.
 
@@ -48,7 +49,7 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   HTTP method and sanitized path; do not add per-method logs.
 - Unknown paths answer 404 and wrong methods 405; the catch-all handler is for unexpected errors only.
 - `ApiExceptionHandler` logs handled 4xx without payloads (validation: field names) and 5xx with stack traces.
-- `config/RequestLoggingFilter` logs each request once with status and duration, and puts the `requestId` MDC
+- `common/config/RequestLoggingFilter` logs each request once with status and duration, and puts the `requestId` MDC
   value (the `X-Request-ID` header) on every line of the request.
 - `APP_LOG_LEVEL` sets the `com.foliopro.api` log level; container logs:
   `docker compose logs -f folio-pro-api`.

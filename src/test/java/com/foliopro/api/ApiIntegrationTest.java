@@ -1,8 +1,8 @@
 package com.foliopro.api;
 
+import com.foliopro.api.watchlist.WatchlistRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.foliopro.api.dto.ApiDtos.*;
-import com.foliopro.api.repository.WatchlistRepository;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;

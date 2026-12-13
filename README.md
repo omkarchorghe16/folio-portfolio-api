@@ -226,6 +226,10 @@ lists them. A deleted branch can be restored with **Restore branch** on its pull
 
 ## Engineering conventions
 
+Code is grouped by feature under `src/main/java/com/foliopro/api/`: `watchlist/`, `portfolio/`, `holding/`,
+`sector/`, `etf/`, `crypto/`, `ipo/` and `mutualfund/`, each with its controllers, services, entities, repositories and
+DTOs. Shared logging, web configuration and error handling are in `common/`. Tests mirror these packages.
+
 Repository-specific Copilot guidance is in `.github/copilot-instructions.md`, with Java coding,
 architecture, Spring Boot, and logging rules under `.github/instructions/`. Reusable workflows for
 architecture, JPA, REST APIs, testing, logging, and future provider integrations are under

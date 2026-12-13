@@ -86,7 +86,7 @@ The legacy `user_preferences` table and its `/api/v1/preferences` endpoint were 
 
 ## 2. Watchlist endpoints — `WatchlistController` and `WatchlistExportController`
 
-Shared DTOs (`ApiDtos`):
+DTOs (`WatchlistDtos`; `PageResponse` is in `PortfolioDtos`):
 
 ```jsonc
 // WatchlistResponse
