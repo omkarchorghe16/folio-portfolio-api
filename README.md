@@ -20,6 +20,7 @@ pages, `/watchlists/us` and `/watchlists/india`. Both call this service directly
 - `GET`/`PUT /users/1/favorite-ipos/{us|india}[/{ipoId}]` and `GET`/`PUT /users/1/ipo-order/{us|india}` for the stars and the order of the IPO list on the IPO screen.
 - `/etf-catalog/{us|india}` for the ETF page: ETF types, ETFs, their order, favorite ETFs and favorite types per user, and CSV `export` / `import` (type names in the first row, symbols below) (see `docs/API_ENDPOINTS.md`, section 10).
 
+- `GET /users/1/mutual-fund-preferences`, `PUT /users/1/favorite-mutual-funds/{schemeCode}`, `PUT /users/1/favorite-mutual-fund-categories/{categoryKey}`, `PUT /users/1/mutual-fund-order/categories[/{categoryKey}]` for the stars and order on the Mutual Funds page (tables `mutual_fund_favorites` and `mutual_fund_orders`, V23). The funds themselves live in folio-market-feed-svc (`mf_*`); scheme codes and category keys are stored as given.
 - `/crypto-catalog` for the Crypto page (US only): the user's own groups of coins, coins, order and favorites, in tables `crypto_*` (see `docs/API_ENDPOINTS.md`, section 11). Migration V22 seeds 12 groups and 74 coins for user 1.
 
 Prices, market cap and fundamentals are **not** stored here. The UI loads them per symbol from
@@ -62,6 +63,10 @@ See [docs/API_ENDPOINTS.md](docs/API_ENDPOINTS.md) for a per-endpoint reference,
 | GET | `/users/{userId}/favorite-ipos/{market}` | IDs of the user's favorite IPOs (`us` or `india`; an IPO id is the text id the IPO list of folio-market-feed-svc gives it) |
 | PUT | `/users/{userId}/favorite-ipos/{market}/{ipoId}` | `{"isFavorite": true}`: add or remove a favorite IPO (204; repeating it changes nothing) |
 | GET, PUT | `/users/{userId}/ipo-order/{market}` | The user's order of the IPO list, top first; PUT `{"ipoIds": ["a", "b"]}` replaces it, an empty list removes it |
+| GET | `/users/{userId}/mutual-fund-preferences` | Favorite funds (scheme codes) and categories (keys), the category order and each category's fund order |
+| PUT | `/users/{userId}/favorite-mutual-funds/{schemeCode}`, `/favorite-mutual-fund-categories/{categoryKey}` | Body `{"isFavorite": true}`; repeating changes nothing (204) |
+| PUT | `/users/{userId}/mutual-fund-order/categories` | Body `{"categoryKeys": [...]}`, top first; an empty list removes it |
+| PUT | `/users/{userId}/mutual-fund-order/categories/{categoryKey}` | Body `{"schemeCodes": [...]}`: the order of the funds in that category |
 | GET, PUT | `/users/{userId}/sector-order/{market}` | The user's order of the research sector list, top first (`us` or `india`); PUT `{"sectorIds": [9, 4]}` replaces it, an empty list removes it |
 | GET, PUT | `/users/{userId}/watchlist-column-preferences` | The user's watchlist table columns and order (GET returns 404 until first saved) |
 

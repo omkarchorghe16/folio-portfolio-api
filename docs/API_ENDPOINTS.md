@@ -576,7 +576,23 @@ knowledge and not from a market API; no prices are stored. There is no CSV impor
 | `PUT /coin-favorites/{coinId}` | Body `{isFavorite}`. 204; repeating it changes nothing |
 | `PUT /category-favorites/{categoryId}` | Body `{isFavorite}`. 204; repeating it changes nothing |
 
-## 12. Known issues / improvement notes
+## 12. Mutual fund favorites and order — `MutualFundPreferenceController`
+
+`/api/v1/users/{userId}` for the Mutual Funds page. The funds and categories belong to folio-market-feed-svc (its `mf_*`
+tables, synced from Groww), so a scheme code (`[0-9A-Za-z]{1,20}`) or category key (`[a-z0-9-]{1,120}`, such as
+`equity-flexi-cap`) is stored as given, without foreign keys. Tables (`V23__create_mutual_fund_preferences.sql`):
+`mutual_fund_favorites` (UNIQUE user, kind FUND or CATEGORY, key) and `mutual_fund_orders` (UNIQUE user, scope, key;
+`sort_order` from 1; scope `CATEGORIES` for the order of the categories, else a category key for the order of its funds).
+
+| Endpoint | Behavior |
+|---|---|
+| `GET /mutual-fund-preferences` | `{userId, favoriteFunds, favoriteCategories, categoryOrder, fundOrders: {categoryKey: [schemeCodes]}}`; favorites ascending, orders top first |
+| `PUT /favorite-mutual-funds/{schemeCode}` | Body `{isFavorite}`. 204; repeating it changes nothing |
+| `PUT /favorite-mutual-fund-categories/{categoryKey}` | Body `{isFavorite}`. 204; repeating it changes nothing |
+| `PUT /mutual-fund-order/categories` | Body `{categoryKeys}` (up to 200, no repeats). Replaces the order; an empty list removes it. Answers the preferences |
+| `PUT /mutual-fund-order/categories/{categoryKey}` | Body `{schemeCodes}` (up to 2000, no repeats): the order of the funds in that category |
+
+## 13. Known issues / improvement notes
 
 1. **Unknown routes return 500, not 404.** A request to a path with no endpoint (for example
    `PATCH /api/v1/watchlists/1/favorite` on a build that predates it) reaches the generic 500 handler
