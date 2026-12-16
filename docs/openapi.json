@@ -1,0 +1,3918 @@
+{
+  "components" : {
+    "schemas" : {
+      "BulkItemsRequest" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WatchlistItemRequest"
+            },
+            "maxItems" : 100,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
+      "CatalogResponse" : {
+        "properties" : {
+          "categories" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryResponse"
+            },
+            "type" : "array"
+          },
+          "etfs" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EtfResponse"
+            },
+            "type" : "array"
+          },
+          "market" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CategoryOrderRequest" : {
+        "properties" : {
+          "categoryKeys" : {
+            "items" : {
+              "pattern" : "[a-z0-9-]{1,120}",
+              "type" : "string"
+            },
+            "maxItems" : 200,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "categoryKeys" ],
+        "type" : "object"
+      },
+      "CategoryRequest" : {
+        "properties" : {
+          "description" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "kind" : {
+            "pattern" : "(?i)TYPE|SECTOR",
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "kind", "name" ],
+        "type" : "object"
+      },
+      "CategoryResponse" : {
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "etfIds" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
+          "favorite" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "sortOrder" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "CoinOrderRequest" : {
+        "properties" : {
+          "coinIds" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "maxItems" : 2000,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "coinIds" ],
+        "type" : "object"
+      },
+      "CoinRequest" : {
+        "properties" : {
+          "categoryIds" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "maxItems" : 50,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "name" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "notes" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "symbol" : {
+            "minLength" : 1,
+            "pattern" : "[A-Za-z0-9]{1,30}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "categoryIds", "symbol" ],
+        "type" : "object"
+      },
+      "CoinResponse" : {
+        "properties" : {
+          "favorite" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "symbol" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "EtfImportResponse" : {
+        "properties" : {
+          "categoriesAdded" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "etfsAdded" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "market" : {
+            "type" : "string"
+          },
+          "membershipsAdded" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rowsSkipped" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "EtfOrderRequest" : {
+        "properties" : {
+          "etfIds" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "maxItems" : 2000,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "etfIds" ],
+        "type" : "object"
+      },
+      "EtfRequest" : {
+        "properties" : {
+          "categoryIds" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "maxItems" : 50,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "name" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "notes" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "symbol" : {
+            "minLength" : 1,
+            "pattern" : "[A-Za-z0-9.&$-]{1,30}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "categoryIds", "symbol" ],
+        "type" : "object"
+      },
+      "EtfResponse" : {
+        "properties" : {
+          "favorite" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "symbol" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "FavoriteEtfRequest" : {
+        "properties" : {
+          "isFavorite" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "isFavorite" ],
+        "type" : "object"
+      },
+      "FavoriteIpoRequest" : {
+        "properties" : {
+          "isFavorite" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "isFavorite" ],
+        "type" : "object"
+      },
+      "FavoriteIposResponse" : {
+        "properties" : {
+          "ipoIds" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "market" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "FavoriteRequest" : {
+        "properties" : {
+          "isFavorite" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "isFavorite" ],
+        "type" : "object"
+      },
+      "FavoriteSectorRequest" : {
+        "properties" : {
+          "isFavorite" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "isFavorite" ],
+        "type" : "object"
+      },
+      "FavoriteSectorsResponse" : {
+        "properties" : {
+          "market" : {
+            "type" : "string"
+          },
+          "sectorIds" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
+          "userId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "FundOrderRequest" : {
+        "properties" : {
+          "schemeCodes" : {
+            "items" : {
+              "pattern" : "[0-9A-Za-z]{1,20}",
+              "type" : "string"
+            },
+            "maxItems" : 2000,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "schemeCodes" ],
+        "type" : "object"
+      },
+      "HoldingRequest" : {
+        "properties" : {
+          "averageCost" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "currency" : {
+            "minLength" : 1,
+            "pattern" : "USD|INR",
+            "type" : "string"
+          },
+          "instrument" : {
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "marketValue" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "quantity" : {
+            "minimum" : 1.0E-8,
+            "type" : "number"
+          },
+          "symbol" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "averageCost", "currency", "instrument", "quantity", "symbol" ],
+        "type" : "object"
+      },
+      "HoldingResponse" : {
+        "properties" : {
+          "averageCost" : {
+            "type" : "number"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "instrument" : {
+            "type" : "string"
+          },
+          "marketValue" : {
+            "type" : "number"
+          },
+          "quantity" : {
+            "type" : "number"
+          },
+          "symbol" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "IpoOrderRequest" : {
+        "properties" : {
+          "ipoIds" : {
+            "items" : {
+              "pattern" : "[A-Za-z0-9._-]{1,150}",
+              "type" : "string"
+            },
+            "maxItems" : 1000,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "ipoIds" ],
+        "type" : "object"
+      },
+      "IpoOrderResponse" : {
+        "properties" : {
+          "ipoIds" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "market" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "MembershipRequest" : {
+        "properties" : {
+          "etfId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "etfId" ],
+        "type" : "object"
+      },
+      "MutualFundPreferencesResponse" : {
+        "properties" : {
+          "categoryOrder" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "favoriteCategories" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "favoriteFunds" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "fundOrders" : {
+            "additionalProperties" : {
+              "items" : {
+                "type" : "string"
+              },
+              "type" : "array"
+            },
+            "type" : "object"
+          },
+          "userId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PageResponsePortfolioResponse" : {
+        "properties" : {
+          "content" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PortfolioResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PortfolioAssetSummary" : {
+        "properties" : {
+          "allocationPercent" : {
+            "type" : "number"
+          },
+          "assetType" : {
+            "type" : "string"
+          },
+          "currentValue" : {
+            "type" : "number"
+          },
+          "investedAmount" : {
+            "type" : "number"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "profit" : {
+            "type" : "number"
+          },
+          "profitPercent" : {
+            "type" : "number"
+          },
+          "subAssets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PortfolioSubAssetSummary"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "PortfolioAssetTypeDto" : {
+        "properties" : {
+          "assetType" : {
+            "maxLength" : 40,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "hidden" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "assetType", "name" ],
+        "type" : "object"
+      },
+      "PortfolioEntryDto" : {
+        "properties" : {
+          "assetType" : {
+            "maxLength" : 40,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "currentValue" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "investedAmount" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "subAssetType" : {
+            "maxLength" : 40,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "assetType", "currentValue", "investedAmount" ],
+        "type" : "object"
+      },
+      "PortfolioHistoryPoint" : {
+        "properties" : {
+          "currentValue" : {
+            "type" : "number"
+          },
+          "investedAmount" : {
+            "type" : "number"
+          },
+          "month" : {
+            "type" : "string"
+          },
+          "profit" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "PortfolioMonthRequest" : {
+        "properties" : {
+          "assetTypes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PortfolioAssetTypeDto"
+            },
+            "maxItems" : 100,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "entries" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PortfolioEntryDto"
+            },
+            "maxItems" : 500,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "subAssetTypes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PortfolioSubAssetTypeDto"
+            },
+            "maxItems" : 500,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "entries" ],
+        "type" : "object"
+      },
+      "PortfolioMonthResponse" : {
+        "properties" : {
+          "assetTypes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PortfolioAssetTypeDto"
+            },
+            "type" : "array"
+          },
+          "country" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "entries" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PortfolioEntryDto"
+            },
+            "type" : "array"
+          },
+          "month" : {
+            "type" : "string"
+          },
+          "saved" : {
+            "type" : "boolean"
+          },
+          "sourceMonth" : {
+            "type" : "string"
+          },
+          "subAssetTypes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PortfolioSubAssetTypeDto"
+            },
+            "type" : "array"
+          },
+          "userId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PortfolioRequest" : {
+        "properties" : {
+          "assetType" : {
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "country" : {
+            "maxLength" : 40,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "currency" : {
+            "minLength" : 1,
+            "pattern" : "USD|INR",
+            "type" : "string"
+          },
+          "holdings" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HoldingRequest"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "country", "currency", "name" ],
+        "type" : "object"
+      },
+      "PortfolioResponse" : {
+        "properties" : {
+          "assetType" : {
+            "type" : "string"
+          },
+          "country" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "holdings" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HoldingResponse"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "sampleData" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "PortfolioSubAssetSummary" : {
+        "properties" : {
+          "currentValue" : {
+            "type" : "number"
+          },
+          "investedAmount" : {
+            "type" : "number"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "profit" : {
+            "type" : "number"
+          },
+          "profitPercent" : {
+            "type" : "number"
+          },
+          "subAssetType" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "PortfolioSubAssetTypeDto" : {
+        "properties" : {
+          "assetType" : {
+            "maxLength" : 40,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "hidden" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "subAssetType" : {
+            "maxLength" : 40,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "assetType", "name", "subAssetType" ],
+        "type" : "object"
+      },
+      "PortfolioSummaryResponse" : {
+        "properties" : {
+          "assets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PortfolioAssetSummary"
+            },
+            "type" : "array"
+          },
+          "country" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "history" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PortfolioHistoryPoint"
+            },
+            "type" : "array"
+          },
+          "latestMonth" : {
+            "type" : "string"
+          },
+          "totals" : {
+            "$ref" : "#/components/schemas/PortfolioTotals"
+          },
+          "userId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PortfolioTotals" : {
+        "properties" : {
+          "currentValue" : {
+            "type" : "number"
+          },
+          "investedAmount" : {
+            "type" : "number"
+          },
+          "monthlyReturnPercent" : {
+            "type" : "number"
+          },
+          "profit" : {
+            "type" : "number"
+          },
+          "profitPercent" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "SectorOrderRequest" : {
+        "properties" : {
+          "sectorIds" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "maxItems" : 1000,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "sectorIds" ],
+        "type" : "object"
+      },
+      "SectorOrderResponse" : {
+        "properties" : {
+          "market" : {
+            "type" : "string"
+          },
+          "sectorIds" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
+          "userId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "StockHoldingPositionRequest" : {
+        "properties" : {
+          "averageCost" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "quantity" : {
+            "minimum" : 1.0E-8,
+            "type" : "number"
+          },
+          "sector" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "averageCost" ],
+        "type" : "object"
+      },
+      "StockHoldingRequest" : {
+        "properties" : {
+          "assetType" : {
+            "enum" : [ "STOCK", "ETF" ],
+            "type" : "string"
+          },
+          "averageCost" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "name" : {
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "quantity" : {
+            "minimum" : 1.0E-8,
+            "type" : "number"
+          },
+          "sector" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "symbol" : {
+            "maxLength" : 24,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "assetType", "averageCost", "name", "symbol" ],
+        "type" : "object"
+      },
+      "StockHoldingResponse" : {
+        "properties" : {
+          "assetType" : {
+            "enum" : [ "STOCK", "ETF" ],
+            "type" : "string"
+          },
+          "averageCost" : {
+            "type" : "number"
+          },
+          "country" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "exchange" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "type" : "number"
+          },
+          "sector" : {
+            "type" : "string"
+          },
+          "symbol" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "WatchlistColumnPreferenceDto" : {
+        "properties" : {
+          "columnKey" : {
+            "maxLength" : 50,
+            "minLength" : 0,
+            "pattern" : "[A-Za-z0-9_]+",
+            "type" : "string"
+          },
+          "displayOrder" : {
+            "format" : "int32",
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "columnKey", "displayOrder" ],
+        "type" : "object"
+      },
+      "WatchlistColumnPreferencesRequest" : {
+        "properties" : {
+          "columns" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WatchlistColumnPreferenceDto"
+            },
+            "maxItems" : 100,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "columns" ],
+        "type" : "object"
+      },
+      "WatchlistColumnPreferencesResponse" : {
+        "properties" : {
+          "columns" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WatchlistColumnPreferenceDto"
+            },
+            "type" : "array"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "userId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "WatchlistFavoriteRequest" : {
+        "properties" : {
+          "isFavorite" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "isFavorite" ],
+        "type" : "object"
+      },
+      "WatchlistImportResponse" : {
+        "properties" : {
+          "itemsCreated" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "itemsInvalid" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "itemsSkipped" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "watchlistNames" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "watchlistsCreated" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "watchlistsUpdated" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "WatchlistItemRequest" : {
+        "properties" : {
+          "isFavorite" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "symbol" : {
+            "minLength" : 1,
+            "pattern" : "[A-Za-z0-9.&$-]{1,15}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "symbol" ],
+        "type" : "object"
+      },
+      "WatchlistItemResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "isFavorite" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "symbol" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "WatchlistOrderRequest" : {
+        "properties" : {
+          "watchlistIds" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "maxItems" : 1000,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "watchlistIds" ],
+        "type" : "object"
+      },
+      "WatchlistRequest" : {
+        "properties" : {
+          "market" : {
+            "minLength" : 1,
+            "pattern" : "(?i)US|USA|India",
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 40,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "userId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "market", "name" ],
+        "type" : "object"
+      },
+      "WatchlistResponse" : {
+        "properties" : {
+          "currency" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "isFavorite" : {
+            "type" : "boolean"
+          },
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WatchlistItemResponse"
+            },
+            "type" : "array"
+          },
+          "market" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      }
+    }
+  },
+  "info" : {
+    "description" : "REST API for portfolio management, watchlists, watchlist favorites, and watchlist column preferences.\nAuthentication and per-user\nownership are not implemented; do not expose this development API publicly.\n",
+    "title" : "Folio Pro API",
+    "version" : "v1"
+  },
+  "openapi" : "3.1.0",
+  "paths" : {
+    "/api/v1/crypto-catalog" : {
+      "get" : {
+        "operationId" : "catalog_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The user's groups, coins and favorites",
+        "tags" : [ "Crypto page" ]
+      }
+    },
+    "/api/v1/crypto-catalog/categories" : {
+      "post" : {
+        "description" : "Goes to the bottom of the list. 409 if the user has it.",
+        "operationId" : "addCategory_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CategoryResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a group of coins",
+        "tags" : [ "Crypto page" ]
+      }
+    },
+    "/api/v1/crypto-catalog/categories/{categoryId}" : {
+      "delete" : {
+        "description" : "Its coins stay in the user's coins and in their other groups.",
+        "operationId" : "deleteCategory_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "categoryId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete a group",
+        "tags" : [ "Crypto page" ]
+      }
+    },
+    "/api/v1/crypto-catalog/categories/{categoryId}/coin-order" : {
+      "put" : {
+        "description" : "coinIds must be every coin in it, once each.",
+        "operationId" : "replaceCoinOrder",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "categoryId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CoinOrderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Replace the order of the coins in a group",
+        "tags" : [ "Crypto page" ]
+      }
+    },
+    "/api/v1/crypto-catalog/categories/{categoryId}/coins" : {
+      "post" : {
+        "operationId" : "addMembership_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "categoryId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MembershipRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Put an existing coin in a group",
+        "tags" : [ "Crypto page" ]
+      }
+    },
+    "/api/v1/crypto-catalog/categories/{categoryId}/coins/{coinId}" : {
+      "delete" : {
+        "description" : "It stays in the user's coins and in its other groups.",
+        "operationId" : "removeMembership_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "categoryId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "coinId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Take a coin out of a group",
+        "tags" : [ "Crypto page" ]
+      }
+    },
+    "/api/v1/crypto-catalog/category-favorites/{categoryId}" : {
+      "put" : {
+        "operationId" : "setCategoryFavorite_2",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "categoryId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FavoriteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Mark or unmark a group as the user's favorite",
+        "tags" : [ "Crypto page" ]
+      }
+    },
+    "/api/v1/crypto-catalog/category-order" : {
+      "put" : {
+        "description" : "categoryIds must be every group, once each.",
+        "operationId" : "replaceCategoryOrder_2",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CategoryOrderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Replace the order of the groups",
+        "tags" : [ "Crypto page" ]
+      }
+    },
+    "/api/v1/crypto-catalog/coin-favorites/{coinId}" : {
+      "put" : {
+        "operationId" : "setCoinFavorite",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "coinId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FavoriteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Mark or unmark a coin as the user's favorite",
+        "tags" : [ "Crypto page" ]
+      }
+    },
+    "/api/v1/crypto-catalog/coins" : {
+      "post" : {
+        "description" : "Reuses the coin when the symbol exists, and puts it in categoryIds (at least one).",
+        "operationId" : "addCoin",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CoinRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CoinResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a coin",
+        "tags" : [ "Crypto page" ]
+      }
+    },
+    "/api/v1/crypto-catalog/coins/{coinId}" : {
+      "delete" : {
+        "description" : "It leaves every group.",
+        "operationId" : "deleteCoin",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "coinId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete a coin",
+        "tags" : [ "Crypto page" ]
+      }
+    },
+    "/api/v1/etf-catalog/{market}" : {
+      "get" : {
+        "operationId" : "catalog",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "pattern" : "(?i)US|USA|India",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The groups, the ETFs and the user's favorites of a market",
+        "tags" : [ "ETF page" ]
+      }
+    },
+    "/api/v1/etf-catalog/{market}/categories" : {
+      "post" : {
+        "description" : "409 if it exists.",
+        "operationId" : "addCategory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CategoryResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a group (an ETF type such as Large cap, or a sector)",
+        "tags" : [ "ETF page" ]
+      }
+    },
+    "/api/v1/etf-catalog/{market}/categories/{categoryId}" : {
+      "delete" : {
+        "description" : "Its ETFs stay in the market and in their other groups.",
+        "operationId" : "deleteCategory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "categoryId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete a group",
+        "tags" : [ "ETF page" ]
+      }
+    },
+    "/api/v1/etf-catalog/{market}/categories/{categoryId}/etf-order" : {
+      "put" : {
+        "description" : "etfIds must be every ETF in it, once each.",
+        "operationId" : "replaceEtfOrder",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "categoryId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EtfOrderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Replace the order of the ETFs in a group",
+        "tags" : [ "ETF page" ]
+      }
+    },
+    "/api/v1/etf-catalog/{market}/categories/{categoryId}/etfs" : {
+      "post" : {
+        "operationId" : "addMembership",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "categoryId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MembershipRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Put an existing ETF in a group",
+        "tags" : [ "ETF page" ]
+      }
+    },
+    "/api/v1/etf-catalog/{market}/categories/{categoryId}/etfs/{etfId}" : {
+      "delete" : {
+        "description" : "It stays in the market and in its other groups.",
+        "operationId" : "removeMembership",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "categoryId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "etfId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Take an ETF out of a group",
+        "tags" : [ "ETF page" ]
+      }
+    },
+    "/api/v1/etf-catalog/{market}/category-favorites/{categoryId}" : {
+      "put" : {
+        "operationId" : "setCategoryFavorite_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "categoryId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FavoriteEtfRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Mark or unmark an ETF group (type) as the user's favorite",
+        "tags" : [ "ETF page" ]
+      }
+    },
+    "/api/v1/etf-catalog/{market}/category-order" : {
+      "put" : {
+        "description" : "categoryIds must be every group of that kind, once each.",
+        "operationId" : "replaceCategoryOrder_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CategoryOrderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Replace the order of the types or of the sectors",
+        "tags" : [ "ETF page" ]
+      }
+    },
+    "/api/v1/etf-catalog/{market}/etfs" : {
+      "post" : {
+        "description" : "Reuses the ETF when the symbol exists, and puts it in categoryIds.",
+        "operationId" : "addEtf",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EtfRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EtfResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add an ETF",
+        "tags" : [ "ETF page" ]
+      }
+    },
+    "/api/v1/etf-catalog/{market}/etfs/{etfId}" : {
+      "delete" : {
+        "description" : "It leaves every group and every favorites list.",
+        "operationId" : "deleteEtf",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "etfId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete an ETF from the market",
+        "tags" : [ "ETF page" ]
+      }
+    },
+    "/api/v1/etf-catalog/{market}/export" : {
+      "get" : {
+        "description" : "Columns kind, group, description, symbol, name, notes; the same file POST import reads.",
+        "operationId" : "exportCsv",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Export the market's groups and ETFs as CSV",
+        "tags" : [ "ETF page" ]
+      }
+    },
+    "/api/v1/etf-catalog/{market}/favorites/{etfId}" : {
+      "put" : {
+        "operationId" : "setFavorite",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "etfId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FavoriteEtfRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Mark or unmark an ETF as the user's favorite",
+        "tags" : [ "ETF page" ]
+      }
+    },
+    "/api/v1/etf-catalog/{market}/import" : {
+      "post" : {
+        "description" : "Only adds: new groups, new ETFs and ETFs in new groups; nothing is removed or renamed. Rows with a kind\nother than TYPE or SECTOR, a missing group or a symbol that is not valid are skipped and counted.",
+        "operationId" : "importCsv",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EtfImportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Import groups and ETFs from CSV",
+        "tags" : [ "ETF page" ]
+      }
+    },
+    "/api/v1/portfolios" : {
+      "get" : {
+        "description" : "Returns portfolios using zero-based pagination; page size is limited to 100.",
+        "operationId" : "listPortfolios",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 15,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponsePortfolioResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List portfolios",
+        "tags" : [ "Portfolios" ]
+      },
+      "post" : {
+        "description" : "Creates a portfolio and its optional holdings.",
+        "operationId" : "createPortfolio",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PortfolioRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Create a portfolio",
+        "tags" : [ "Portfolios" ]
+      }
+    },
+    "/api/v1/portfolios/{id}" : {
+      "delete" : {
+        "operationId" : "deletePortfolio",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Delete a portfolio",
+        "tags" : [ "Portfolios" ]
+      },
+      "get" : {
+        "description" : "Returns one portfolio and its holdings.",
+        "operationId" : "getPortfolio",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get a portfolio",
+        "tags" : [ "Portfolios" ]
+      },
+      "put" : {
+        "description" : "Replaces the portfolio fields and holdings.",
+        "operationId" : "replacePortfolio",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PortfolioRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Replace a portfolio",
+        "tags" : [ "Portfolios" ]
+      }
+    },
+    "/api/v1/users/{userId}/favorite-ipos/{market}" : {
+      "get" : {
+        "description" : "The ids of the user's favorite IPOs in the market.",
+        "operationId" : "listFavoriteIpos",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FavoriteIposResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List favorite IPOs",
+        "tags" : [ "IPO favorites and order" ]
+      }
+    },
+    "/api/v1/users/{userId}/favorite-ipos/{market}/{ipoId}" : {
+      "put" : {
+        "description" : "ipoId is the id of an entry of the IPO list of folio-market-feed-svc; it is not checked here.",
+        "operationId" : "setIpoFavorite",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "ipoId",
+          "required" : true,
+          "schema" : {
+            "pattern" : "[A-Za-z0-9._-]{1,150}",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FavoriteIpoRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Mark or unmark an IPO as favorite",
+        "tags" : [ "IPO favorites and order" ]
+      }
+    },
+    "/api/v1/users/{userId}/favorite-mutual-fund-categories/{categoryKey}" : {
+      "put" : {
+        "operationId" : "setCategoryFavorite",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "categoryKey",
+          "required" : true,
+          "schema" : {
+            "pattern" : "[a-z0-9-]{1,120}",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FavoriteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Mark or unmark a category as favorite",
+        "tags" : [ "Mutual fund favorites and order" ]
+      }
+    },
+    "/api/v1/users/{userId}/favorite-mutual-funds/{schemeCode}" : {
+      "put" : {
+        "operationId" : "setFundFavorite",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "schemeCode",
+          "required" : true,
+          "schema" : {
+            "pattern" : "[0-9A-Za-z]{1,20}",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FavoriteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Mark or unmark a fund as favorite",
+        "tags" : [ "Mutual fund favorites and order" ]
+      }
+    },
+    "/api/v1/users/{userId}/favorite-sectors/{market}" : {
+      "get" : {
+        "description" : "The IDs of the user's favorite sectors in the market.",
+        "operationId" : "listFavoriteSectors",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FavoriteSectorsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List favorite sectors",
+        "tags" : [ "Favorite sectors" ]
+      }
+    },
+    "/api/v1/users/{userId}/favorite-sectors/{market}/{sectorId}" : {
+      "put" : {
+        "description" : "sectorId is a research sector ID of folio-market-feed-svc; it is not checked here.",
+        "operationId" : "setSectorFavorite",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "sectorId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FavoriteSectorRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Mark or unmark a sector as favorite",
+        "tags" : [ "Favorite sectors" ]
+      }
+    },
+    "/api/v1/users/{userId}/ipo-order/{market}" : {
+      "get" : {
+        "description" : "The IPO ids from the top of the list down; empty when the user has saved no order.",
+        "operationId" : "getIpoOrder",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IpoOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get the IPO order",
+        "tags" : [ "IPO favorites and order" ]
+      },
+      "put" : {
+        "description" : "Saves the whole order; an empty list removes it. The ids are those of the IPO list of folio-market-feed-svc and are not checked here.",
+        "operationId" : "replaceIpoOrder",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/IpoOrderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IpoOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Replace the IPO order",
+        "tags" : [ "IPO favorites and order" ]
+      }
+    },
+    "/api/v1/users/{userId}/mutual-fund-order/categories" : {
+      "put" : {
+        "description" : "An empty list removes it.",
+        "operationId" : "replaceCategoryOrder",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CategoryOrderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MutualFundPreferencesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Replace the order of the categories",
+        "tags" : [ "Mutual fund favorites and order" ]
+      }
+    },
+    "/api/v1/users/{userId}/mutual-fund-order/categories/{categoryKey}" : {
+      "put" : {
+        "description" : "An empty list removes it.",
+        "operationId" : "replaceFundOrder",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "categoryKey",
+          "required" : true,
+          "schema" : {
+            "pattern" : "[a-z0-9-]{1,120}",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FundOrderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MutualFundPreferencesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Replace the order of the funds in a category",
+        "tags" : [ "Mutual fund favorites and order" ]
+      }
+    },
+    "/api/v1/users/{userId}/mutual-fund-preferences" : {
+      "get" : {
+        "operationId" : "getPreferences_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MutualFundPreferencesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get the favorites and orders",
+        "tags" : [ "Mutual fund favorites and order" ]
+      }
+    },
+    "/api/v1/users/{userId}/portfolio-entries/{market}/months/{month}" : {
+      "get" : {
+        "description" : "month is yyyy-MM. When the month has no entries, saved is false and the entries are copied from the latest earlier month (sourceMonth) as a suggestion, without hidden types. assetTypes and subAssetTypes list every one.",
+        "operationId" : "getMonth",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioMonthResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get one month's entries",
+        "tags" : [ "Portfolio entries" ]
+      },
+      "put" : {
+        "description" : "month is yyyy-MM and not in the future. The request is the month's complete content: asset types left out are deleted. investedAmount is the total cost still held. assetTypes (optional) adds the user's own types (code CUSTOM_ and 32 hex digits) and renames types for every month. subAssetTypes does the same for sub asset types (code SUB_ and 32 hex digits). In one month an asset type has either its own entry or entries of its sub asset types.",
+        "operationId" : "replaceMonth",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PortfolioMonthRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioMonthResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Replace one month's entries",
+        "tags" : [ "Portfolio entries" ]
+      }
+    },
+    "/api/v1/users/{userId}/portfolio-entries/{market}/summary" : {
+      "get" : {
+        "description" : "Totals, per-asset lines and allocation of the latest recorded month, plus the totals of every recorded month, oldest first. Empty lists when nothing is recorded.",
+        "operationId" : "getSummary",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioSummaryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get the portfolio summary",
+        "tags" : [ "Portfolio entries" ]
+      }
+    },
+    "/api/v1/users/{userId}/sector-order/{market}" : {
+      "get" : {
+        "description" : "The sector IDs from the top of the list down; empty when the user has saved no order.",
+        "operationId" : "getSectorOrder",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SectorOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get the sector order",
+        "tags" : [ "Sector order" ]
+      },
+      "put" : {
+        "description" : "Saves the whole order; an empty list removes it. The IDs are research sector IDs of folio-market-feed-svc and are not checked here.",
+        "operationId" : "replaceSectorOrder",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SectorOrderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SectorOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Replace the sector order",
+        "tags" : [ "Sector order" ]
+      }
+    },
+    "/api/v1/users/{userId}/stock-holdings/{market}" : {
+      "get" : {
+        "description" : "All of the user's holdings in the market, by symbol.",
+        "operationId" : "listHoldings",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/StockHoldingResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List stock holdings",
+        "tags" : [ "Stock holdings" ]
+      },
+      "post" : {
+        "description" : "India symbols are NSE symbols; a .NS or .BO suffix is removed. Quantity is optional. 409 if already held.",
+        "operationId" : "createHolding",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StockHoldingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StockHoldingResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a stock holding",
+        "tags" : [ "Stock holdings" ]
+      }
+    },
+    "/api/v1/users/{userId}/stock-holdings/{market}/{id}" : {
+      "delete" : {
+        "operationId" : "deleteHolding",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Remove a stock holding",
+        "tags" : [ "Stock holdings" ]
+      },
+      "put" : {
+        "description" : "Replaces all three; without a quantity or sector the holding has none.",
+        "operationId" : "updateHoldingPosition",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StockHoldingPositionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StockHoldingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a holding's quantity, average cost and sector",
+        "tags" : [ "Stock holdings" ]
+      }
+    },
+    "/api/v1/users/{userId}/watchlist-column-preferences" : {
+      "get" : {
+        "description" : "Returns the user's selected columns sorted by displayOrder (1 = leftmost). Responds 404 when the user has not saved any preferences; clients should fall back to defaults.",
+        "operationId" : "getPreferences",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WatchlistColumnPreferencesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get watchlist column preferences",
+        "tags" : [ "Watchlist column preferences" ]
+      },
+      "put" : {
+        "description" : "Replaces the user's full column selection. Column keys and display orders must be unique. Orders are normalized to a contiguous 1..N sequence (e.g. 2,5 becomes 1,2).",
+        "operationId" : "replacePreferences",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WatchlistColumnPreferencesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WatchlistColumnPreferencesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Replace watchlist column preferences",
+        "tags" : [ "Watchlist column preferences" ]
+      }
+    },
+    "/api/v1/watchlists" : {
+      "get" : {
+        "description" : "Returns every watchlist (not paginated) with all of its tickers and names nested in its items array, favorites first, then by id. market accepts US, USA or India; omitting it includes both.",
+        "operationId" : "listWatchlists",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "market",
+          "required" : false,
+          "schema" : {
+            "pattern" : "(?i)US|USA|India",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/WatchlistResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List watchlists with tickers",
+        "tags" : [ "Watchlists" ]
+      },
+      "post" : {
+        "description" : "Creates an empty watchlist for the selected market (US, USA or India). userId defaults to 1 if omitted. If the user already has a watchlist with the same name in that market (case-insensitive), that existing watchlist is returned and no new one is created.",
+        "operationId" : "createWatchlist",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WatchlistRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WatchlistResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Create a watchlist",
+        "tags" : [ "Watchlists" ]
+      }
+    },
+    "/api/v1/watchlists/export" : {
+      "get" : {
+        "description" : "Column-oriented CSV, the same format POST /api/v1/watchlists/import reads: the first row holds\nwatchlist names and each column below lists that watchlist's ticker symbols in the order they\nwere added. With watchlistId, exports that one watchlist; without it, every watchlist the user\nhas in the market. Returns 404 if watchlistId is not one of the user's watchlists in that market.\n",
+        "operationId" : "exportWatchlists",
+        "parameters" : [ {
+          "description" : "US, USA or India",
+          "example" : "India",
+          "in" : "query",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "pattern" : "(?i)US|USA|India",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Watchlist owner. Defaults to 1.",
+          "example" : 1,
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "One watchlist to export; omit for all of the user's watchlists in the market",
+          "in" : "query",
+          "name" : "watchlistId",
+          "required" : false,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "CSV file (sent as an attachment)"
+          },
+          "400" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "Invalid market or userId"
+          },
+          "404" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "Watchlist not found for this user and market"
+          }
+        },
+        "summary" : "Export watchlists as CSV",
+        "tags" : [ "Watchlist export" ]
+      }
+    },
+    "/api/v1/watchlists/import" : {
+      "post" : {
+        "description" : "Upload a column-oriented CSV file. The first row contains watchlist names; each subsequent\ncolumn contains the stock symbols for that watchlist. Empty cells are ignored. Names and\nsymbols must be unique within the file. The complete file is validated before any records\nare saved. Maximum file size is 5 MB.\n\nImports only add data. If the user already has a watchlist with the same name in the same\nmarket (case-insensitive), its new symbols are added to that watchlist and symbols it\nalready contains are skipped. Other names create new watchlists. Existing watchlists and\nstocks are never deleted.\n",
+        "operationId" : "importWatchlists",
+        "parameters" : [ {
+          "description" : "Target market: US, USA or India (case-insensitive)",
+          "example" : "USA",
+          "in" : "query",
+          "name" : "market",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "USA", "India", "US" ],
+            "type" : "string"
+          }
+        }, {
+          "description" : "Watchlist owner ID (USA and India). Defaults to 1.",
+          "example" : 1,
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WatchlistImportResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Import watchlists from CSV",
+        "tags" : [ "Watchlists" ]
+      }
+    },
+    "/api/v1/watchlists/india/{id}/items" : {
+      "post" : {
+        "description" : "Saves up to 100 NSE stocks into watchlist_items_india for an India watchlist owned by userId (defaults to 1). All items are saved or none: a symbol repeated in the request or already in the watchlist returns 400. Returns 404 if the watchlist does not exist, is a USA watchlist, or belongs to another user.",
+        "operationId" : "addIndiaItems",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BulkItemsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/WatchlistItemResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add stocks to an India watchlist",
+        "tags" : [ "Watchlists" ]
+      }
+    },
+    "/api/v1/watchlists/india/{id}/items/{symbol}" : {
+      "delete" : {
+        "description" : "Deletes one row from watchlist_items_india for an India watchlist owned by userId (defaults to 1). The symbol is matched case-insensitively. Returns 204 when deleted and 404 if the watchlist does not exist, is a USA watchlist, belongs to another user, or does not contain the symbol.",
+        "operationId" : "removeIndiaItem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "symbol",
+          "required" : true,
+          "schema" : {
+            "pattern" : "[A-Za-z0-9.&$-]{1,15}",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Remove a stock from an India watchlist",
+        "tags" : [ "Watchlists" ]
+      }
+    },
+    "/api/v1/watchlists/us/{id}/items" : {
+      "post" : {
+        "description" : "Saves up to 100 US stocks into watchlist_items_usa for a USA watchlist owned by userId (defaults to 1). All items are saved or none: a symbol repeated in the request or already in the watchlist returns 400. Returns 404 if the watchlist does not exist, is an India watchlist, or belongs to another user.",
+        "operationId" : "addUsaItems",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BulkItemsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/WatchlistItemResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add stocks to a USA watchlist",
+        "tags" : [ "Watchlists" ]
+      }
+    },
+    "/api/v1/watchlists/us/{id}/items/{symbol}" : {
+      "delete" : {
+        "description" : "Deletes one row from watchlist_items_usa for a USA watchlist owned by userId (defaults to 1). The symbol is matched case-insensitively. Returns 204 when deleted and 404 if the watchlist does not exist, is an India watchlist, belongs to another user, or does not contain the symbol.",
+        "operationId" : "removeUsaItem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "symbol",
+          "required" : true,
+          "schema" : {
+            "pattern" : "[A-Za-z0-9.&$-]{1,15}",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Remove a stock from a USA watchlist",
+        "tags" : [ "Watchlists" ]
+      }
+    },
+    "/api/v1/watchlists/{id}" : {
+      "delete" : {
+        "description" : "Deletes the watchlist and its items.",
+        "operationId" : "deleteWatchlist",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Delete a watchlist",
+        "tags" : [ "Watchlists" ]
+      },
+      "get" : {
+        "description" : "Returns a watchlist with all of its items (not paginated).",
+        "operationId" : "getWatchlist",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WatchlistResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get a watchlist",
+        "tags" : [ "Watchlists" ]
+      },
+      "patch" : {
+        "description" : "Updates the watchlist name. Its market cannot be changed, and the name must not be used by another of the owner's watchlists in that market (400).",
+        "operationId" : "renameWatchlist",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WatchlistRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WatchlistResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rename a watchlist",
+        "tags" : [ "Watchlists" ]
+      }
+    },
+    "/api/v1/watchlists/{id}/favorite" : {
+      "patch" : {
+        "description" : "Sets is_favorite on a USA or India watchlist owned by userId (defaults to 1). Returns 404 if the watchlist does not exist or belongs to another user.",
+        "operationId" : "setWatchlistFavorite",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WatchlistFavoriteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WatchlistResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Mark or unmark a watchlist as favorite",
+        "tags" : [ "Watchlists" ]
+      }
+    },
+    "/api/v1/watchlists/{id}/items" : {
+      "post" : {
+        "description" : "Adds up to 100 items atomically. Duplicate symbols in a list are rejected.",
+        "operationId" : "addItems",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BulkItemsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/WatchlistItemResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Add items to a watchlist",
+        "tags" : [ "Watchlists" ]
+      }
+    },
+    "/api/v1/watchlists/{id}/items/{symbol}" : {
+      "delete" : {
+        "operationId" : "removeItem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "symbol",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Remove an item from a watchlist",
+        "tags" : [ "Watchlists" ]
+      },
+      "put" : {
+        "description" : "Updates an item identified by its symbol.",
+        "operationId" : "updateItem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "symbol",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WatchlistItemRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WatchlistItemResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Update a watchlist item",
+        "tags" : [ "Watchlists" ]
+      }
+    },
+    "/api/v1/watchlists/{market}/favorite-symbols/{symbol}" : {
+      "put" : {
+        "description" : "market is us or india. Sets is_favorite on the symbol in every watchlist of that market owned by userId (defaults to 1). Returns 204, or 404 if none of those watchlists has it.",
+        "operationId" : "setStockFavorite",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "symbol",
+          "required" : true,
+          "schema" : {
+            "pattern" : "[A-Za-z0-9.&$-]{1,15}",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WatchlistFavoriteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Mark or unmark a stock as favorite",
+        "tags" : [ "Watchlists" ]
+      }
+    },
+    "/api/v1/watchlists/{market}/order" : {
+      "put" : {
+        "description" : "market is us or india. watchlistIds are the user's watchlists of that market from the top of the dropdown down; they are saved as sort_order 1, 2, ... and listed in that order. Watchlists left out follow the named ones; an empty list removes the order. 404 if an ID is not the user's watchlist in that market, 400 if an ID repeats. Returns 204.",
+        "operationId" : "replaceWatchlistOrder",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WatchlistOrderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Save the order of the watchlist dropdown",
+        "tags" : [ "Watchlists" ]
+      }
+    }
+  },
+  "tags" : [ {
+    "description" : "A user's favorite mutual funds and categories, and own order of them. Scheme codes and category keys come from folio-market-feed-svc and are not checked here.",
+    "name" : "Mutual fund favorites and order"
+  }, {
+    "description" : "A user's favorite IPOs and own order of the IPO list (market: US, USA or India)",
+    "name" : "IPO favorites and order"
+  }, {
+    "description" : "ETF groups (types and sectors), the ETFs in them, their order, favorites and CSV",
+    "name" : "ETF page"
+  }, {
+    "description" : "Monthly invested amount and current value per asset type (market: US, USA or India)",
+    "name" : "Portfolio entries"
+  }, {
+    "description" : "A user's own order of the research sector list (market: US, USA or India)",
+    "name" : "Sector order"
+  }, {
+    "description" : "The user's groups of coins (US only), the coins in them, their order and favorites",
+    "name" : "Crypto page"
+  }, {
+    "description" : "Per-user selection and left-to-right order of watchlist table columns",
+    "name" : "Watchlist column preferences"
+  }, {
+    "description" : "Download watchlists as CSV in the same format the import reads",
+    "name" : "Watchlist export"
+  }, {
+    "description" : "Stocks and ETFs a user holds, without prices (market: US, USA or India)",
+    "name" : "Stock holdings"
+  }, {
+    "description" : "Watchlist CRUD, items, pagination, and CSV import",
+    "name" : "Watchlists"
+  }, {
+    "description" : "Portfolio and holdings endpoints",
+    "name" : "Portfolios"
+  }, {
+    "description" : "Research sectors a user marked as favorite (market: US, USA or India)",
+    "name" : "Favorite sectors"
+  } ]
+}

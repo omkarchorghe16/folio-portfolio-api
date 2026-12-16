@@ -5,6 +5,7 @@ Open the one file that answers your question; do not read the whole README.
 | Question | File |
 |---|---|
 | Which class serves an endpoint, which tables does it use, what does a migration do? | `docs/code-map.md` |
+| What are the exact paths, parameters, bodies and status codes? (generated, one table per tag) | `docs/api-reference.md` (from `docs/openapi.json`) |
 | Exactly what does endpoint X accept and return, and which queries run? | `docs/API_ENDPOINTS.md` |
 | Which endpoints does the Angular app call, and why? | `docs/ui-usage.md` |
 | Endpoint overview, Postman, example requests | `docs/endpoints.md` |
@@ -16,9 +17,13 @@ Open the one file that answers your question; do not read the whole README.
 
 | Change | Update |
 |---|---|
-| Controller, endpoint, DTO | `docs/code-map.md`, `docs/API_ENDPOINTS.md`, `docs/ui-usage.md` if the UI calls it, the Postman collection, and `../folio-pro-ui` if the contract changed |
+| Controller, endpoint, DTO | `docs/openapi.json` and `docs/api-reference.md` (regenerate), `docs/code-map.md`, `docs/API_ENDPOINTS.md`, `docs/ui-usage.md` if the UI calls it, the Postman collection, and `../folio-pro-ui` if the contract changed |
 | Table or Flyway migration | `docs/code-map.md`, `src/test/resources/test-schema.sql` |
 | Run, Docker, Kubernetes or CI step | `docs/running-and-deploy.md` |
+
+After changing an endpoint run `mvn test -Dtest=OpenApiSnapshotTest -Dopenapi.update=true` and
+`python3 scripts/openapi-to-md.py`, and commit `docs/openapi.json` and `docs/api-reference.md`; the unit test and the docs
+check fail when they are stale.
 
 `bash scripts/check-docs.sh` (also run by the pipeline) fails when a controller or migration is missing from
 `docs/code-map.md`, when a docs link is broken, and, on a pull request, when a controller or migration changed without

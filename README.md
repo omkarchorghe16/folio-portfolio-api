@@ -9,6 +9,7 @@ Each topic has its own file; `docs/INDEX.md` says which one answers which questi
 | Topic | File |
 |---|---|
 | Which file answers what | [docs/INDEX.md](docs/INDEX.md) |
+| Exact endpoints (generated from the code) | [docs/api-reference.md](docs/api-reference.md) |
 | Controller → package → service → tables, and every migration | [docs/code-map.md](docs/code-map.md) |
 | Which calls the Angular app makes | [docs/ui-usage.md](docs/ui-usage.md) |
 | Endpoint list, Postman and examples | [docs/endpoints.md](docs/endpoints.md), [docs/API_ENDPOINTS.md](docs/API_ENDPOINTS.md) |
