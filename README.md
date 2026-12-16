@@ -29,4 +29,6 @@ news-scheduler jobs, notification channels, or provider credentials into this ap
 
 ## Tests and limitations
 
+`mvn verify` also checks line coverage with JaCoCo (minimum in `pom.xml`, `coverage-gate`; the report is `target/site/jacoco/index.html`). Raise the minimum when coverage rises; never lower it to pass.
+
 `mvn test` runs Spring integration tests against H2 (`src/test/resources/test-schema.sql`, which must be kept in step with the Flyway migrations). They cover CRUD, bulk duplicate handling, listing every watchlist and item without pagination, request validation, CSV import into both markets (including adding to existing same-named watchlists), CSV export and its round trip back through the import, one watchlist name per user and market, favorites and their ordering, column preferences, favorite sectors, the sector order, favorite IPOs and the IPO order. There is intentionally no authentication or multi-user authorization, and this API serves no market data or financial advice. Known gaps are listed in [docs/API_ENDPOINTS.md](docs/API_ENDPOINTS.md#10-known-issues--improvement-notes).
