@@ -44,6 +44,8 @@ docker compose up --build -d                     # app only (PostgreSQL on the h
 
 ## Things to know
 
+- Read `docs/INDEX.md` to find the one doc that answers a question (`docs/code-map.md` maps each controller to its
+  service, tables and migrations); do not read the whole README. `bash scripts/check-docs.sh` checks the docs.
 - Dev environment: a push to `main` deploys to Docker Desktop Kubernetes (`dev`). Logs:
   http://localhost:3000/d/folio-logs; start everything from `../folio-pro-ui` (its README has the command table).
 - Flyway owns the schema (`src/main/resources/db/migration`) and Hibernate only validates it. Add a

@@ -64,6 +64,8 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 
 ## Docs, API contract and deployment
 
+- Start from `docs/INDEX.md`: it says which file answers which question and which to update for which change.
+  `docs/code-map.md` lists every controller and migration; `bash scripts/check-docs.sh` checks it.
 - Public API docs: OpenAPI annotations, `docs/API_ENDPOINTS.md`, `README.md` and
   `postman/Folio-Pro-API.postman_collection.json` (environment
   `postman/Folio-Pro-Local-and-Dev.postman_environment.json`).

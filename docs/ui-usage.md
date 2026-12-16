@@ -1,0 +1,28 @@
+# How the Angular app uses this API
+
+The Folio Pro UI (`../folio-pro-ui`, http://localhost:4200) has two watchlist
+pages, `/watchlists/us` and `/watchlists/india`. Both call this service directly at
+`http://localhost:8081` (CORS origin `FRONTEND_ORIGIN`):
+
+- `GET /watchlists?market=US|USA|India` (every watchlist with all its tickers, not paginated) to fill the watchlist dropdown, in the user's own order (favorites first until they arrange it).
+- `PUT /watchlists/{us|india}/order` when the user drags a watchlist in the dropdown.
+- `PATCH /watchlists/{id}/favorite` when the user clicks the star in the dropdown.
+- `POST /watchlists/import?market=USA|India&userId=1` for "Import CSV".
+- `GET /watchlists/export?market=US|India&userId=1&watchlistId=…` for "Export CSV".
+- `POST`/`DELETE /watchlists/us/{id}/items` and `/watchlists/india/{id}/items` to add and remove stocks.
+- `GET`/`PUT /users/1/watchlist-column-preferences` for "Edit columns".
+- `GET`/`PUT /users/1/favorite-sectors/{us|india}` for the stars on the Sectors page.
+- `GET`/`PUT /users/1/sector-order/{us|india}` for the order the user arranged the sector list in.
+- `GET`/`PUT /users/1/favorite-ipos/{us|india}[/{ipoId}]` and `GET`/`PUT /users/1/ipo-order/{us|india}` for the stars and the order of the IPO list on the IPO screen.
+- `/etf-catalog/{us|india}` for the ETF page: ETF types, ETFs, their order, favorite ETFs and favorite types per user, and CSV `export` / `import` (type names in the first row, symbols below) (see `docs/API_ENDPOINTS.md`, section 10).
+
+- `GET /users/1/mutual-fund-preferences`, `PUT /users/1/favorite-mutual-funds/{schemeCode}`, `PUT /users/1/favorite-mutual-fund-categories/{categoryKey}`, `PUT /users/1/mutual-fund-order/categories[/{categoryKey}]` for the stars and order on the Mutual Funds page (tables `mutual_fund_favorites` and `mutual_fund_orders`, V23). The funds themselves live in folio-market-feed-svc (`mf_*`); scheme codes and category keys are stored as given.
+- `/crypto-catalog` for the Crypto page (US only): the user's own groups of coins, coins, order and favorites, in tables `crypto_*` (see `docs/API_ENDPOINTS.md`, section 11). Migration V22 seeds 12 groups and 74 coins for user 1.
+
+Prices, market cap and fundamentals are **not** stored here. The UI loads them per symbol from
+`folio-market-feed-svc` (port 8082): FMP profiles for US, Tapetide profiles for India.
+
+Contract notes: IDs are numeric; pages are zero-based with `size` 1–100 (default 15); bulk item adds
+are atomic and duplicate symbols fail with 400. There is no authentication: `userId` defaults to `1`
+everywhere and is not authorization-checked, so this service is **development-only** and must not be
+publicly exposed. Add Spring Security and real ownership checks before production.
