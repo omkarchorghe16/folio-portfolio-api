@@ -18,6 +18,7 @@ For every code change, follow:
   - `.github/instructions/logging.instructions.md`
   - `.github/instructions/documentation-layout.instructions.md`
   - `.github/instructions/quality-gates.instructions.md`
+  - `.github/instructions/observability.instructions.md`
 
 Reusable workflows are in `.github/skills/*/SKILL.md` (REST API, JPA, architecture, logging,
 testing, providers). Use the relevant skill; the instruction files stay authoritative for rules
