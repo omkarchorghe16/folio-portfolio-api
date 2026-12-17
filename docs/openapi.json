@@ -834,6 +834,33 @@
         },
         "type" : "object"
       },
+      "PortfolioValueSourceRequest" : {
+        "properties" : {
+          "manual" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "manual" ],
+        "type" : "object"
+      },
+      "PortfolioValueSourcesResponse" : {
+        "properties" : {
+          "country" : {
+            "type" : "string"
+          },
+          "manualAssetTypes" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "userId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "SectorOrderRequest" : {
         "properties" : {
           "sectorIds" : {
@@ -2830,6 +2857,95 @@
         "tags" : [ "Portfolio entries" ]
       }
     },
+    "/api/v1/users/{userId}/portfolio-value-sources/{market}" : {
+      "get" : {
+        "operationId" : "listManualAssetTypes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioValueSourcesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List the asset types that show the typed amount",
+        "tags" : [ "Portfolio value sources" ]
+      }
+    },
+    "/api/v1/users/{userId}/portfolio-value-sources/{market}/{assetType}" : {
+      "put" : {
+        "operationId" : "setManual",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "assetType",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PortfolioValueSourceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortfolioValueSourcesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Choose the typed amount or the holdings for STOCKS or ETFS",
+        "tags" : [ "Portfolio value sources" ]
+      }
+    },
     "/api/v1/users/{userId}/sector-order/{market}" : {
       "get" : {
         "description" : "The sector IDs from the top of the list down; empty when the user has saved no order.",
@@ -3879,17 +3995,8 @@
     }
   },
   "tags" : [ {
-    "description" : "A user's favorite mutual funds and categories, and own order of them. Scheme codes and category keys come from folio-market-feed-svc and are not checked here.",
-    "name" : "Mutual fund favorites and order"
-  }, {
-    "description" : "A user's favorite IPOs and own order of the IPO list (market: US, USA or India)",
-    "name" : "IPO favorites and order"
-  }, {
     "description" : "ETF groups (types and sectors), the ETFs in them, their order, favorites and CSV",
     "name" : "ETF page"
-  }, {
-    "description" : "Monthly invested amount and current value per asset type (market: US, USA or India)",
-    "name" : "Portfolio entries"
   }, {
     "description" : "A user's own order of the research sector list (market: US, USA or India)",
     "name" : "Sector order"
@@ -3897,22 +4004,34 @@
     "description" : "The user's groups of coins (US only), the coins in them, their order and favorites",
     "name" : "Crypto page"
   }, {
+    "description" : "Stocks and ETFs a user holds, without prices (market: US, USA or India)",
+    "name" : "Stock holdings"
+  }, {
+    "description" : "Research sectors a user marked as favorite (market: US, USA or India)",
+    "name" : "Favorite sectors"
+  }, {
+    "description" : "A user's favorite mutual funds and categories, and own order of them. Scheme codes and category keys come from folio-market-feed-svc and are not checked here.",
+    "name" : "Mutual fund favorites and order"
+  }, {
+    "description" : "A user's favorite IPOs and own order of the IPO list (market: US, USA or India)",
+    "name" : "IPO favorites and order"
+  }, {
+    "description" : "Monthly invested amount and current value per asset type (market: US, USA or India)",
+    "name" : "Portfolio entries"
+  }, {
+    "description" : "Whether STOCKS and ETFS show the value of the holdings or the typed amount (market: US, USA or India)",
+    "name" : "Portfolio value sources"
+  }, {
     "description" : "Per-user selection and left-to-right order of watchlist table columns",
     "name" : "Watchlist column preferences"
   }, {
     "description" : "Download watchlists as CSV in the same format the import reads",
     "name" : "Watchlist export"
   }, {
-    "description" : "Stocks and ETFs a user holds, without prices (market: US, USA or India)",
-    "name" : "Stock holdings"
-  }, {
     "description" : "Watchlist CRUD, items, pagination, and CSV import",
     "name" : "Watchlists"
   }, {
     "description" : "Portfolio and holdings endpoints",
     "name" : "Portfolios"
-  }, {
-    "description" : "Research sectors a user marked as favorite (market: US, USA or India)",
-    "name" : "Favorite sectors"
   } ]
 }

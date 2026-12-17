@@ -15,6 +15,7 @@ table or migration is added, moved or removed, change it here in the same commit
 | `mutualfund/MutualFundPreferenceController` | `/api/v1/users/{userId}/…` | MutualFundPreferenceService | mutual_fund_favorites, mutual_fund_orders |
 | `portfolio/PortfolioController` | `/api/v1/portfolios` | PortfolioService | holdings (HoldingEntity), asset types |
 | `portfolio/PortfolioEntryController` | `/api/v1/users/{userId}/portfolio-entries/{market}` | PortfolioEntryService | portfolio_entries_usa/india, portfolio_asset_types_*, portfolio_sub_asset_types_* |
+| `portfolio/PortfolioValueSourceController` | `/api/v1/users/{userId}/portfolio-value-sources/{market}` | PortfolioValueSourceService | portfolio_manual_values |
 | `sector/FavoriteSectorController` | `/api/v1/users/{userId}/favorite-sectors/{market}` | FavoriteSectorService | favorite_sectors_usa, favorite_sectors_india |
 | `sector/SectorOrderController` | `/api/v1/users/{userId}/sector-order/{market}` | SectorOrderService | sector_orders_usa, sector_orders_india |
 | `watchlist/WatchlistColumnPreferencesController` | `/api/v1/users/{userId}/watchlist-column-preferences` | WatchlistColumnPreferencesService | watchlist_column_preferences |
@@ -54,6 +55,7 @@ Flyway files in `src/main/resources/db/migration`; each is mirrored in `src/test
 | `V21__create_etf_category_favorites.sql` | create etf category favorites |
 | `V22__create_crypto_catalog.sql` | create crypto catalog |
 | `V23__create_mutual_fund_preferences.sql` | create mutual fund preferences |
+| `V24__create_portfolio_manual_values.sql` | asset types that show the typed amount instead of the holdings |
 
 ## Common tasks
 

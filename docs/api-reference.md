@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Folio Pro API** (v1). 68 endpoints. `*` marks a required parameter.
+**Folio Pro API** (v1). 70 endpoints. `*` marks a required parameter.
 
 ## Crypto page
 
@@ -71,6 +71,13 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | GET | `/api/v1/users/{userId}/portfolio-entries/{market}/months/{month}` | Get one month's entries | userId* (path), market* (path), month* (path) |  | 200 |
 | PUT | `/api/v1/users/{userId}/portfolio-entries/{market}/months/{month}` | Replace one month's entries | userId* (path), market* (path), month* (path) | PortfolioMonthRequest | 200 |
 | GET | `/api/v1/users/{userId}/portfolio-entries/{market}/summary` | Get the portfolio summary | userId* (path), market* (path) |  | 200 |
+
+## Portfolio value sources
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/users/{userId}/portfolio-value-sources/{market}` | List the asset types that show the typed amount | userId* (path), market* (path) |  | 200 |
+| PUT | `/api/v1/users/{userId}/portfolio-value-sources/{market}/{assetType}` | Choose the typed amount or the holdings for STOCKS or ETFS | userId* (path), market* (path), assetType* (path) | PortfolioValueSourceRequest | 200 |
 
 ## Portfolios
 
