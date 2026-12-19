@@ -71,7 +71,7 @@ class WatchlistOrderIntegrationTest {
 
     /** The IDs of this test's user in the order GET /watchlists lists them. */
     private List<Long> myOrder(String market) throws Exception {
-        String response = mvc.perform(get("/api/v1/watchlists?market=" + market))
+        String response = mvc.perform(get("/api/v1/watchlists?market=" + market + "&userId=" + USER))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         List<Long> ids = new ArrayList<>();
         for (JsonNode watchlist : mapper.readTree(response)) {

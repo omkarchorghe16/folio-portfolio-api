@@ -1,5 +1,6 @@
 package com.foliopro.api.watchlist;
 
+import com.foliopro.api.auth.CurrentUser;
 import com.foliopro.api.watchlist.WatchlistDtos.*;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -15,7 +16,7 @@ import java.util.*;
 public class WatchlistService {
     private static final String WATCHLIST_NOT_FOUND = "Watchlist not found";
     private static final String ITEM_NOT_FOUND = "Watchlist item not found";
-    /** Owner used when a request omits userId; there is no login yet. */
+    /** Owner of a new watchlist when a call without a token omits userId (a call with a token is the person's own). */
     private static final long DEFAULT_USER_ID = 1L;
 
     /** Favorites (is_favorite = true) first, then the rest; each group in creation (id) order. Same for USA and India. */
@@ -30,23 +31,26 @@ public class WatchlistService {
     private final WatchlistRepository watchlistRepository;
     private final UsaWatchlistItemRepository usaItemRepository;
     private final IndiaWatchlistItemRepository indiaItemRepository;
+    private final CurrentUser currentUser;
 
     public WatchlistService(WatchlistRepository watchlistRepository,
                             UsaWatchlistItemRepository usaItemRepository,
-                            IndiaWatchlistItemRepository indiaItemRepository) {
+                            IndiaWatchlistItemRepository indiaItemRepository,
+                            CurrentUser currentUser) {
         this.watchlistRepository = watchlistRepository;
         this.usaItemRepository = usaItemRepository;
         this.indiaItemRepository = indiaItemRepository;
+        this.currentUser = currentUser;
     }
 
     // ---- Watchlists ----
 
-    /** Returns every watchlist with all of its items, loading items in one query per market. */
+    /** Returns the user's watchlists with all of their items, loading items in one query per market. */
     @Transactional(readOnly = true)
-    public List<WatchlistResponse> listWatchlists(String market) {
+    public List<WatchlistResponse> listWatchlists(String market, long userId) {
         List<WatchlistEntity> watchlists = new ArrayList<>(market == null
-                ? watchlistRepository.findAll(WATCHLIST_ORDER)
-                : watchlistRepository.findByMarket(WatchlistMarket.normalize(market), WATCHLIST_ORDER));
+                ? watchlistRepository.findByUserId(userId, WATCHLIST_ORDER)
+                : watchlistRepository.findByUserIdAndMarket(userId, WatchlistMarket.normalize(market), WATCHLIST_ORDER));
         // sort_order is per user and market, so ordering by it alone keeps each user's own sequence.
         watchlists.sort(USER_ORDER);
 
@@ -78,7 +82,7 @@ public class WatchlistService {
     public WatchlistResponse createWatchlist(WatchlistRequest request) {
         String market = WatchlistMarket.normalize(request.market());
         String name = request.name().trim();
-        long userId = request.userId() != null ? request.userId() : DEFAULT_USER_ID;
+        long userId = currentUser.resolveUserId(request.userId(), DEFAULT_USER_ID);
         Optional<WatchlistEntity> existing = findSameNamedWatchlist(userId, market, name);
         if (existing.isPresent()) {
             return toResponse(existing.get());
@@ -262,7 +266,9 @@ public class WatchlistService {
     }
 
     private WatchlistEntity findWatchlist(long id) {
-        return watchlistRepository.findById(id).orElseThrow(() -> new NoSuchElementException(WATCHLIST_NOT_FOUND));
+        // Someone else's watchlist is reported as not found, as it is for the calls that name a user ID.
+        return watchlistRepository.findById(id).filter(found -> currentUser.mayAccess(found.getUserId()))
+                .orElseThrow(() -> new NoSuchElementException(WATCHLIST_NOT_FOUND));
     }
 
     private static List<Long> idsOf(List<WatchlistEntity> watchlists, Class<? extends WatchlistEntity> type) {

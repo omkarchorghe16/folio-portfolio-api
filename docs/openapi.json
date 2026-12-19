@@ -3275,7 +3275,7 @@
     },
     "/api/v1/watchlists" : {
       "get" : {
-        "description" : "Returns every watchlist (not paginated) with all of its tickers and names nested in its items array, favorites first, then by id. market accepts US, USA or India; omitting it includes both.",
+        "description" : "Returns the watchlists of userId (not paginated; defaults to 1, and to the signed-in person with a token) with all of their tickers and names nested in the items array, favorites first, then by id. market accepts US, USA or India; omitting it includes both.",
         "operationId" : "listWatchlists",
         "parameters" : [ {
           "in" : "query",
@@ -3284,6 +3284,16 @@
           "schema" : {
             "pattern" : "(?i)US|USA|India",
             "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
           }
         } ],
         "responses" : {

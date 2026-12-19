@@ -32,12 +32,14 @@ public class WatchlistController {
     }
 
     @Operation(summary = "List watchlists with tickers",
-            description = "Returns every watchlist (not paginated) with all of its tickers and names nested in its items "
-                    + "array, favorites first, then by id. market accepts US, USA or India; omitting it includes both.")
+            description = "Returns the watchlists of userId (not paginated; defaults to 1, and to the signed-in person with a token) "
+                    + "with all of their tickers and names nested in the items array, favorites first, then by id. "
+                    + "market accepts US, USA or India; omitting it includes both.")
     @GetMapping
     public List<WatchlistResponse> listWatchlists(
-            @RequestParam(required = false) @Pattern(regexp = WatchlistMarket.ACCEPTED_VALUES_PATTERN) String market) {
-        return watchlistService.listWatchlists(market);
+            @RequestParam(required = false) @Pattern(regexp = WatchlistMarket.ACCEPTED_VALUES_PATTERN) String market,
+            @RequestParam(defaultValue = "1") @Positive long userId) {
+        return watchlistService.listWatchlists(market, userId);
     }
 
     @Operation(summary = "Create a watchlist",

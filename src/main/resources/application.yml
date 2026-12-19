@@ -20,6 +20,13 @@ spring:
 server:
   port: ${SERVER_PORT:8081}
 app:
+  auth:
+    # Where folio-accounts-api serves the public keys that check access tokens.
+    jwks-url: ${ACCOUNTS_JWKS_URL:http://localhost:8083/api/v1/auth/jwks}
+    issuer: ${ACCOUNTS_ISSUER:folio-accounts-api}
+    # True while clients that cannot sign in yet (the iOS app) call without a token. A call with a token is always checked.
+    allow-anonymous: ${ALLOW_ANONYMOUS:true}
+    refresh-seconds: 30
   cors:
     allowed-origin: ${FRONTEND_ORIGIN:http://localhost:4200}
   api:

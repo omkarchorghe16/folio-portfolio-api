@@ -18,4 +18,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:4200}
       API_DEVELOPMENT_ONLY: "true"
+      # Public keys of folio-accounts-api, which check the access tokens; calls without a token are still answered.
+      ACCOUNTS_JWKS_URL: ${ACCOUNTS_JWKS_URL:-http://host.docker.internal:8083/api/v1/auth/jwks}
+      ALLOW_ANONYMOUS: ${ALLOW_ANONYMOUS:-true}
       APP_LOG_LEVEL: ${APP_LOG_LEVEL:-INFO}

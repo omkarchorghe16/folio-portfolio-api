@@ -26,6 +26,14 @@ Each package also holds its entities (`…Entity`), repositories (`…Repository
 separate tables and entities (`Usa…`, `India…`). Errors go through `common/exception/ApiExceptionHandler`; request
 logging and CORS are in `common/config`.
 
+## Who is calling
+
+`auth/UserScopeFilter` checks the `Authorization: Bearer` token of every `/api` call (`auth/AccessTokenVerifier`, public key from
+folio-accounts-api's `/api/v1/auth/jwks`, set by `ACCOUNTS_JWKS_URL`). The user ID is the token's account id: a `userId` in the path
+or query that is someone else's is 403 (an admin may name anyone), a call that names none gets the person's own, and
+`auth/CurrentUser` makes the services refuse someone else's watchlist by id (404) and a body `userId` that is not the person's
+(403). A call without a token is still answered while `ALLOW_ANONYMOUS` is true (the iOS app has no sign in yet).
+
 ## Migrations
 
 Flyway files in `src/main/resources/db/migration`; each is mirrored in `src/test/resources/test-schema.sql`.
@@ -41,6 +49,7 @@ Flyway files in `src/main/resources/db/migration`; each is mirrored in `src/test
 | `V7__add_is_favorite_to_watchlists.sql` | add is favorite to watchlists |
 | `V8__drop_unused_user_preferences.sql` | drop unused user preferences |
 | `V9__create_portfolio_entries.sql` | create portfolio entries |
+| `V10__drop_default_watchlist_user.sql` | watchlist `user_id` no longer defaults to 1: every row names its owner |
 | `V10__create_stock_holdings.sql` | create stock holdings |
 | `V11__create_portfolio_asset_types.sql` | create portfolio asset types |
 | `V12__create_portfolio_sub_asset_types.sql` | create portfolio sub asset types |

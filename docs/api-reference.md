@@ -122,7 +122,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
-| GET | `/api/v1/watchlists` | List watchlists with tickers | market (query) |  | 200 |
+| GET | `/api/v1/watchlists` | List watchlists with tickers | market (query), userId (query) |  | 200 |
 | POST | `/api/v1/watchlists` | Create a watchlist |  | WatchlistRequest | 200 |
 | POST | `/api/v1/watchlists/import` | Import watchlists from CSV | market (query), userId (query) | object | 201 |
 | POST | `/api/v1/watchlists/india/{id}/items` | Add stocks to an India watchlist | id* (path), userId (query) | BulkItemsRequest | 201 |

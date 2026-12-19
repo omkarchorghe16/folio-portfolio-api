@@ -1,0 +1,185 @@
+package com.foliopro.api.auth;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.JWSHeader;
+import com.nimbusds.jose.crypto.RSASSASigner;
+import com.nimbusds.jose.jwk.JWKSet;
+import com.nimbusds.jose.jwk.RSAKey;
+import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
+import com.nimbusds.jwt.JWTClaimsSet;
+import com.nimbusds.jwt.SignedJWT;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+
+import java.time.Instant;
+import java.util.Date;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/** Every data call answers only for the person in the token; the admin may name others. */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+// Its own in-memory database: this class has its own application context, which runs the schema script again.
+@TestPropertySource(properties = "spring.datasource.url=jdbc:h2:mem:userscope;MODE=PostgreSQL;DB_CLOSE_DELAY=-1")
+class UserScopeIntegrationTest {
+    private static final RSAKey SIGNER = signer("test-key");
+    private static final RSAKey OTHER_SIGNER = signer("test-key");
+
+    @TestConfiguration
+    static class Keys {
+        @Bean
+        @Primary
+        JwksSource testKeys() {
+            return () -> new JWKSet(SIGNER.toPublicJWK());
+        }
+    }
+
+    @Autowired
+    private MockMvc mvc;
+    @Autowired
+    private ObjectMapper mapper;
+
+    private static RSAKey signer(String id) {
+        try {
+            return new RSAKeyGenerator(2048).keyID(id).generate();
+        } catch (Exception exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
+    private static String token(long accountId, String role, RSAKey key, Instant expires, String issuer) {
+        try {
+            JWTClaimsSet claims = new JWTClaimsSet.Builder().issuer(issuer).subject(Long.toString(accountId))
+                    .claim("role", role).claim("sid", "s").jwtID(UUID.randomUUID().toString())
+                    .expirationTime(Date.from(expires)).build();
+            SignedJWT jwt = new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(key.getKeyID()).build(), claims);
+            jwt.sign(new RSASSASigner(key));
+            return "Bearer " + jwt.serialize();
+        } catch (Exception exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
+    private static String user(long accountId) {
+        return token(accountId, "USER", SIGNER, Instant.now().plusSeconds(600), "folio-accounts-api");
+    }
+
+    private static String admin() {
+        return token(1, "ADMIN", SIGNER, Instant.now().plusSeconds(600), "folio-accounts-api");
+    }
+
+    private ResultActions createList(String bearer, String name, String body) throws Exception {
+        return mvc.perform(post("/api/v1/watchlists").header("Authorization", bearer)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body.formatted(name)));
+    }
+
+    private long createdBy(String bearer, String name) throws Exception {
+        String response = createList(bearer, name, "{\"name\":\"%s\",\"market\":\"US\"}").andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        return mapper.readTree(response).get("id").asLong();
+    }
+
+    @Test
+    void aNewUserStartsWithNothingAndSeesNoneOfTheAdminsData() throws Exception {
+        String adminToken = admin();
+        long adminList = createdBy(adminToken, "Admin only list");
+        mvc.perform(post("/api/v1/watchlists/us/" + adminList + "/items").header("Authorization", adminToken)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"items\":[{\"symbol\":\"AAPL\",\"name\":\"Apple\"}]}"))
+                .andExpect(status().isCreated());
+
+        String newUser = user(5001);
+        mvc.perform(get("/api/v1/watchlists").header("Authorization", newUser)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(get("/api/v1/users/5001/stock-holdings/us").header("Authorization", newUser))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(get("/api/v1/users/5001/portfolio-entries/us/summary").header("Authorization", newUser))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/v1/watchlists").header("Authorization", adminToken)).andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.name=='Admin only list')]").exists());
+    }
+
+    @Test
+    void aUserCannotNameAnotherUserInThePathOrTheQuery() throws Exception {
+        String ana = user(5002);
+        mvc.perform(get("/api/v1/users/1/stock-holdings/us").header("Authorization", ana)).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("This belongs to another user"));
+        mvc.perform(get("/api/v1/watchlists?userId=1").header("Authorization", ana)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/users/5002/stock-holdings/us").header("Authorization", ana)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/watchlists?userId=5002").header("Authorization", ana)).andExpect(status().isOk());
+    }
+
+    @Test
+    void aCallThatNamesNoUserActsAsThePersonInTheToken() throws Exception {
+        String ana = user(5003);
+        long created = createdBy(ana, "Ana list");
+        mvc.perform(get("/api/v1/watchlists").header("Authorization", ana)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].userId").value(5003));
+        // The same call by another person does not find it.
+        mvc.perform(get("/api/v1/watchlists/" + created).header("Authorization", user(5004)))
+                .andExpect(status().isNotFound());
+        mvc.perform(delete("/api/v1/watchlists/" + created).header("Authorization", user(5004)))
+                .andExpect(status().isNotFound());
+        mvc.perform(put("/api/v1/watchlists/" + created + "/items/AAPL").header("Authorization", user(5004))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"symbol\":\"AAPL\"}")).andExpect(status().isNotFound());
+        // The owner and an admin can.
+        mvc.perform(get("/api/v1/watchlists/" + created).header("Authorization", ana)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/watchlists/" + created).header("Authorization", admin())).andExpect(status().isOk());
+    }
+
+    @Test
+    void aUserCannotCreateForSomeoneElseButTheAdminMay() throws Exception {
+        createList(user(5005), "Sneaky", "{\"name\":\"%s\",\"market\":\"US\",\"userId\":1}")
+                .andExpect(status().isForbidden());
+        createList(user(5005), "Mine", "{\"name\":\"%s\",\"market\":\"US\",\"userId\":5005}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.userId").value(5005));
+        createList(admin(), "Made by admin", "{\"name\":\"%s\",\"market\":\"US\",\"userId\":5006}")
+                .andExpect(status().isOk()).andExpect(jsonPath("$.userId").value(5006));
+    }
+
+    @Test
+    void theAdminMayReadAnotherUsersData() throws Exception {
+        mvc.perform(get("/api/v1/users/5002/stock-holdings/us").header("Authorization", admin()))
+                .andExpect(status().isOk());
+        createList(user(5008), "Someone's list", "{\"name\":\"%s\",\"market\":\"US\"}").andExpect(status().isOk());
+        mvc.perform(get("/api/v1/watchlists?userId=5008").header("Authorization", admin())).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].userId").value(5008));
+    }
+
+    @Test
+    void badTokensAreRefusedWith401() throws Exception {
+        String expired = token(5007, "USER", SIGNER, Instant.now().minusSeconds(60), "folio-accounts-api");
+        String wrongIssuer = token(5007, "USER", SIGNER, Instant.now().plusSeconds(600), "someone-else");
+        String wrongKey = token(5007, "USER", OTHER_SIGNER, Instant.now().plusSeconds(600), "folio-accounts-api");
+        for (String bad : new String[] {expired, wrongIssuer, wrongKey, "Bearer not-a-token"}) {
+            mvc.perform(get("/api/v1/watchlists").header("Authorization", bad)).andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.status").value(401));
+        }
+    }
+
+    @Test
+    void callsWithoutATokenStillWorkDuringTheMoveAndDocsAndProbesAreOpen() throws Exception {
+        mvc.perform(get("/api/v1/users/1/stock-holdings/us")).andExpect(status().isOk());
+        mvc.perform(get("/actuator/health")).andExpect(status().isOk());
+        assertThat(mvc.perform(get("/v3/api-docs")).andReturn().getResponse().getStatus()).isEqualTo(200);
+    }
+}

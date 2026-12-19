@@ -1,5 +1,6 @@
 package com.foliopro.api.common.exception;
 
+import com.foliopro.api.auth.ForbiddenException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
@@ -25,6 +26,12 @@ public class ApiExceptionHandler {
 
     public record ApiError(Instant timestamp, int status, String error, String message,
                            Map<String, String> details) {
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    ResponseEntity<ApiError> forbidden(ForbiddenException exception, HttpServletRequest request) {
+        logClientFailure(HttpStatus.FORBIDDEN.value(), "forbidden", request);
+        return response(HttpStatus.FORBIDDEN, exception.getMessage(), Map.of());
     }
 
     @ExceptionHandler(NoSuchElementException.class)

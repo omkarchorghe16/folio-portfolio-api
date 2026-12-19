@@ -59,7 +59,7 @@ class ApiIntegrationTest {
   for(int n=0;n<20;n++){ items.append(n==0?"":",").append("{\"symbol\":\"T").append(n).append("\"}"); }
   mvc.perform(post("/api/v1/watchlists/"+id+"/items").contentType(MediaType.APPLICATION_JSON)
     .content("{\"items\":["+items+"]}")).andExpect(status().isOk());
-  long usaLists=jdbc.queryForObject("SELECT COUNT(*) FROM watchlists_usa",Long.class);
+  long usaLists=jdbc.queryForObject("SELECT COUNT(*) FROM watchlists_usa WHERE user_id=1",Long.class);
   String all=mvc.perform(get("/api/v1/watchlists").param("market","US"))
     .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value((int)usaLists))
     .andReturn().getResponse().getContentAsString();
