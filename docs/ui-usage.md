@@ -17,12 +17,13 @@ pages, `/watchlists/us` and `/watchlists/india`. Both call this service directly
 - `/etf-catalog/{us|india}` for the ETF page: ETF types, ETFs, their order, favorite ETFs and favorite types per user, and CSV `export` / `import` (type names in the first row, symbols below) (see `docs/API_ENDPOINTS.md`, section 10).
 
 - `GET /users/1/mutual-fund-preferences`, `PUT /users/1/favorite-mutual-funds/{schemeCode}`, `PUT /users/1/favorite-mutual-fund-categories/{categoryKey}`, `PUT /users/1/mutual-fund-order/categories[/{categoryKey}]` for the stars and order on the Mutual Funds page (tables `mutual_fund_favorites` and `mutual_fund_orders`, V23). The funds themselves live in folio-market-feed-svc (`mf_*`); scheme codes and category keys are stored as given.
-- `/crypto-catalog` for the Crypto page (US only): the user's own groups of coins, coins, order and favorites, in tables `crypto_*` (see `docs/API_ENDPOINTS.md`, section 11). Migration V22 seeds 12 groups and 74 coins for user 1.
+- `/crypto-catalog` for the Crypto page (US only): the user's own groups of coins, coins, order and favorites, in tables `crypto_*` (see `docs/API_ENDPOINTS.md`, section 11). Migration V22 seeds 12 groups and 74 coins for user 1 (the admin); V27 keeps that list as a fixed starter template (user 0), and the first time any other account opens the page it gets its own copy once (`CryptoStarterCatalog`), which it can then change freely.
 
 Prices, market cap and fundamentals are **not** stored here. The UI loads them per symbol from
 `folio-market-feed-svc` (port 8082): FMP profiles for US, Tapetide profiles for India.
 
 Contract notes: IDs are numeric; pages are zero-based with `size` 1–100 (default 15); bulk item adds
-are atomic and duplicate symbols fail with 400. There is no authentication: `userId` defaults to `1`
-everywhere and is not authorization-checked, so this service is **development-only** and must not be
-publicly exposed. Add Spring Security and real ownership checks before production.
+are atomic and duplicate symbols fail with 400. Calls answer for the person in the access token made by
+`folio-accounts-api` (`auth/UserScopeFilter`): another person's `userId` is refused with 403, and a watchlist of another person is a 404.
+A call with no token is still answered as user 1 while `ALLOW_ANONYMOUS=true` (kept for the iOS app), so this service is
+**development-only** until that is set to `false` and it sits behind a proper edge; do not expose it publicly.
