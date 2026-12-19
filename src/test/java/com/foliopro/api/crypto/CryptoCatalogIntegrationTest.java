@@ -28,6 +28,7 @@ class CryptoCatalogIntegrationTest {
         jdbc.update("DELETE FROM crypto_category_members");
         jdbc.update("DELETE FROM crypto_coins");
         jdbc.update("DELETE FROM crypto_categories");
+        jdbc.update("DELETE FROM crypto_user_seeded");
     }
 
     private long id(String json) {
@@ -136,5 +137,31 @@ class CryptoCatalogIntegrationTest {
         mvc.perform(delete(BASE + "/categories/" + b)).andExpect(status().isNoContent());
         mvc.perform(get(BASE)).andExpect(jsonPath("$.categories", hasSize(1)))
                 .andExpect(jsonPath("$.coins[*].symbol", contains("ADA")));
+    }
+
+    @Test
+    void givesANewAccountTheOwnersListOnceAndKeepsItItsOwn() throws Exception {
+        long layer1 = category(1, "Layer 1");
+        coin(1, "BTC", layer1);
+        coin(1, "ETH", layer1);
+        mvc.perform(put(BASE + "/coin-favorites/" + jdbc.queryForObject("SELECT id FROM crypto_coins WHERE symbol = 'BTC'", Long.class))
+                .param("userId", "1").contentType(MediaType.APPLICATION_JSON).content("{\"isFavorite\":true}"))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(get(BASE).param("userId", "7"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.categories[*].name", contains("Layer 1")))
+                .andExpect(jsonPath("$.categories[0].coinIds", hasSize(2)))
+                .andExpect(jsonPath("$.coins[*].symbol", contains("BTC", "ETH")))
+                .andExpect(jsonPath("$.coins[*].favorite", everyItem(is(false))));
+
+        // The copy is the account's own: the owner's rows are different rows, and emptying it does not refill it.
+        Long own = jdbc.queryForObject("SELECT id FROM crypto_categories WHERE user_id = 7", Long.class);
+        mvc.perform(delete(BASE + "/categories/" + own).param("userId", "7")).andExpect(status().isNoContent());
+        jdbc.update("DELETE FROM crypto_coins WHERE user_id = 7");
+        mvc.perform(get(BASE).param("userId", "7"))
+                .andExpect(jsonPath("$.categories", hasSize(0)))
+                .andExpect(jsonPath("$.coins", hasSize(0)));
+        mvc.perform(get(BASE).param("userId", "1")).andExpect(jsonPath("$.categories", hasSize(1)));
     }
 }

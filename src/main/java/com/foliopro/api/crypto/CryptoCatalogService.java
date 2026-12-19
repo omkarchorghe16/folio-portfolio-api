@@ -18,16 +18,20 @@ public class CryptoCatalogService {
     private final CryptoCategoryRepository categories;
     private final CryptoCoinRepository coins;
     private final CryptoMemberRepository members;
+    private final CryptoStarterCatalog starter;
 
     public CryptoCatalogService(CryptoCategoryRepository categories, CryptoCoinRepository coins,
-                                CryptoMemberRepository members) {
+                                CryptoMemberRepository members, CryptoStarterCatalog starter) {
         this.categories = categories;
         this.coins = coins;
         this.members = members;
+        this.starter = starter;
     }
 
-    @Transactional(readOnly = true)
+    /** A person who opens the page with nothing yet is first given the starter list (once; see CryptoStarterCatalog). */
+    @Transactional
     public CatalogResponse catalog(long userId) {
+        starter.ensureStarted(userId);
         List<CryptoCategoryEntity> groups = categories.findByUserIdOrderBySortOrderAscNameAsc(userId);
         Map<Long, List<Long>> idsByCategory = new HashMap<>();
         if (!groups.isEmpty()) {

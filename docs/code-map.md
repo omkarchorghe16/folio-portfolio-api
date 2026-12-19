@@ -8,7 +8,7 @@ table or migration is added, moved or removed, change it here in the same commit
 
 | Controller | Base path | Service | Tables |
 |---|---|---|---|
-| `crypto/CryptoCatalogController` | `/api/v1/crypto-catalog` | CryptoCatalogService | crypto_categories, crypto_coins, crypto_category_members |
+| `crypto/CryptoCatalogController` | `/api/v1/crypto-catalog` | CryptoCatalogService (`CryptoStarterCatalog` copies user 1's list into an account's first empty catalog) | crypto_categories, crypto_coins, crypto_category_members |
 | `etf/EtfCatalogController` | `/api/v1/etf-catalog/{market}` | EtfCatalogService | etf_categories, etf_funds, etf_category_members, etf_favorites, etf_category_favorites |
 | `holding/StockHoldingController` | `/api/v1/users/{userId}/stock-holdings/{market}` | StockHoldingService | stock_holdings_usa, stock_holdings_india |
 | `ipo/IpoPreferenceController` | `/api/v1/users/{userId}/…` | IpoPreferenceService | favorite_ipos, ipo_orders |
@@ -62,6 +62,7 @@ Flyway files in `src/main/resources/db/migration`; each is mirrored in `src/test
 | `V20__create_etf_catalog.sql` | create etf catalog |
 | `V21__create_etf_category_favorites.sql` | create etf category favorites |
 | `V22__create_crypto_catalog.sql` | create crypto catalog |
+| `V26__crypto_user_seeded.sql` | remember which accounts were given the starter crypto list |
 | `V23__create_mutual_fund_preferences.sql` | create mutual fund preferences |
 | `V24__create_portfolio_manual_values.sql` | asset types that show the typed amount instead of the holdings |
 | `V25__drop_default_watchlist_user.sql` | watchlist `user_id` no longer defaults to 1: every row names its owner |
