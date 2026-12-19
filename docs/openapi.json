@@ -1653,7 +1653,7 @@
     },
     "/api/v1/etf-catalog/{market}/categories" : {
       "post" : {
-        "description" : "409 if it exists.",
+        "description" : "Admin only (403 for another signed-in person). 409 if it exists.",
         "operationId" : "addCategory",
         "parameters" : [ {
           "in" : "path",
@@ -1691,7 +1691,7 @@
     },
     "/api/v1/etf-catalog/{market}/categories/{categoryId}" : {
       "delete" : {
-        "description" : "Its ETFs stay in the market and in their other groups.",
+        "description" : "Admin only. Its ETFs stay in the market and in their other groups.",
         "operationId" : "deleteCategory",
         "parameters" : [ {
           "in" : "path",
@@ -1761,6 +1761,7 @@
     },
     "/api/v1/etf-catalog/{market}/categories/{categoryId}/etfs" : {
       "post" : {
+        "description" : "Admin only.",
         "operationId" : "addMembership",
         "parameters" : [ {
           "in" : "path",
@@ -1800,7 +1801,7 @@
     },
     "/api/v1/etf-catalog/{market}/categories/{categoryId}/etfs/{etfId}" : {
       "delete" : {
-        "description" : "It stays in the market and in its other groups.",
+        "description" : "Admin only. It stays in the market and in its other groups.",
         "operationId" : "removeMembership",
         "parameters" : [ {
           "in" : "path",
@@ -1919,7 +1920,7 @@
     },
     "/api/v1/etf-catalog/{market}/etfs" : {
       "post" : {
-        "description" : "Reuses the ETF when the symbol exists, and puts it in categoryIds.",
+        "description" : "Admin only. Reuses the ETF when the symbol exists, and puts it in categoryIds.",
         "operationId" : "addEtf",
         "parameters" : [ {
           "in" : "path",
@@ -1967,7 +1968,7 @@
     },
     "/api/v1/etf-catalog/{market}/etfs/{etfId}" : {
       "delete" : {
-        "description" : "It leaves every group and every favorites list.",
+        "description" : "Admin only. It leaves every group and every favorites list.",
         "operationId" : "deleteEtf",
         "parameters" : [ {
           "in" : "path",
@@ -2074,7 +2075,7 @@
     },
     "/api/v1/etf-catalog/{market}/import" : {
       "post" : {
-        "description" : "Only adds: new groups, new ETFs and ETFs in new groups; nothing is removed or renamed. Rows with a kind\nother than TYPE or SECTOR, a missing group or a symbol that is not valid are skipped and counted.",
+        "description" : "Admin only (403 for another signed-in person). Only adds: new groups, new ETFs and ETFs in new groups; nothing is removed or renamed. Rows with a kind\nother than TYPE or SECTOR, a missing group or a symbol that is not valid are skipped and counted.",
         "operationId" : "importCsv",
         "parameters" : [ {
           "in" : "path",

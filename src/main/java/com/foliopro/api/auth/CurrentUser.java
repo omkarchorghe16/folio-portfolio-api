@@ -35,6 +35,16 @@ public class CurrentUser {
         return requested != null ? requested : user.get().accountId();
     }
 
+    /**
+     * Refuses a signed-in person who is not an admin (403). A call without a token is let through while
+     * {@code app.auth.allow-anonymous} is true, like every other call of that kind.
+     */
+    public void requireAdmin() {
+        if (signedIn().map(user -> !user.isAdmin()).orElse(false)) {
+            throw new ForbiddenException("Only an admin can change this");
+        }
+    }
+
     /** True when the signed-in person owns the data or is an admin, and for a call without a token. */
     public boolean mayAccess(Long ownerId) {
         return signedIn().map(user -> user.isAdmin() || (ownerId != null && ownerId == user.accountId())).orElse(true);

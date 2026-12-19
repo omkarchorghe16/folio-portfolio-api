@@ -29,6 +29,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -181,5 +182,35 @@ class UserScopeIntegrationTest {
         mvc.perform(get("/api/v1/users/1/stock-holdings/us")).andExpect(status().isOk());
         mvc.perform(get("/actuator/health")).andExpect(status().isOk());
         assertThat(mvc.perform(get("/v3/api-docs")).andReturn().getResponse().getStatus()).isEqualTo(200);
+    }
+
+    @Test
+    void onlyAnAdminChangesTheEtfCatalogButEveryoneReadsExportsAndKeepsFavorites() throws Exception {
+        String base = "/api/v1/etf-catalog/US";
+        String type = "{\"kind\":\"TYPE\",\"name\":\"Large cap\"}";
+        String etf = "{\"symbol\":\"SPY\",\"name\":\"SPDR\",\"categoryIds\":[]}";
+        String csv = "kind,group,description,symbol,name,notes\nTYPE,Index,,SPY,SPDR,\n";
+        org.springframework.mock.web.MockMultipartFile file =
+                new org.springframework.mock.web.MockMultipartFile("file", "etfs.csv", "text/csv", csv.getBytes());
+
+        // A normal user is refused every change to the shared catalog.
+        mvc.perform(post(base + "/categories").header("Authorization", user(5011)).contentType(MediaType.APPLICATION_JSON)
+                .content(type)).andExpect(status().isForbidden()).andExpect(jsonPath("$.status").value(403));
+        mvc.perform(post(base + "/etfs?userId=5011").header("Authorization", user(5011)).contentType(MediaType.APPLICATION_JSON)
+                .content(etf)).andExpect(status().isForbidden());
+        mvc.perform(multipart(base + "/import").file(file).header("Authorization", user(5011))).andExpect(status().isForbidden());
+        mvc.perform(delete(base + "/categories/1").header("Authorization", user(5011))).andExpect(status().isForbidden());
+        mvc.perform(delete(base + "/etfs/1").header("Authorization", user(5011))).andExpect(status().isForbidden());
+        mvc.perform(post(base + "/categories/1/etfs").header("Authorization", user(5011)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"etfId\":1}")).andExpect(status().isForbidden());
+        mvc.perform(delete(base + "/categories/1/etfs/1").header("Authorization", user(5011))).andExpect(status().isForbidden());
+
+        // The admin may, and the user still reads, exports and sets favorites.
+        mvc.perform(multipart(base + "/import").file(file).header("Authorization", admin())).andExpect(status().isOk());
+        mvc.perform(get(base + "?userId=5011").header("Authorization", user(5011))).andExpect(status().isOk());
+        mvc.perform(get(base + "/export").header("Authorization", user(5011))).andExpect(status().isOk());
+        mvc.perform(put(base + "/favorites/999999?userId=5011").header("Authorization", user(5011))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"favorite\":true}"))
+                .andExpect(result -> assertThat(result.getResponse().getStatus()).isNotEqualTo(403));
     }
 }

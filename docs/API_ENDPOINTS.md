@@ -531,7 +531,7 @@ curl -X PUT localhost:8081/api/v1/users/1/ipo-order/india -H 'Content-Type: appl
 `/api/v1/etf-catalog/{market}` (market `US`, `USA` or `India`). The ETF page keeps its own tables, apart from the
 watchlist and research tables: groups of ETFs (kind `TYPE`, such as Large cap, Mid cap, Flexi cap, ELSS, Sectoral/Thematic,
 Index, Hybrid, Multi-asset, Arbitrage; or kind `SECTOR`), the ETFs, which ETF sits in which group and in what place, and
-favorites. Groups, ETFs and their order are shared by all users; favorites belong to `userId` (query parameter, default 1).
+favorites. Groups, ETFs and their order are shared by all users; favorites belong to `userId` (query parameter, default 1). **Changing the catalog is admin only**: adding or deleting a group or an ETF, putting an ETF in a group or taking it out, and the CSV import answer 403 to a signed-in person who is not an admin (`CurrentUser.requireAdmin`; a call with no token is still let through while `ALLOW_ANONYMOUS` is true). Reading, the CSV export, favorites and the order stay open to every signed-in person.
 An ETF may sit in several groups. Tables (`V20__create_etf_catalog.sql`): `etf_categories` (UNIQUE market, kind, name),
 `etf_funds` (UNIQUE market, symbol), `etf_category_members` (UNIQUE category, ETF; `sort_order` from 1; both foreign keys
 ON DELETE CASCADE) and `etf_favorites` (UNIQUE user, ETF) and, from `V21__create_etf_category_favorites.sql`, `etf_category_favorites` (UNIQUE user, group; ON DELETE CASCADE).
