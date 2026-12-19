@@ -49,7 +49,6 @@ Flyway files in `src/main/resources/db/migration`; each is mirrored in `src/test
 | `V7__add_is_favorite_to_watchlists.sql` | add is favorite to watchlists |
 | `V8__drop_unused_user_preferences.sql` | drop unused user preferences |
 | `V9__create_portfolio_entries.sql` | create portfolio entries |
-| `V10__drop_default_watchlist_user.sql` | watchlist `user_id` no longer defaults to 1: every row names its owner |
 | `V10__create_stock_holdings.sql` | create stock holdings |
 | `V11__create_portfolio_asset_types.sql` | create portfolio asset types |
 | `V12__create_portfolio_sub_asset_types.sql` | create portfolio sub asset types |
@@ -65,6 +64,7 @@ Flyway files in `src/main/resources/db/migration`; each is mirrored in `src/test
 | `V22__create_crypto_catalog.sql` | create crypto catalog |
 | `V23__create_mutual_fund_preferences.sql` | create mutual fund preferences |
 | `V24__create_portfolio_manual_values.sql` | asset types that show the typed amount instead of the holdings |
+| `V25__drop_default_watchlist_user.sql` | watchlist `user_id` no longer defaults to 1: every row names its owner |
 
 ## Common tasks
 
