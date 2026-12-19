@@ -557,7 +557,7 @@ ON DELETE CASCADE) and `etf_favorites` (UNIQUE user, ETF) and, from `V21__create
 `/api/v1/crypto-catalog` (US only, so there is no market in the path). Unlike the ETF page, **everything belongs to the user**
 (`userId` query parameter, default 1): groups of coins (Layer 1 blockchains, DeFi, Stablecoins, Meme coins…), the coins, which
 coin sits in which group and in what place, and the favorites (`is_favorite` on a group and on a coin). A coin may sit in
-several groups. Another user's ids answer 404. The first `GET` of an account with no groups and no coins copies the owner's (user 1) starting list into it, once (`crypto_user_seeded`, V26), without favorites; later it is the account's own. Tables (`V22__create_crypto_catalog.sql`): `crypto_categories` (UNIQUE user, name),
+several groups. Another user's ids answer 404. The first `GET` of an account with no groups and no coins copies the fixed starting list (kept under user 0, V27, which no request can reach) into it, once (`crypto_user_seeded`, V26), without favorites; later it is the account's own. Tables (`V22__create_crypto_catalog.sql`): `crypto_categories` (UNIQUE user, name),
 `crypto_coins` (UNIQUE user, symbol) and `crypto_category_members` (UNIQUE group, coin; `sort_order` from 1; both foreign keys
 ON DELETE CASCADE). The migration also writes a starting list for user 1 (12 groups, 74 coins, 77 places), taken from public
 knowledge and not from a market API; no prices are stored. There is no CSV import or export.

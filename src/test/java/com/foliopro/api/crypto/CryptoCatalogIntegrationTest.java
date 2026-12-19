@@ -140,13 +140,16 @@ class CryptoCatalogIntegrationTest {
     }
 
     @Test
-    void givesANewAccountTheOwnersListOnceAndKeepsItItsOwn() throws Exception {
-        long layer1 = category(1, "Layer 1");
-        coin(1, "BTC", layer1);
-        coin(1, "ETH", layer1);
-        mvc.perform(put(BASE + "/coin-favorites/" + jdbc.queryForObject("SELECT id FROM crypto_coins WHERE symbol = 'BTC'", Long.class))
-                .param("userId", "1").contentType(MediaType.APPLICATION_JSON).content("{\"isFavorite\":true}"))
-                .andExpect(status().isNoContent());
+    void givesANewAccountTheFixedStarterListOnceAndKeepsItItsOwn() throws Exception {
+        // The fixed list is user 0's rows (migration V27 writes them from the owner's list).
+        jdbc.update("INSERT INTO crypto_categories (user_id, name, sort_order) VALUES (0, 'Layer 1', 1)");
+        jdbc.update("INSERT INTO crypto_coins (user_id, symbol, name) VALUES (0, 'BTC', 'Bitcoin'), (0, 'ETH', 'Ethereum')");
+        jdbc.update("INSERT INTO crypto_category_members (category_id, coin_id, sort_order) "
+                + "SELECT c.id, k.id, CASE k.symbol WHEN 'BTC' THEN 1 ELSE 2 END FROM crypto_categories c, crypto_coins k "
+                + "WHERE c.user_id = 0 AND k.user_id = 0");
+        // What the owner does with their own list does not reach new accounts.
+        long mine = category(1, "My own group");
+        coin(1, "XYZ", mine);
 
         mvc.perform(get(BASE).param("userId", "7"))
                 .andExpect(status().isOk())
@@ -155,13 +158,15 @@ class CryptoCatalogIntegrationTest {
                 .andExpect(jsonPath("$.coins[*].symbol", contains("BTC", "ETH")))
                 .andExpect(jsonPath("$.coins[*].favorite", everyItem(is(false))));
 
-        // The copy is the account's own: the owner's rows are different rows, and emptying it does not refill it.
+        // The copy is the account's own, and emptying it does not refill it.
         Long own = jdbc.queryForObject("SELECT id FROM crypto_categories WHERE user_id = 7", Long.class);
         mvc.perform(delete(BASE + "/categories/" + own).param("userId", "7")).andExpect(status().isNoContent());
         jdbc.update("DELETE FROM crypto_coins WHERE user_id = 7");
         mvc.perform(get(BASE).param("userId", "7"))
                 .andExpect(jsonPath("$.categories", hasSize(0)))
                 .andExpect(jsonPath("$.coins", hasSize(0)));
-        mvc.perform(get(BASE).param("userId", "1")).andExpect(jsonPath("$.categories", hasSize(1)));
+        // The owner is never given a copy, and the fixed list cannot be reached through the API.
+        mvc.perform(get(BASE).param("userId", "1")).andExpect(jsonPath("$.categories[*].name", contains("My own group")));
+        mvc.perform(get(BASE).param("userId", "0")).andExpect(status().isBadRequest());
     }
 }

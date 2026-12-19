@@ -7,15 +7,16 @@ import org.springframework.stereotype.Component;
 
 /**
  * Gives an account the starter crypto list the first time it opens the Crypto page with no groups and no coins: a copy
- * of the owner's (user 1) list, without favorites. The copy belongs to the account, which can then add, remove, reorder
+ * of the fixed starting list kept under user 0 (migration V27), which no account can reach, so changes the admin makes to
+ * their own list never reach other accounts. The copy belongs to the account, which can then add, remove, reorder
  * and favorite on its own. {@code crypto_user_seeded} remembers who had their turn, so deleting everything does not bring
  * the list back. Call inside a transaction.
  */
 @Component
 public class CryptoStarterCatalog {
     private static final Logger log = LoggerFactory.getLogger(CryptoStarterCatalog.class);
-    /** The account whose list is the starting list (the admin, who owns the data written by migration V22). */
-    static final long TEMPLATE_USER_ID = 1;
+    /** The fixed starting list's owner; the API only accepts user ids of 1 or more, so no request can read or change it. */
+    static final long TEMPLATE_USER_ID = 0;
 
     private final JdbcTemplate jdbc;
 
@@ -24,7 +25,7 @@ public class CryptoStarterCatalog {
     }
 
     public void ensureStarted(long userId) {
-        if (userId == TEMPLATE_USER_ID) {
+        if (userId == TEMPLATE_USER_ID || userId == 1) {
             return;
         }
         // Claiming the turn first means two page loads at once cannot both copy the list.
