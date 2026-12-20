@@ -9,7 +9,7 @@ table or migration is added, moved or removed, change it here in the same commit
 | Controller | Base path | Service | Tables |
 |---|---|---|---|
 | `crypto/CryptoCatalogController` | `/api/v1/crypto-catalog` | CryptoCatalogService (`CryptoStarterCatalog` copies the fixed list of user 0 into an account's first empty catalog) | crypto_categories, crypto_coins, crypto_category_members |
-| `etf/EtfCatalogController` | `/api/v1/etf-catalog/{market}` | EtfCatalogService | etf_categories, etf_funds, etf_category_members, etf_favorites, etf_category_favorites |
+| `etf/EtfCatalogController` | `/api/v1/etf-catalog/{market}` | EtfCatalogService (types, ETFs and places per market come from the Caffeine cache `etfCatalog` in `EtfSharedCatalog`, 10 minutes, dropped by every catalog edit; favorites are read fresh) | etf_categories, etf_funds, etf_category_members, etf_favorites, etf_category_favorites |
 | `holding/StockHoldingController` | `/api/v1/users/{userId}/stock-holdings/{market}` | StockHoldingService | stock_holdings_usa, stock_holdings_india |
 | `ipo/IpoPreferenceController` | `/api/v1/users/{userId}/…` | IpoPreferenceService | favorite_ipos, ipo_orders |
 | `mutualfund/MutualFundPreferenceController` | `/api/v1/users/{userId}/…` | MutualFundPreferenceService | mutual_fund_favorites, mutual_fund_orders |

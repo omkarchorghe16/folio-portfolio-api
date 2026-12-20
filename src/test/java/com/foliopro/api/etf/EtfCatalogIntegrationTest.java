@@ -1,10 +1,13 @@
 package com.foliopro.api.etf;
 
+import com.foliopro.api.common.config.CacheConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.cache.CacheManager;
+import org.springframework.cache.caffeine.CaffeineCache;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
@@ -23,6 +26,7 @@ class EtfCatalogIntegrationTest {
 
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate jdbc;
+    @Autowired CacheManager caches;
 
     @BeforeEach
     void clean() {
@@ -31,6 +35,8 @@ class EtfCatalogIntegrationTest {
         jdbc.update("DELETE FROM etf_category_members");
         jdbc.update("DELETE FROM etf_funds");
         jdbc.update("DELETE FROM etf_categories");
+        // The tables were emptied behind the service's back, so nothing evicted the cached catalog.
+        caches.getCache(CacheConfig.ETF_CATALOG).clear();
     }
 
     private long id(String json) {
@@ -117,6 +123,48 @@ class EtfCatalogIntegrationTest {
                 .andExpect(jsonPath("$.etfs", hasSize(1)));
         mvc.perform(delete(BASE + "/categories/{c}", "US", large)).andExpect(status().isNotFound());
         mvc.perform(delete(BASE + "/etfs/{e}", "India", a)).andExpect(status().isNotFound());
+    }
+
+    private com.github.benmanes.caffeine.cache.stats.CacheStats cacheStats() {
+        return ((CaffeineCache) caches.getCache(CacheConfig.ETF_CATALOG)).getNativeCache().stats();
+    }
+
+    @Test
+    void readsTheSharedCatalogFromTheCacheAfterTheFirstOpening() throws Exception {
+        long large = category("India", "TYPE", "Large cap");
+        etf("India", "NIFTYBEES", large);
+
+        mvc.perform(get(BASE, "India").param("userId", "7")).andExpect(status().isOk());
+        long hits = cacheStats().hitCount();
+        long misses = cacheStats().missCount();
+        mvc.perform(get(BASE, "India").param("userId", "8"))
+                .andExpect(jsonPath("$.categories[0].name").value("Large cap"))
+                .andExpect(jsonPath("$.etfs[0].symbol").value("NIFTYBEES"));
+
+        org.junit.jupiter.api.Assertions.assertEquals(hits + 1, cacheStats().hitCount());
+        org.junit.jupiter.api.Assertions.assertEquals(misses, cacheStats().missCount());
+    }
+
+    @Test
+    void everyCatalogEditIsVisibleOnTheNextOpeningAndFavoritesNeverWaitForTheCache() throws Exception {
+        long large = category("India", "TYPE", "Large cap");
+        mvc.perform(get(BASE, "India").param("userId", "7")).andExpect(jsonPath("$.etfs.length()").value(0));
+
+        long a = etf("India", "NIFTYBEES", large);
+        mvc.perform(get(BASE, "India").param("userId", "7"))
+                .andExpect(jsonPath("$.etfs.length()").value(1))
+                .andExpect(jsonPath("$.categories[0].etfIds[0]").value((int) a));
+
+        // A favorite changes no cached table, yet the cached catalog already shows it, and only for this user.
+        mvc.perform(put(BASE + "/favorites/{e}", "India", a).param("userId", "7").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"isFavorite\":true}")).andExpect(status().isNoContent());
+        mvc.perform(get(BASE, "India").param("userId", "7")).andExpect(jsonPath("$.etfs[0].favorite").value(true));
+        mvc.perform(get(BASE, "India").param("userId", "8")).andExpect(jsonPath("$.etfs[0].favorite").value(false));
+
+        mvc.perform(delete(BASE + "/etfs/{e}", "India", a)).andExpect(status().isNoContent());
+        mvc.perform(get(BASE, "India").param("userId", "7")).andExpect(jsonPath("$.etfs.length()").value(0));
+        // The other market has its own entry and was not touched.
+        mvc.perform(get(BASE, "US").param("userId", "7")).andExpect(jsonPath("$.etfs.length()").value(0));
     }
 
     @Test

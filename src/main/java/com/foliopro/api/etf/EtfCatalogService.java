@@ -1,8 +1,10 @@
 package com.foliopro.api.etf;
 
+import com.foliopro.api.common.config.CacheConfig;
 import com.foliopro.api.watchlist.WatchlistMarket;
 import com.foliopro.api.etf.EtfCatalogDtos.*;
 import org.springframework.http.HttpStatus;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -21,36 +23,34 @@ public class EtfCatalogService {
     private final EtfMemberRepository members;
     private final FavoriteEtfRepository favorites;
     private final FavoriteEtfCategoryRepository categoryFavorites;
+    private final EtfSharedCatalog sharedCatalog;
 
     public EtfCatalogService(EtfCategoryRepository categories, EtfRepository etfs, EtfMemberRepository members,
-                             FavoriteEtfRepository favorites, FavoriteEtfCategoryRepository categoryFavorites) {
+                             FavoriteEtfRepository favorites, FavoriteEtfCategoryRepository categoryFavorites,
+                             EtfSharedCatalog sharedCatalog) {
         this.categories = categories;
         this.etfs = etfs;
         this.members = members;
         this.favorites = favorites;
         this.categoryFavorites = categoryFavorites;
+        this.sharedCatalog = sharedCatalog;
     }
 
+    /** The shared catalog (cached, see EtfSharedCatalog) with this user's favorites marked. */
     @Transactional(readOnly = true)
     public CatalogResponse catalog(String market, long userId) {
         String m = WatchlistMarket.normalize(market);
-        List<EtfCategoryEntity> groups = categories.findByMarketOrderByKindDescSortOrderAscNameAsc(m);
-        Map<Long, List<Long>> idsByCategory = new HashMap<>();
-        if (!groups.isEmpty()) {
-            members.findByCategoryIdInOrderBySortOrderAsc(groups.stream().map(EtfCategoryEntity::getId).toList())
-                    .forEach(member -> idsByCategory.computeIfAbsent(member.getCategoryId(), k -> new ArrayList<>())
-                            .add(member.getEtfId()));
-        }
+        EtfSharedCatalog.Snapshot shared = sharedCatalog.load(m);
         Set<Long> favoriteIds = new HashSet<>(favorites.findEtfIdsByUserIdAndMarket(userId, m));
         Set<Long> favoriteCategoryIds = new HashSet<>(categoryFavorites.findCategoryIdsByUserIdAndMarket(userId, m));
         return new CatalogResponse(m,
-                groups.stream().map(g -> toResponse(g, idsByCategory.getOrDefault(g.getId(), List.of()),
-                        favoriteCategoryIds.contains(g.getId()))).toList(),
-                etfs.findByMarketOrderBySymbolAsc(m).stream()
-                        .map(e -> new EtfResponse(e.getId(), e.getSymbol(), e.getName(), e.getNotes(),
-                                favoriteIds.contains(e.getId()))).toList());
+                shared.groups().stream().map(g -> new CategoryResponse(g.id(), g.kind(), g.name(), g.description(),
+                        g.sortOrder(), g.etfIds(), favoriteCategoryIds.contains(g.id()))).toList(),
+                shared.etfs().stream().map(e -> new EtfResponse(e.id(), e.symbol(), e.name(), e.notes(),
+                        favoriteIds.contains(e.id()))).toList());
     }
 
+    @CacheEvict(value = CacheConfig.ETF_CATALOG, allEntries = true)
     @Transactional
     public CategoryResponse addCategory(String market, CategoryRequest request) {
         String m = WatchlistMarket.normalize(market);
@@ -64,12 +64,14 @@ public class EtfCatalogService {
         return toResponse(createCategory(m, kind, name, blankToNull(request.description())), List.of(), false);
     }
 
+    @CacheEvict(value = CacheConfig.ETF_CATALOG, allEntries = true)
     @Transactional
     public void deleteCategory(String market, long categoryId) {
         // The database removes the group's places with it (ON DELETE CASCADE); the ETFs themselves stay.
         categories.delete(category(market, categoryId));
     }
 
+    @CacheEvict(value = CacheConfig.ETF_CATALOG, allEntries = true)
     @Transactional
     public void replaceCategoryOrder(String market, CategoryOrderRequest request) {
         String m = WatchlistMarket.normalize(market);
@@ -88,6 +90,7 @@ public class EtfCatalogService {
         categories.saveAll(reordered);
     }
 
+    @CacheEvict(value = CacheConfig.ETF_CATALOG, allEntries = true)
     @Transactional
     public EtfResponse addEtf(String market, EtfRequest request, long userId) {
         String m = WatchlistMarket.normalize(market);
@@ -104,12 +107,14 @@ public class EtfCatalogService {
                 favorites.existsByUserIdAndEtfId(userId, etf.getId()));
     }
 
+    @CacheEvict(value = CacheConfig.ETF_CATALOG, allEntries = true)
     @Transactional
     public void addMembership(String market, long categoryId, long etfId) {
         String m = WatchlistMarket.normalize(market);
         addToCategory(category(m, categoryId), etf(m, etfId));
     }
 
+    @CacheEvict(value = CacheConfig.ETF_CATALOG, allEntries = true)
     @Transactional
     public void removeMembership(String market, long categoryId, long etfId) {
         String m = WatchlistMarket.normalize(market);
@@ -121,11 +126,13 @@ public class EtfCatalogService {
         });
     }
 
+    @CacheEvict(value = CacheConfig.ETF_CATALOG, allEntries = true)
     @Transactional
     public void deleteEtf(String market, long etfId) {
         etfs.delete(etf(WatchlistMarket.normalize(market), etfId));
     }
 
+    @CacheEvict(value = CacheConfig.ETF_CATALOG, allEntries = true)
     @Transactional
     public void replaceEtfOrder(String market, long categoryId, List<Long> etfIds) {
         category(market, categoryId);
@@ -185,6 +192,7 @@ public class EtfCatalogService {
      * {@link #exportCsv} (type names in the first row, symbols below) and also rows with the columns kind, group and
      * symbol (description, name and notes optional). Whatever cannot be read is counted as skipped.
      */
+    @CacheEvict(value = CacheConfig.ETF_CATALOG, allEntries = true)
     @Transactional
     public EtfImportResponse importCsv(String market, String text) {
         String m = WatchlistMarket.normalize(market);

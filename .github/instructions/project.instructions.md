@@ -108,3 +108,14 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 
 Micrometer metrics are served at `/actuator/prometheus`; `MeterRegistry` adds your own. The dashboards are in
 `../folio-pro-ui/k8s/logging/` (see its `docs/monitoring.md`): add or change the panel there for a new signal.
+
+## Caching
+
+Caffeine caches (`common/config/CacheConfig`, one place for names, time to live and size) hold plain records, never JPA
+entities and never anything that differs per user. A `@Cacheable` read needs a `@CacheEvict` on every method that writes the
+same tables, in the same class, and a time to live as the safety net for writes that bypass the service. Calls inside one
+bean are not cached, so the cached method lives in its own bean. The eviction runs after the commit (`@EnableCaching` has
+a higher precedence than the transaction advice). Caches live in one instance's memory: with several replicas a change
+reaches the others when their entries expire. Tests that change tables with `JdbcTemplate` must clear the cache.
+`etfCatalog` (10 minutes) holds the ETF types, ETFs and their places per market (`etf/EtfSharedCatalog`); favorites are read
+fresh on every call. The hit ratio is the panel "Cache hit ratio" of the overview dashboard.
