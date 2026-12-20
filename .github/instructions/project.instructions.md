@@ -97,6 +97,19 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   routing (`docker/nginx.conf.template`, `k8s/deployment.yaml`) with them.
 - Secrets come from environment variables or the git-ignored `.env` (copy `.env.example`).
 
+## Static checks (SpotBugs and ArchUnit)
+
+Both run in `mvn verify` (and so in CI) and fail the build.
+
+- **SpotBugs** (with FindSecBugs, medium confidence and above) scans the compiled main code. Run it alone with
+  `mvn compile spotbugs:check`. Fix a finding first. Only when it is not a bug here, accept it in `spotbugs-exclude.xml` with the
+  reason written above the entry, as narrow as possible (a bug pattern and a class), never a package.
+- **ArchUnit** `ArchitectureTest` holds the structure rules of these instructions: controllers do not use repositories, services
+  and repositories do not know controllers, no `@Transactional` on controllers or repositories, names, and no application-wide
+  `controller`, `service`, `dto` or `model` package. No field injection and no Lombok.
+- Feature packages have no cycles (`common` is left out): the rule is strict, not frozen.
+  A new rule goes into `ArchitectureTest`; fix the code before you add an exception.
+
 ## Before finishing
 
 - [ ] `mvn test` passes.

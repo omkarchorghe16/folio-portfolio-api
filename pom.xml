@@ -9,6 +9,9 @@
     <excludedGroups></excludedGroups>
     <!-- 1.21.4 or later: older releases announce a Docker API version that current Docker Desktop refuses (HTTP 400). -->
     <testcontainers.version>1.21.4</testcontainers.version>
+    <archunit.version>1.4.1</archunit.version>
+    <spotbugs-plugin.version>4.9.3.0</spotbugs-plugin.version>
+    <findsecbugs.version>1.14.0</findsecbugs.version>
   </properties>
   <dependencies>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>
@@ -27,12 +30,33 @@
     <dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-testcontainers</artifactId><scope>test</scope></dependency>
+    <!-- Rules about how the code is structured, written as tests (ArchitectureTest). -->
+    <dependency><groupId>com.tngtech.archunit</groupId><artifactId>archunit-junit5</artifactId><version>${archunit.version}</version><scope>test</scope></dependency>
     <dependency><groupId>org.testcontainers</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.testcontainers</groupId><artifactId>postgresql</artifactId><scope>test</scope></dependency>
   </dependencies>
   <build>
     <plugins>
       <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin>
+      <plugin>
+        <!-- Looks for likely bugs in the compiled classes (null use, unclosed resources, shared state, weak crypto, SQL built
+             from strings). Fails `mvn verify` on a finding at medium confidence or above; accepted ones go in
+             spotbugs-exclude.xml with a reason. Run alone with `mvn compile spotbugs:check`. -->
+        <groupId>com.github.spotbugs</groupId>
+        <artifactId>spotbugs-maven-plugin</artifactId>
+        <version>${spotbugs-plugin.version}</version>
+        <configuration>
+          <effort>Max</effort>
+          <threshold>Medium</threshold>
+          <excludeFilterFile>spotbugs-exclude.xml</excludeFilterFile>
+          <plugins>
+            <plugin><groupId>com.h3xstream.findsecbugs</groupId><artifactId>findsecbugs-plugin</artifactId><version>${findsecbugs.version}</version></plugin>
+          </plugins>
+        </configuration>
+        <executions>
+          <execution><id>spotbugs-gate</id><phase>verify</phase><goals><goal>check</goal></goals></execution>
+        </executions>
+      </plugin>
       <plugin>
               <groupId>org.jacoco</groupId>
               <artifactId>jacoco-maven-plugin</artifactId>

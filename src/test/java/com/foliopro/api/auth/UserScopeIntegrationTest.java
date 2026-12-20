@@ -67,6 +67,19 @@ class UserScopeIntegrationTest {
         }
     }
 
+    /** Signed by the right key, right issuer, not expired, but without the sub claim that names the account. */
+    private static String tokenWithoutSubject() {
+        try {
+            JWTClaimsSet claims = new JWTClaimsSet.Builder().issuer("folio-accounts-api").claim("role", "USER")
+                    .expirationTime(Date.from(Instant.now().plusSeconds(600))).build();
+            SignedJWT jwt = new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(SIGNER.getKeyID()).build(), claims);
+            jwt.sign(new RSASSASigner(SIGNER));
+            return "Bearer " + jwt.serialize();
+        } catch (Exception exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
     private static String token(long accountId, String role, RSAKey key, Instant expires, String issuer) {
         try {
             JWTClaimsSet claims = new JWTClaimsSet.Builder().issuer(issuer).subject(Long.toString(accountId))
@@ -180,7 +193,8 @@ class UserScopeIntegrationTest {
         String expired = token(5007, "USER", SIGNER, Instant.now().minusSeconds(60), "folio-accounts-api");
         String wrongIssuer = token(5007, "USER", SIGNER, Instant.now().plusSeconds(600), "someone-else");
         String wrongKey = token(5007, "USER", OTHER_SIGNER, Instant.now().plusSeconds(600), "folio-accounts-api");
-        for (String bad : new String[] {expired, wrongIssuer, wrongKey, "Bearer not-a-token"}) {
+        String noSubject = tokenWithoutSubject();
+        for (String bad : new String[] {expired, wrongIssuer, wrongKey, noSubject, "Bearer not-a-token"}) {
             mvc.perform(get("/api/v1/watchlists").header("Authorization", bad)).andExpect(status().isUnauthorized())
                     .andExpect(jsonPath("$.status").value(401));
         }
