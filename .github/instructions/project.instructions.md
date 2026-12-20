@@ -109,6 +109,13 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 Micrometer metrics are served at `/actuator/prometheus`; `MeterRegistry` adds your own. The dashboards are in
 `../folio-pro-ui/k8s/logging/` (see its `docs/monitoring.md`): add or change the panel there for a new signal.
 
+## Errors
+
+Always `Problems.of(status, message, details)`: an RFC 9457 `application/problem+json` body plus `message`, `details` and
+`timestamp` that the web app reads. Never a hand-built map or record, also in a filter (`UserScopeFilter` writes the same
+body). A new handler goes in `ApiExceptionHandler`; `ErrorContractTest` shows the shape. Spring's own request errors keep
+their status; only an unknown exception is a 500.
+
 ## Caching
 
 Caffeine caches (`common/config/CacheConfig`, one place for names, time to live and size) hold plain records, never JPA

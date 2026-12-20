@@ -122,8 +122,17 @@ class UserScopeIntegrationTest {
     @Test
     void aUserCannotNameAnotherUserInThePathOrTheQuery() throws Exception {
         String ana = user(5002);
+        // The filter refuses with the same RFC 9457 problem as the controllers: standard members plus message and details.
         mvc.perform(get("/api/v1/users/1/stock-holdings/us").header("Authorization", ana)).andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.message").value("This belongs to another user"));
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                        .contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.type").value("about:blank"))
+                .andExpect(jsonPath("$.title").value("Forbidden"))
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.detail").value("This belongs to another user"))
+                .andExpect(jsonPath("$.instance").value("/api/v1/users/1/stock-holdings/us"))
+                .andExpect(jsonPath("$.message").value("This belongs to another user"))
+                .andExpect(jsonPath("$.details").isMap());
         mvc.perform(get("/api/v1/watchlists?userId=1").header("Authorization", ana)).andExpect(status().isForbidden());
         mvc.perform(get("/api/v1/users/5002/stock-holdings/us").header("Authorization", ana)).andExpect(status().isOk());
         mvc.perform(get("/api/v1/watchlists?userId=5002").header("Authorization", ana)).andExpect(status().isOk());

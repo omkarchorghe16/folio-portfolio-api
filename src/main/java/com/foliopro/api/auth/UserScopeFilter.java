@@ -1,7 +1,7 @@
 package com.foliopro.api.auth;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.foliopro.api.common.exception.ApiExceptionHandler.ApiError;
+import com.foliopro.api.common.exception.Problems;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -13,11 +13,12 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.time.Instant;
+import java.net.URI;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -60,7 +61,7 @@ public class UserScopeFilter extends OncePerRequestFilter {
         String header = request.getHeader("Authorization");
         if (header == null || !header.startsWith(BEARER)) {
             if (!properties.allowAnonymous()) {
-                reject(response, HttpStatus.UNAUTHORIZED, "Sign in is required");
+                reject(request, response, HttpStatus.UNAUTHORIZED, "Sign in is required");
                 return;
             }
             count("anonymous");
@@ -71,11 +72,11 @@ public class UserScopeFilter extends OncePerRequestFilter {
         try {
             user = verifier.verify(header.substring(BEARER.length()).trim());
         } catch (InvalidTokenException exception) {
-            reject(response, HttpStatus.UNAUTHORIZED, "Sign in again");
+            reject(request, response, HttpStatus.UNAUTHORIZED, "Sign in again");
             return;
         }
         if (!user.isAdmin() && namesAnotherUser(request, user.accountId())) {
-            reject(response, HttpStatus.FORBIDDEN, "This belongs to another user");
+            reject(request, response, HttpStatus.FORBIDDEN, "This belongs to another user");
             return;
         }
         count(user.isAdmin() ? "admin" : "user");
@@ -104,15 +105,17 @@ public class UserScopeFilter extends OncePerRequestFilter {
         meters.counter("portfolio.auth.requests", "result", result).increment();
     }
 
-    private void reject(HttpServletResponse response, HttpStatus status, String message) throws IOException {
+    private void reject(HttpServletRequest request, HttpServletResponse response, HttpStatus status, String message)
+            throws IOException {
         count(status == HttpStatus.UNAUTHORIZED ? "unauthorized" : "forbidden");
         log.warn("Refused a call: {}", status.value());
         response.setStatus(status.value());
-        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
         if (status == HttpStatus.UNAUTHORIZED) {
             response.setHeader("WWW-Authenticate", "Bearer");
         }
-        objectMapper.writeValue(response.getOutputStream(),
-                new ApiError(Instant.now(), status.value(), status.getReasonPhrase(), message, Map.of()));
+        ProblemDetail problem = Problems.of(status, message, Map.of());
+        problem.setInstance(URI.create(request.getRequestURI()));
+        objectMapper.writeValue(response.getOutputStream(), problem);
     }
 }

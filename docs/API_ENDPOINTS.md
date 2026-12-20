@@ -67,9 +67,15 @@ The legacy `user_preferences` table and its `/api/v1/preferences` endpoint were 
 
 ### Error response format (all endpoints)
 
+Every error is an RFC 9457 problem (`Content-Type: application/problem+json`): `type`, `title`, `status`, `detail` and
+`instance` are the standard members. `message` (the same text as `detail`), `details` (field name to message, `{}` when no
+field is meant) and `timestamp` are extra members the web app reads. Clients should read `detail`; `message` stays for
+older callers.
+
 ```json
-{ "timestamp": "2026-11-14T10:00:00Z", "status": 400, "error": "Bad Request",
-  "message": "Request validation failed", "details": { "name": "must not be blank" } }
+{ "type": "about:blank", "title": "Bad Request", "status": 400, "detail": "Request validation failed",
+  "instance": "/api/v1/watchlists", "message": "Request validation failed",
+  "details": { "name": "must not be blank" }, "timestamp": "2026-12-20T10:00:00Z" }
 ```
 
 | Cause | Status |
