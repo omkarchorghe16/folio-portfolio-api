@@ -97,6 +97,17 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   routing (`docker/nginx.conf.template`, `k8s/deployment.yaml`) with them.
 - Secrets come from environment variables or the git-ignored `.env` (copy `.env.example`).
 
+## Rate limit (CSV imports)
+
+`common/ratelimit/ImportRateLimitFilter` (Bucket4j, runs right after `UserScopeFilter`) limits the two CSV imports, `POST
+/api/v1/watchlists/import` and `POST /api/v1/etf-catalog/{market}/import` (also under `/users/{id}/`), each of which parses up to
+5 MB: per person (the account of a valid token, `ratelimit.import-per-user-per-minute`, 10) and per client address
+(`ratelimit.import-per-address-per-minute`, 30). Past a limit: 429, `Retry-After` and the standard problem with the wait in the
+text. The address is the LAST `X-Forwarded-For` entry (what nginx appended; earlier ones can be forged, so keep the service port
+closed to the outside) and is never logged. Buckets are in memory and per instance. A new import endpoint goes into
+`IMPORT_POST` and `ImportRateLimitFilterTest`. Tests run with `ratelimit.enabled=false` (`application-test.yml`);
+`ImportRateLimitWiringTest` turns it on. Metric `ratelimit_requests_total{group="import",scope,result}`.
+
 ## Static checks (SpotBugs and ArchUnit)
 
 Both run in `mvn verify` (and so in CI) and fail the build.

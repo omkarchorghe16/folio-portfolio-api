@@ -10,6 +10,7 @@
     <!-- 1.21.4 or later: older releases announce a Docker API version that current Docker Desktop refuses (HTTP 400). -->
     <testcontainers.version>1.21.4</testcontainers.version>
     <archunit.version>1.4.1</archunit.version>
+    <bucket4j.version>8.14.0</bucket4j.version>
     <spotbugs-plugin.version>4.9.3.0</spotbugs-plugin.version>
     <findsecbugs.version>1.14.0</findsecbugs.version>
   </properties>
@@ -20,6 +21,8 @@
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-cache</artifactId></dependency>
     <dependency><groupId>com.github.ben-manes.caffeine</groupId><artifactId>caffeine</artifactId></dependency>
+    <!-- Token buckets for the per-user and per-address limit of the CSV imports (common/ratelimit). -->
+    <dependency><groupId>com.bucket4j</groupId><artifactId>bucket4j_jdk17-core</artifactId><version>${bucket4j.version}</version></dependency>
     <dependency><groupId>io.micrometer</groupId><artifactId>micrometer-registry-prometheus</artifactId><scope>runtime</scope></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-aop</artifactId></dependency>
     <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-core</artifactId></dependency>

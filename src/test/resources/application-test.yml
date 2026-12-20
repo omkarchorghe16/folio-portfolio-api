@@ -12,3 +12,6 @@ spring:
     init:
       mode: always
       schema-locations: classpath:test-schema.sql
+ratelimit:
+  # RateLimitWiringTest and ImportRateLimitFilterTest turn it on; the other tests import freely.
+  enabled: false

@@ -14,6 +14,11 @@ import java.util.Optional;
 public class CurrentUser {
     static final String REQUEST_ATTRIBUTE = CurrentUser.class.getName();
 
+    /** The person of a valid token on this request, for code that runs before Spring sets up the request context (filters). */
+    public static Optional<AuthenticatedUser> of(jakarta.servlet.http.HttpServletRequest request) {
+        return Optional.ofNullable((AuthenticatedUser) request.getAttribute(REQUEST_ATTRIBUTE));
+    }
+
     public Optional<AuthenticatedUser> signedIn() {
         RequestAttributes attributes = RequestContextHolder.getRequestAttributes();
         Object user = attributes == null ? null : attributes.getAttribute(REQUEST_ATTRIBUTE, RequestAttributes.SCOPE_REQUEST);
