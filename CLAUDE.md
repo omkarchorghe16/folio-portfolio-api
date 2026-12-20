@@ -37,7 +37,7 @@ in `common/config/LoggingAspect` and `common/config/RequestLoggingFilter` (reque
 ## Commands
 
 ```bash
-mvn test                                         # H2 in-memory; Flyway is off in tests
+mvn test                                         # H2 in-memory (Flyway off) plus the Postgres Testcontainers test (needs Docker, skipped without it; -DexcludedGroups=postgres leaves it out)
 mvn spring-boot:run -Dspring-boot.run.profiles=dev
 docker compose up --build -d                     # app only (PostgreSQL on the host), reads .env
 ```

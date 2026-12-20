@@ -1,7 +1,8 @@
 name: Java CI, Docker Build, and Kubernetes Deploy
 
 # Same pipeline as folio-market-feed-svc.
-# Every push and pull request: compile, run the tests (H2, no database needed) and build the Docker image.
+# Every push and pull request: compile, run the tests (H2, plus one test on a PostgreSQL container started through Docker
+# by Testcontainers; no database to set up) and build the Docker image.
 # Pushes to main and manual runs: also publish the image to GHCR (<commit sha> and latest).
 # Pushes to main and manual runs on main: also deploy to the dev environment, Docker Desktop Kubernetes
 # (namespace dev) on the developer Mac, through a self-hosted runner there with the label folio-dev. The job

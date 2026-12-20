@@ -34,7 +34,8 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 - Flyway owns the schema (`src/main/resources/db/migration`); Hibernate only validates it. Add a new
   `V<n>__<description>.sql` for every schema change and never edit an applied one.
 - Every migration that changes a table must be mirrored in `src/test/resources/test-schema.sql`, or
-  the H2 tests will not match production. Flyway is off in tests.
+  the H2 tests will not match production. Flyway is off in the H2 tests; `PostgresMigrationIntegrationTest` (Testcontainers,
+  tag `postgres`) runs the real migrations on PostgreSQL 16 and fails when `test-schema.sql` is out of step.
 - USA and India watchlists and items are stored in separate tables and entities. USA items reference
   USA watchlists and India items reference India watchlists; never reintroduce a shared item table
   or a cross-market foreign key.
