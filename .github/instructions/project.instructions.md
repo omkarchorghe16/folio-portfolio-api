@@ -51,8 +51,8 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   it: new endpoints take the user from the path or query (the filter enforces it, and fills it in when a call names none) or
   from `CurrentUser`, and a lookup by another key (such as a watchlist id) must check the owner with `CurrentUser.mayAccess`.
 - The admin is account 1, so every row stored before sign in belongs to the admin. A new user starts with no rows, except the crypto list: the first `GET /crypto-catalog` copies the fixed starter list (user 0, V27) once (`CryptoStarterCatalog`).
-- `ALLOW_ANONYMOUS=true` (the default for now) still answers calls without a token, for the iOS app; the metric
-  `portfolio_auth_requests_total{result="anonymous"}` shows when none are left and it can be set to false.
+- `ALLOW_ANONYMOUS` is `false` in the k8s deployment and compose (since 2026-12-22): a call without a token is refused. The code
+  default stays `true` for tests and `mvn spring-boot:run`; `portfolio_auth_requests_total{result="anonymous"}` counts any anonymous call.
 - Tests that need another application context use their own H2 URL, because each context runs `test-schema.sql` again.
 
 ## Logging

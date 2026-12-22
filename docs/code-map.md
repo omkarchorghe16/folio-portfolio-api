@@ -32,7 +32,7 @@ logging and CORS are in `common/config`.
 folio-accounts-api's `/api/v1/auth/jwks`, set by `ACCOUNTS_JWKS_URL`). The user ID is the token's account id: a `userId` in the path
 or query that is someone else's is 403 (an admin may name anyone), a call that names none gets the person's own, and
 `auth/CurrentUser` makes the services refuse someone else's watchlist by id (404) and a body `userId` that is not the person's
-(403). A call without a token is still answered while `ALLOW_ANONYMOUS` is true (the iOS app has no sign in yet).
+(403). A call without a token is refused (401) now that the deployment and compose set `ALLOW_ANONYMOUS=false`; the code default stays `true` for tests and local runs.
 
 ## Migrations
 

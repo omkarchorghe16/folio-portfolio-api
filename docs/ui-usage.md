@@ -25,5 +25,5 @@ Prices, market cap and fundamentals are **not** stored here. The UI loads them p
 Contract notes: IDs are numeric; pages are zero-based with `size` 1–100 (default 15); bulk item adds
 are atomic and duplicate symbols fail with 400. Calls answer for the person in the access token made by
 `folio-accounts-api` (`auth/UserScopeFilter`): another person's `userId` is refused with 403, and a watchlist of another person is a 404.
-A call with no token is still answered as user 1 while `ALLOW_ANONYMOUS=true` (kept for the iOS app), so this service is
-**development-only** until that is set to `false` and it sits behind a proper edge; do not expose it publicly.
+A call with no token is refused (401) because the k8s deployment and compose set `ALLOW_ANONYMOUS=false` (the web and iOS apps both sign in; `ALLOW_ANONYMOUS=true` brings the old behaviour back, answering as user 1). The service is still
+**development-only** until it sits behind a proper edge; do not expose it publicly.

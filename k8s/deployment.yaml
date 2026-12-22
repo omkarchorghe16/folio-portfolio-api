@@ -31,12 +31,12 @@ spec:
             # PostgreSQL on the Mac is shared (max 100 connections by default), so keep this service's pool small.
             - name: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
               value: "5"
-            # Checks the access tokens of folio-accounts-api with its public key. Calls without a token are still
-            # answered (ALLOW_ANONYMOUS) while clients that cannot sign in yet, such as the iOS app, exist.
+            # Checks the access tokens of folio-accounts-api with its public key. Every /api call needs a token
+            # (ALLOW_ANONYMOUS=false): the web app and the iOS app both sign in.
             - name: ACCOUNTS_JWKS_URL
               value: http://folio-accounts-api.dev.svc.cluster.local/api/v1/auth/jwks
             - name: ALLOW_ANONYMOUS
-              value: "true"
+              value: "false"
           envFrom:
             - secretRef:
                 name: folio-pro-secrets
