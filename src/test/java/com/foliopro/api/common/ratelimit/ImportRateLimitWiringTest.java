@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -19,7 +20,10 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@TestPropertySource(properties = {"ratelimit.enabled=true", "ratelimit.import-per-address-per-minute=2"})
+@ActiveProfiles("test")
+@TestPropertySource(properties = {"ratelimit.enabled=true", "ratelimit.import-per-address-per-minute=2",
+        // Its own database: this context is built beside the others, and the schema script runs once per database.
+        "spring.datasource.url=jdbc:h2:mem:folio-rate-limit;MODE=PostgreSQL;DB_CLOSE_DELAY=-1"})
 class ImportRateLimitWiringTest {
 
     @Autowired
