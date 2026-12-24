@@ -5,6 +5,12 @@ holdings, USA and India watchlists, watchlist CSV import per-user watchlist colu
 stored in the `folio_pro` PostgreSQL database. The Angular app (`../folio-pro-ui`)
 calls its `/api/v1/*` endpoints. `../folio-market-feed-svc` (port 8082) shares the same database.
 
+## Database
+
+Local and dev (Docker, and Kubernetes namespace `dev`) use one database: `folio_pro` on the Mac's PostgreSQL.
+Never create another one in Docker or Kubernetes (no database service, StatefulSet or volume). Tests keep their
+throwaway databases.
+
 ## Rules
 
 Before any code change, use the `java-coding-standards` skill (`.claude/skills/java-coding-standards/SKILL.md`).
