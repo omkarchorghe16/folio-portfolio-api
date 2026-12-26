@@ -4,6 +4,7 @@ Open the one file that answers your question; do not read the whole README.
 
 | Question | File |
 |---|---|
+| I am new: what does it talk to, how is a request scoped to a person, why is it built so? | `docs/architecture.md` (Mermaid diagrams) |
 | Which class serves an endpoint, which tables does it use, what does a migration do? | `docs/code-map.md` |
 | What are the exact paths, parameters, bodies and status codes? (generated, one table per tag) | `docs/api-reference.md` (from `docs/openapi.json`) |
 | Exactly what does endpoint X accept and return, and which queries run? | `docs/API_ENDPOINTS.md` |
@@ -19,6 +20,7 @@ Open the one file that answers your question; do not read the whole README.
 |---|---|
 | Controller, endpoint, DTO | `docs/openapi.json` and `docs/api-reference.md` (regenerate), `docs/code-map.md`, `docs/API_ENDPOINTS.md`, `docs/ui-usage.md` if the UI calls it, the Postman collection, and `../folio-pro-ui` if the contract changed |
 | Table or Flyway migration | `docs/code-map.md`, `src/test/resources/test-schema.sql` |
+| Technology, main flow or design decision | `docs/architecture.md` |
 | Run, Docker, Kubernetes or CI step | `docs/running-and-deploy.md` |
 
 After changing an endpoint run `mvn test -Dtest=OpenApiSnapshotTest -Dopenapi.update=true` and
