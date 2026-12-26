@@ -481,6 +481,51 @@
         },
         "type" : "object"
       },
+      "NoteRequest" : {
+        "properties" : {
+          "body" : {
+            "maxLength" : 20000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "done" : {
+            "type" : "boolean"
+          },
+          "title" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "body", "title" ],
+        "type" : "object"
+      },
+      "NoteResponse" : {
+        "properties" : {
+          "body" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "done" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "PageResponsePortfolioResponse" : {
         "properties" : {
           "content" : {
@@ -2115,6 +2160,115 @@
         },
         "summary" : "Import groups and ETFs from CSV",
         "tags" : [ "ETF page" ]
+      }
+    },
+    "/api/v1/notes" : {
+      "get" : {
+        "description" : "Newest first. Only the caller's own notes.",
+        "operationId" : "listNotes",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/NoteResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List my notes",
+        "tags" : [ "My notes" ]
+      },
+      "post" : {
+        "operationId" : "createNote",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NoteResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a note",
+        "tags" : [ "My notes" ]
+      }
+    },
+    "/api/v1/notes/{id}" : {
+      "delete" : {
+        "description" : "404 for a note that is not the caller's.",
+        "operationId" : "deleteNote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete a note",
+        "tags" : [ "My notes" ]
+      },
+      "put" : {
+        "description" : "404 for a note that is not the caller's.",
+        "operationId" : "updateNote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NoteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a note",
+        "tags" : [ "My notes" ]
       }
     },
     "/api/v1/portfolios" : {
@@ -4014,6 +4168,9 @@
   }, {
     "description" : "The user's groups of coins (US only), the coins in them, their order and favorites",
     "name" : "Crypto page"
+  }, {
+    "description" : "The signed-in person's own short notes and to-dos",
+    "name" : "My notes"
   }, {
     "description" : "Stocks and ETFs a user holds, without prices (market: US, USA or India)",
     "name" : "Stock holdings"

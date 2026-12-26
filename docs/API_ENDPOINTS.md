@@ -598,7 +598,21 @@ tables, synced from Groww), so a scheme code (`[0-9A-Za-z]{1,20}`) or category k
 | `PUT /mutual-fund-order/categories` | Body `{categoryKeys}` (up to 200, no repeats). Replaces the order; an empty list removes it. Answers the preferences |
 | `PUT /mutual-fund-order/categories/{categoryKey}` | Body `{schemeCodes}` (up to 2000, no repeats): the order of the funds in that category |
 
-## 13. Known issues / improvement notes
+## 13. Notes — `NoteController`
+
+Each person's own short notes and to-dos (the Notes page of the web app). The owner is always the account in the access
+token, so nobody, the admin included, can read another person's notes; a call without a token (local runs) is account 1.
+
+| Endpoint | Body and answer | Queries |
+|---|---|---|
+| `GET /api/v1/notes` | `[{"id":1,"title":"","body":"milk\n[x] eggs","done":false,"createdAt":"…","updatedAt":"…"}]`, newest first | SELECT `user_notes` by `user_id` order by `created_at` desc, `id` desc |
+| `POST /api/v1/notes` | Body `{"title":"","body":"milk","done":false}`; 201 with the note. 400 when `title` (at most 200) or `body` (at most 20000) is missing or too long | INSERT |
+| `PUT /api/v1/notes/{id}` | Same body; 200 with the note. 404 when the note is not the caller's | SELECT by `id` and `user_id`, UPDATE |
+| `DELETE /api/v1/notes/{id}` | 204. 404 when the note is not the caller's | SELECT by `id` and `user_id`, DELETE |
+
+The web app keeps one to-do per line of `body` and marks a ticked line with `[x] ` in front.
+
+## 14. Known issues / improvement notes
 
 1. **Unknown routes return 500, not 404.** A request to a path with no endpoint (for example
    `PATCH /api/v1/watchlists/1/favorite` on a build that predates it) reaches the generic 500 handler

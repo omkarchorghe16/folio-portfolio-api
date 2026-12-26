@@ -16,7 +16,7 @@ throwaway databases.
 ## Layout and reference classes
 
 - Base package `com.foliopro.api`, one package per feature: `watchlist`, `portfolio`, `holding`, `sector`, `etf`,
-  `crypto`, `ipo` and `mutualfund`. A feature package holds its controllers (HTTP), services (use cases,
+  `crypto`, `ipo`, `mutualfund` and `note`. A feature package holds its controllers (HTTP), services (use cases,
   transactions), JPA entities, repositories and DTOs. Shared code is in `common/config` (including `LoggingAspect`)
   and `common/exception/ApiExceptionHandler`. This replaces the shared rules' `controller` / `service` layer packages;
   the layering itself (controller -> service -> repository) still applies.
@@ -48,7 +48,7 @@ throwaway databases.
 - The `folio_pro` database is shared with `../folio-market-feed-svc`, which creates its own tables in
   the same `public` schema through Hibernate. This service owns `portfolios`, `holdings`,
   `portfolio_entries_*`, `portfolio_asset_types_*`, `portfolio_sub_asset_types_*`, `stock_holdings_*`, `watchlists_*`, `watchlist_items_*` and
-  `watchlist_column_preferences`, `favorite_sectors_*` and `sector_orders_*`.
+  `watchlist_column_preferences`, `favorite_sectors_*`, `sector_orders_*` and `user_notes`.
 
 ## Who is calling
 

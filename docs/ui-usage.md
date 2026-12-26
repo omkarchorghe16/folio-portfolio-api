@@ -14,6 +14,7 @@ pages, `/watchlists/us` and `/watchlists/india`. Both call this service directly
 - `GET`/`PUT /users/1/favorite-sectors/{us|india}` for the stars on the Sectors page.
 - `GET`/`PUT /users/1/sector-order/{us|india}` for the order the user arranged the sector list in.
 - `GET`/`PUT /users/1/favorite-ipos/{us|india}[/{ipoId}]` and `GET`/`PUT /users/1/ipo-order/{us|india}` for the stars and the order of the IPO list on the IPO screen.
+- `GET`/`POST /notes` and `PUT`/`DELETE /notes/{id}` for the Notes page: the signed-in person's own notes.
 - `/etf-catalog/{us|india}` for the ETF page: ETF types, ETFs, their order, favorite ETFs and favorite types per user, and CSV `export` / `import` (type names in the first row, symbols below) (see `docs/API_ENDPOINTS.md`, section 10).
 
 - `GET /users/1/mutual-fund-preferences`, `PUT /users/1/favorite-mutual-funds/{schemeCode}`, `PUT /users/1/favorite-mutual-fund-categories/{categoryKey}`, `PUT /users/1/mutual-fund-order/categories[/{categoryKey}]` for the stars and order on the Mutual Funds page (tables `mutual_fund_favorites` and `mutual_fund_orders`, V23). The funds themselves live in folio-market-feed-svc (`mf_*`); scheme codes and category keys are stored as given.

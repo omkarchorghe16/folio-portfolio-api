@@ -807,7 +807,8 @@
         {"name": "Favorite an ETF", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/etf-catalog/india/favorites/1?userId=1", "body": {"mode": "raw", "raw": "{\"isFavorite\":true}"}}},
         {"name": "Export CSV", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/v1/etf-catalog/india/export"}}
       ]
-    }
+    },
+    {"name": "Notes", "item": [{"name": "List my notes", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/v1/notes"}}, {"name": "Add a note", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/notes", "body": {"mode": "raw", "raw": "{\"title\":\"\",\"body\":\"milk\",\"done\":false}"}}}, {"name": "Change a note", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/notes/1", "body": {"mode": "raw", "raw": "{\"title\":\"\",\"body\":\"milk\",\"done\":false}"}}}, {"name": "Delete a note", "request": {"method": "DELETE", "header": [], "url": "{{baseUrl}}/api/v1/notes/1"}}]}
   ],
   "variable": [
     {"key": "baseUrl", "value": "http://localhost:8081"},

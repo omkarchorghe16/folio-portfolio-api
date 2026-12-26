@@ -101,6 +101,26 @@ class UserScopeIntegrationTest {
         return token(1, "ADMIN", SIGNER, Instant.now().plusSeconds(600), "folio-accounts-api");
     }
 
+    @Test
+    void notesBelongToTheTokensAccountEvenForTheAdmin() throws Exception {
+        String note = "{\"title\":\"\",\"body\":\"private\",\"done\":false}";
+        String created = mvc.perform(post("/api/v1/notes").header("Authorization", user(5101))
+                        .contentType(MediaType.APPLICATION_JSON).content(note))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long id = mapper.readTree(created).get("id").asLong();
+
+        for (String other : new String[] {user(5102), admin()}) {
+            mvc.perform(get("/api/v1/notes").header("Authorization", other))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+            mvc.perform(put("/api/v1/notes/{id}", id).header("Authorization", other)
+                    .contentType(MediaType.APPLICATION_JSON).content(note)).andExpect(status().isNotFound());
+            mvc.perform(delete("/api/v1/notes/{id}", id).header("Authorization", other))
+                    .andExpect(status().isNotFound());
+        }
+        mvc.perform(get("/api/v1/notes").header("Authorization", user(5101)))
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
     private ResultActions createList(String bearer, String name, String body) throws Exception {
         return mvc.perform(post("/api/v1/watchlists").header("Authorization", bearer)
                 .contentType(MediaType.APPLICATION_JSON)

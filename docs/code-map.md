@@ -13,6 +13,7 @@ table or migration is added, moved or removed, change it here in the same commit
 | `holding/StockHoldingController` | `/api/v1/users/{userId}/stock-holdings/{market}` | StockHoldingService | stock_holdings_usa, stock_holdings_india |
 | `ipo/IpoPreferenceController` | `/api/v1/users/{userId}/…` | IpoPreferenceService | favorite_ipos, ipo_orders |
 | `mutualfund/MutualFundPreferenceController` | `/api/v1/users/{userId}/…` | MutualFundPreferenceService | mutual_fund_favorites, mutual_fund_orders |
+| `note/NoteController` | `/api/v1/notes` | NoteService (the owner is always the token's account, the admin included) | user_notes |
 | `portfolio/PortfolioController` | `/api/v1/portfolios` | PortfolioService | holdings (HoldingEntity), asset types |
 | `portfolio/PortfolioEntryController` | `/api/v1/users/{userId}/portfolio-entries/{market}` | PortfolioEntryService | portfolio_entries_usa/india, portfolio_asset_types_*, portfolio_sub_asset_types_* |
 | `portfolio/PortfolioValueSourceController` | `/api/v1/users/{userId}/portfolio-value-sources/{market}` | PortfolioValueSourceService | portfolio_manual_values |
@@ -64,6 +65,7 @@ Flyway files in `src/main/resources/db/migration`; each is mirrored in `src/test
 | `V22__create_crypto_catalog.sql` | create crypto catalog |
 | `V26__crypto_user_seeded.sql` | remember which accounts were given the starter crypto list |
 | `V27__crypto_starter_template.sql` | the fixed starter crypto list under user 0 |
+| `V28__create_user_notes.sql` | `user_notes`: each person's own notes and to-dos (Notes page) |
 | `V23__create_mutual_fund_preferences.sql` | create mutual fund preferences |
 | `V24__create_portfolio_manual_values.sql` | asset types that show the typed amount instead of the holdings |
 | `V25__drop_default_watchlist_user.sql` | watchlist `user_id` no longer defaults to 1: every row names its owner |

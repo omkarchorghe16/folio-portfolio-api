@@ -30,6 +30,8 @@ See [API_ENDPOINTS.md](API_ENDPOINTS.md) for a per-endpoint reference, including
 | GET | `/users/{userId}/favorite-ipos/{market}` | IDs of the user's favorite IPOs (`us` or `india`; an IPO id is the text id the IPO list of folio-market-feed-svc gives it) |
 | PUT | `/users/{userId}/favorite-ipos/{market}/{ipoId}` | `{"isFavorite": true}`: add or remove a favorite IPO (204; repeating it changes nothing) |
 | GET, PUT | `/users/{userId}/ipo-order/{market}` | The user's order of the IPO list, top first; PUT `{"ipoIds": ["a", "b"]}` replaces it, an empty list removes it |
+| GET, POST | `/notes` | The caller's own notes, newest first; POST `{"title": "", "body": "milk", "done": false}` adds one (201) |
+| PUT, DELETE | `/notes/{id}` | Change (same body) or delete one of the caller's notes; 404 for anyone else's |
 | GET | `/users/{userId}/mutual-fund-preferences` | Favorite funds (scheme codes) and categories (keys), the category order and each category's fund order |
 | PUT | `/users/{userId}/favorite-mutual-funds/{schemeCode}`, `/favorite-mutual-fund-categories/{categoryKey}` | Body `{"isFavorite": true}`; repeating changes nothing (204) |
 | PUT | `/users/{userId}/mutual-fund-order/categories` | Body `{"categoryKeys": [...]}`, top first; an empty list removes it |

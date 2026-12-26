@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Folio Pro API** (v1). 70 endpoints. `*` marks a required parameter.
+**Folio Pro API** (v1). 74 endpoints. `*` marks a required parameter.
 
 ## Crypto page
 
@@ -63,6 +63,15 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | PUT | `/api/v1/users/{userId}/mutual-fund-order/categories` | Replace the order of the categories | userId* (path) | CategoryOrderRequest | 200 |
 | PUT | `/api/v1/users/{userId}/mutual-fund-order/categories/{categoryKey}` | Replace the order of the funds in a category | userId* (path), categoryKey* (path) | FundOrderRequest | 200 |
 | GET | `/api/v1/users/{userId}/mutual-fund-preferences` | Get the favorites and orders | userId* (path) |  | 200 |
+
+## My notes
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/notes` | List my notes |  |  | 200 |
+| POST | `/api/v1/notes` | Add a note |  | NoteRequest | 201 |
+| PUT | `/api/v1/notes/{id}` | Change a note | id* (path) | NoteRequest | 200 |
+| DELETE | `/api/v1/notes/{id}` | Delete a note | id* (path) |  | 204 |
 
 ## Portfolio entries
 
