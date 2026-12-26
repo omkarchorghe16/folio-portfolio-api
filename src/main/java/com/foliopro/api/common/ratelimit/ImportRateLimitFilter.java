@@ -1,6 +1,6 @@
 package com.foliopro.api.common.ratelimit;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.foliopro.api.auth.AuthenticatedUser;
 import com.foliopro.api.auth.CurrentUser;
 import com.foliopro.api.common.exception.Problems;

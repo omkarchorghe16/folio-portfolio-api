@@ -910,6 +910,7 @@
         "properties" : {
           "sectorIds" : {
             "items" : {
+              "exclusiveMinimum" : 0,
               "format" : "int32",
               "type" : "integer"
             },
@@ -1164,6 +1165,7 @@
         "properties" : {
           "watchlistIds" : {
             "items" : {
+              "exclusiveMinimum" : 0,
               "format" : "int64",
               "type" : "integer"
             },
@@ -1188,6 +1190,7 @@
             "type" : "string"
           },
           "userId" : {
+            "exclusiveMinimum" : 0,
             "format" : "int64",
             "type" : "integer"
           }
@@ -3582,6 +3585,7 @@
           "name" : "market",
           "required" : false,
           "schema" : {
+            "default" : "USA",
             "enum" : [ "USA", "India", "US" ],
             "type" : "string"
           }

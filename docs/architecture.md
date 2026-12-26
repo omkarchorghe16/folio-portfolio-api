@@ -17,7 +17,7 @@ The apps join holdings and watchlists with prices from folio-market-feed-svc by 
 
 ## Technologies
 
-Java 21, Spring Boot 3.5, Spring Data JPA, Flyway, Caffeine, Bucket4j, Micrometer. Checked by JUnit 5, MockMvc,
+Java 21, Spring Boot 4.2, Spring Data JPA, Flyway, Caffeine, Bucket4j, Micrometer. Checked by JUnit 5, MockMvc,
 Testcontainers (the real migrations), ArchUnit, SpotBugs, JaCoCo and an OpenAPI snapshot.
 
 ## A request

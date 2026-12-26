@@ -1,6 +1,6 @@
 package com.foliopro.api.auth;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.RSASSASigner;
@@ -11,7 +11,7 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -107,7 +107,7 @@ class UserScopeIntegrationTest {
         String created = mvc.perform(post("/api/v1/notes").header("Authorization", user(5101))
                         .contentType(MediaType.APPLICATION_JSON).content(note))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
-        long id = mapper.readTree(created).get("id").asLong();
+        long id = mapper.readTree(created).get("id").asLong(0);
 
         for (String other : new String[] {user(5102), admin()}) {
             mvc.perform(get("/api/v1/notes").header("Authorization", other))
@@ -130,7 +130,7 @@ class UserScopeIntegrationTest {
     private long createdBy(String bearer, String name) throws Exception {
         String response = createList(bearer, name, "{\"name\":\"%s\",\"market\":\"US\"}").andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        return mapper.readTree(response).get("id").asLong();
+        return mapper.readTree(response).get("id").asLong(0);
     }
 
     @Test

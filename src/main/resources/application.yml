@@ -16,6 +16,8 @@ spring:
   flyway:
     enabled: true
   jackson:
+    # Jackson 3 is stricter by default (for one, a missing boolean in a request is refused); keep the API as it was.
+    use-jackson2-defaults: true
     default-property-inclusion: non_null
   servlet:
     multipart:

@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 
+import java.net.URI;
 import java.time.Instant;
 import java.util.Map;
 
@@ -19,6 +20,8 @@ public final class Problems {
 
     public static ProblemDetail of(HttpStatusCode status, String message, Map<String, String> details) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, message);
+        // Spring 7 leaves the default type out of the JSON; clients were promised the member.
+        problem.setType(URI.create("about:blank"));
         problem.setTitle(status instanceof HttpStatus known ? known.getReasonPhrase() : null);
         problem.setProperty("message", message);
         problem.setProperty("details", details);

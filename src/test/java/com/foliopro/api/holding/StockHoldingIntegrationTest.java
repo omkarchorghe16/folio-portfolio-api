@@ -1,10 +1,10 @@
 package com.foliopro.api.holding;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -52,7 +52,7 @@ class StockHoldingIntegrationTest {
     }
 
     private long idOf(ResultActions created) throws Exception {
-        return mapper.readTree(created.andReturn().getResponse().getContentAsString()).get("id").asLong();
+        return mapper.readTree(created.andReturn().getResponse().getContentAsString()).get("id").asLong(0);
     }
 
     @Test

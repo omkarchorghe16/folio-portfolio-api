@@ -3,13 +3,15 @@ package com.foliopro.api.common.ratelimit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.foliopro.api.auth.AuthenticatedUser;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.json.ProblemDetailJacksonMixin;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -17,7 +19,8 @@ import org.springframework.mock.web.MockHttpServletResponse;
 class ImportRateLimitFilterTest {
     private static final String USER_ATTRIBUTE = "com.foliopro.api.auth.CurrentUser";
     // Built as Spring Boot builds its own: with the date module and the ProblemDetail mixin the filter relies on.
-    private final ObjectMapper mapper = Jackson2ObjectMapperBuilder.json().build();
+    private final ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults()
+            .addMixIn(ProblemDetail.class, ProblemDetailJacksonMixin.class).build();
     private SimpleMeterRegistry meters;
     private ImportRateLimitFilter filter;
 
@@ -52,10 +55,10 @@ class ImportRateLimitFilterTest {
         assertTrue(Long.parseLong(refused.getHeader("Retry-After")) >= 1);
         assertTrue(refused.getContentType().startsWith("application/problem+json"));
         JsonNode body = mapper.readTree(refused.getContentAsString());
-        assertEquals(429, body.get("status").asInt());
-        assertTrue(body.get("detail").asText().startsWith("Too many imports. Try again in "));
-        assertEquals(body.get("detail").asText(), body.get("message").asText());
-        assertEquals("/api/v1/watchlists/import", body.get("instance").asText());
+        assertEquals(429, body.get("status").asInt(0));
+        assertTrue(body.get("detail").asString("").startsWith("Too many imports. Try again in "));
+        assertEquals(body.get("detail").asString(""), body.get("message").asString(""));
+        assertEquals("/api/v1/watchlists/import", body.get("instance").asString(""));
         assertEquals(200, call("POST", "/api/v1/watchlists/import", 8L, "203.0.9.2").getStatus());
         assertEquals(1.0, meters.get("ratelimit.requests").tag("scope", "user").tag("result", "rejected").counter().count());
     }

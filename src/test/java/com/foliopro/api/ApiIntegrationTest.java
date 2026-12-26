@@ -1,12 +1,12 @@
 package com.foliopro.api;
 
 import com.foliopro.api.watchlist.WatchlistRepository;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
@@ -21,10 +21,10 @@ class ApiIntegrationTest {
  @Test void createsAndPagesWatchlists() throws Exception {
    String response=mvc.perform(post("/api/v1/watchlists").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Test list\",\"market\":\"US\",\"userId\":1}"))
     .andExpect(status().isOk()).andExpect(jsonPath("$.id").exists()).andReturn().getResponse().getContentAsString();
-   long id=mapper.readTree(response).get("id").asLong();
+   long id=mapper.readTree(response).get("id").asLong(0);
    org.junit.jupiter.api.Assertions.assertEquals(1L,
      jdbc.queryForObject("SELECT user_id FROM watchlists_usa WHERE id=?",Long.class,id));
-   org.junit.jupiter.api.Assertions.assertEquals(1L,mapper.readTree(response).get("userId").asLong());
+   org.junit.jupiter.api.Assertions.assertEquals(1L,mapper.readTree(response).get("userId").asLong(0));
   mvc.perform(post("/api/v1/watchlists/"+id+"/items").contentType(MediaType.APPLICATION_JSON)
       .content("{\"items\":[{\"symbol\":\"AAPL\",\"name\":\"Apple Inc.\",\"isFavorite\":true}]}"))
     .andExpect(status().isOk()).andExpect(jsonPath("$[0].isFavorite").value(true));
@@ -37,7 +37,7 @@ class ApiIntegrationTest {
        .content("{\"name\":\"Default user list\",\"market\":\"US\"}"))
      .andExpect(status().isOk()).andExpect(jsonPath("$.userId").value(1))
      .andReturn().getResponse().getContentAsString();
-   long id=mapper.readTree(response).get("id").asLong();
+   long id=mapper.readTree(response).get("id").asLong(0);
    org.junit.jupiter.api.Assertions.assertEquals(1L,
      jdbc.queryForObject("SELECT user_id FROM watchlists_usa WHERE id=?",Long.class,id));
  }
@@ -45,7 +45,7 @@ class ApiIntegrationTest {
   String response=mvc.perform(post("/api/v1/watchlists").contentType(MediaType.APPLICATION_JSON)
       .content("{\"name\":\"Paginated ticker list\",\"market\":\"US\"}"))
     .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-  long id=mapper.readTree(response).get("id").asLong();
+  long id=mapper.readTree(response).get("id").asLong(0);
   mvc.perform(post("/api/v1/watchlists/"+id+"/items").contentType(MediaType.APPLICATION_JSON)
       .content("{\"items\":[{\"symbol\":\"AAPL\",\"name\":\"Apple Inc.\",\"isFavorite\":true},{\"symbol\":\"MSFT\",\"name\":\"Microsoft Corporation\"}]}"))
     .andExpect(status().isOk());
@@ -66,12 +66,12 @@ class ApiIntegrationTest {
   var content=mapper.readTree(all);
   mvc.perform(get("/api/v1/watchlists/"+id)).andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(22));
   var matching=java.util.stream.StreamSupport.stream(content.spliterator(),false)
-      .filter(entry->entry.get("id").asLong()==id).findFirst().orElseThrow();
-  org.junit.jupiter.api.Assertions.assertEquals("Paginated ticker list",matching.get("name").asText());
-  org.junit.jupiter.api.Assertions.assertEquals("AAPL",matching.get("items").get(0).get("symbol").asText());
-  org.junit.jupiter.api.Assertions.assertEquals("Apple Inc.",matching.get("items").get(0).get("name").asText());
-  org.junit.jupiter.api.Assertions.assertTrue(matching.get("items").get(0).get("isFavorite").asBoolean());
-  org.junit.jupiter.api.Assertions.assertEquals("MSFT",matching.get("items").get(1).get("symbol").asText());
+      .filter(entry->entry.get("id").asLong(0)==id).findFirst().orElseThrow();
+  org.junit.jupiter.api.Assertions.assertEquals("Paginated ticker list",matching.get("name").asString(""));
+  org.junit.jupiter.api.Assertions.assertEquals("AAPL",matching.get("items").get(0).get("symbol").asString(""));
+  org.junit.jupiter.api.Assertions.assertEquals("Apple Inc.",matching.get("items").get(0).get("name").asString(""));
+  org.junit.jupiter.api.Assertions.assertTrue(matching.get("items").get(0).get("isFavorite").asBoolean(false));
+  org.junit.jupiter.api.Assertions.assertEquals("MSFT",matching.get("items").get(1).get("symbol").asString(""));
  }
  @Test void validatesWatchlistAndBulkDuplicateSymbols() throws Exception {
   mvc.perform(post("/api/v1/watchlists").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"\",\"market\":\"bad\"}"))
@@ -149,7 +149,7 @@ class ApiIntegrationTest {
    String created=mvc.perform(post("/api/v1/watchlists").contentType(MediaType.APPLICATION_JSON)
      .content("{\"name\":\"Fav "+market+"\",\"market\":\""+market+"\"}"))
     .andExpect(status().isOk()).andExpect(jsonPath("$.isFavorite").value(false)).andReturn().getResponse().getContentAsString();
-   long id=mapper.readTree(created).get("id").asLong();
+   long id=mapper.readTree(created).get("id").asLong(0);
    String table=market.equals("US")?"watchlists_usa":"watchlists_india";
    mvc.perform(patch("/api/v1/watchlists/"+id+"/favorite?userId=1").contentType(MediaType.APPLICATION_JSON).content("{\"isFavorite\":true}"))
     .andExpect(status().isOk()).andExpect(jsonPath("$.isFavorite").value(true)).andExpect(jsonPath("$.market").value(market));
@@ -172,7 +172,7 @@ class ApiIntegrationTest {
     String created=mvc.perform(post("/api/v1/watchlists").contentType(MediaType.APPLICATION_JSON)
       .content("{\"name\":\"Order "+market+" "+n+"\",\"market\":\""+market+"\"}"))
      .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-    long id=mapper.readTree(created).get("id").asLong();
+    long id=mapper.readTree(created).get("id").asLong(0);
     if(n==0)first=id;else second=id;
    }
    // Star only the newer list: it must now be listed before the older, unstarred one.
@@ -182,8 +182,8 @@ class ApiIntegrationTest {
      .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
    boolean seenNonFavorite=false; long previousId=-1; boolean previousFavorite=true; int firstIndex=-1,secondIndex=-1;
    for(int i=0;i<content.size();i++){
-    var w=content.get(i); boolean fav=w.get("isFavorite").asBoolean(); long id=w.get("id").asLong();
-    org.junit.jupiter.api.Assertions.assertEquals(market,w.get("market").asText());
+    var w=content.get(i); boolean fav=w.get("isFavorite").asBoolean(false); long id=w.get("id").asLong(0);
+    org.junit.jupiter.api.Assertions.assertEquals(market,w.get("market").asString(""));
     if(fav) org.junit.jupiter.api.Assertions.assertFalse(seenNonFavorite,"favorite listed after a non-favorite");
     else seenNonFavorite=true;
     if(fav==previousFavorite) org.junit.jupiter.api.Assertions.assertTrue(id>previousId,"ids not ascending within a group");
@@ -197,7 +197,7 @@ class ApiIntegrationTest {
   String created=mvc.perform(post("/api/v1/watchlists").contentType(MediaType.APPLICATION_JSON)
     .content("{\"name\":\"India adds\",\"market\":\"India\",\"userId\":1}"))
    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-  long id=mapper.readTree(created).get("id").asLong();
+  long id=mapper.readTree(created).get("id").asLong(0);
   mvc.perform(post("/api/v1/watchlists/india/"+id+"/items?userId=1").contentType(MediaType.APPLICATION_JSON)
     .content("{\"items\":[{\"symbol\":\"reliance\",\"name\":\"Reliance Industries Limited\"},{\"symbol\":\"M&M\",\"name\":\"Mahindra & Mahindra Limited\"},{\"symbol\":\"NIFTYBEES\",\"name\":\"Nippon India ETF Nifty 50 BeES\"}]}"))
    .andExpect(status().isCreated()).andExpect(jsonPath("$.length()").value(3))
@@ -216,13 +216,13 @@ class ApiIntegrationTest {
   // A USA watchlist is not reachable through the India endpoint.
   String usa=mvc.perform(post("/api/v1/watchlists").contentType(MediaType.APPLICATION_JSON)
     .content("{\"name\":\"USA not India\",\"market\":\"US\"}")).andReturn().getResponse().getContentAsString();
-  mvc.perform(post("/api/v1/watchlists/india/"+mapper.readTree(usa).get("id").asLong()+"/items").contentType(MediaType.APPLICATION_JSON)
+  mvc.perform(post("/api/v1/watchlists/india/"+mapper.readTree(usa).get("id").asLong(0)+"/items").contentType(MediaType.APPLICATION_JSON)
     .content("{\"items\":[{\"symbol\":\"AAPL\"}]}")).andExpect(status().isNotFound());
  }
  @Test void removesStockFromOwnedIndiaWatchlistOnly() throws Exception {
   String created=mvc.perform(post("/api/v1/watchlists").contentType(MediaType.APPLICATION_JSON)
     .content("{\"name\":\"India removes\",\"market\":\"India\"}")).andReturn().getResponse().getContentAsString();
-  long id=mapper.readTree(created).get("id").asLong();
+  long id=mapper.readTree(created).get("id").asLong(0);
   mvc.perform(post("/api/v1/watchlists/india/"+id+"/items").contentType(MediaType.APPLICATION_JSON)
     .content("{\"items\":[{\"symbol\":\"M&M\"},{\"symbol\":\"TCS\"}]}")).andExpect(status().isCreated());
   // Another user's list, an unknown symbol and a USA list are all 404 and delete nothing.
@@ -230,7 +230,7 @@ class ApiIntegrationTest {
   mvc.perform(delete("/api/v1/watchlists/india/"+id+"/items/INFY")).andExpect(status().isNotFound());
   String usa=mvc.perform(post("/api/v1/watchlists").contentType(MediaType.APPLICATION_JSON)
     .content("{\"name\":\"USA keep\",\"market\":\"US\"}")).andReturn().getResponse().getContentAsString();
-  long usaId=mapper.readTree(usa).get("id").asLong();
+  long usaId=mapper.readTree(usa).get("id").asLong(0);
   mvc.perform(post("/api/v1/watchlists/"+usaId+"/items").contentType(MediaType.APPLICATION_JSON)
     .content("{\"items\":[{\"symbol\":\"TCS\"}]}")).andExpect(status().isOk());
   mvc.perform(delete("/api/v1/watchlists/india/"+usaId+"/items/TCS")).andExpect(status().isNotFound());
@@ -245,7 +245,7 @@ class ApiIntegrationTest {
  @Test void addsAndRemovesStocksOnOwnedUsaWatchlistOnly() throws Exception {
   String created=mvc.perform(post("/api/v1/watchlists").contentType(MediaType.APPLICATION_JSON)
     .content("{\"name\":\"USA adds\",\"market\":\"US\"}")).andReturn().getResponse().getContentAsString();
-  long id=mapper.readTree(created).get("id").asLong();
+  long id=mapper.readTree(created).get("id").asLong(0);
   mvc.perform(post("/api/v1/watchlists/us/"+id+"/items?userId=1").contentType(MediaType.APPLICATION_JSON)
     .content("{\"items\":[{\"symbol\":\"aapl\",\"name\":\"Apple Inc. - Common Stock\"},{\"symbol\":\"BRK.B\"},{\"symbol\":\"ABR$D\",\"name\":\"Arbor Realty Trust Preferred\"}]}"))
    .andExpect(status().isCreated()).andExpect(jsonPath("$.length()").value(3))
@@ -258,7 +258,7 @@ class ApiIntegrationTest {
     .content("{\"items\":[{\"symbol\":\"MSFT\"}]}")).andExpect(status().isNotFound());
   String india=mvc.perform(post("/api/v1/watchlists").contentType(MediaType.APPLICATION_JSON)
     .content("{\"name\":\"India not USA\",\"market\":\"India\"}")).andReturn().getResponse().getContentAsString();
-  long indiaId=mapper.readTree(india).get("id").asLong();
+  long indiaId=mapper.readTree(india).get("id").asLong(0);
   mvc.perform(post("/api/v1/watchlists/us/"+indiaId+"/items").contentType(MediaType.APPLICATION_JSON)
     .content("{\"items\":[{\"symbol\":\"MSFT\"}]}")).andExpect(status().isNotFound());
   org.junit.jupiter.api.Assertions.assertEquals(3,
@@ -375,7 +375,7 @@ class ApiIntegrationTest {
         String response = mvc.perform(post("/api/v1/watchlists").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        return mapper.readTree(response).get("id").asLong();
+        return mapper.readTree(response).get("id").asLong(0);
     }
 
     @Test
@@ -463,6 +463,6 @@ class ApiIntegrationTest {
   String body=mapper.writeValueAsString(java.util.Map.of("name",name,"market","India","userId",userId));
   String created=mvc.perform(post("/api/v1/watchlists").contentType(MediaType.APPLICATION_JSON).content(body))
     .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-  return mapper.readTree(created).get("id").asLong();
+  return mapper.readTree(created).get("id").asLong(0);
  }
 }
