@@ -84,5 +84,5 @@ sector tables exist twice, `…_usa` and `…_india`. Every table and migration:
 
 - The tables are in the schema `public`, next to those of folio-market-feed-svc; only the names keep them apart.
 - Lists are returned whole, without pages. Fine for hundreds of rows, not for thousands.
-- `allow-anonymous` is `true` in `application.yml` for tests and local runs; Docker and Kubernetes set it to `false`.
+- `allow-anonymous` is `false` everywhere; only the test profile sets it to `true`.
 - There is no transaction history, so no cost basis per lot, realised gain or time-weighted return.

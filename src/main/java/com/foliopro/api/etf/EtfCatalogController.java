@@ -29,9 +29,11 @@ public class EtfCatalogController {
     private static final long MAX_IMPORT_BYTES = 5L * 1024 * 1024;
 
     private final EtfCatalogService service;
+    private final EtfCsvService csvService;
     private final CurrentUser currentUser;
 
-    public EtfCatalogController(EtfCatalogService service, CurrentUser currentUser) {
+    public EtfCatalogController(EtfCatalogService service, EtfCsvService csvService, CurrentUser currentUser) {
+        this.csvService = csvService;
         this.service = service;
         this.currentUser = currentUser;
     }
@@ -137,7 +139,7 @@ public class EtfCatalogController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
                         .filename(m.toLowerCase() + "-etfs.csv").build().toString())
                 .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
-                .body(service.exportCsv(m));
+                .body(csvService.exportCsv(m));
     }
 
     @Operation(summary = "Import groups and ETFs from CSV", description = """
@@ -153,7 +155,7 @@ public class EtfCatalogController {
             throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "CSV files must be 5 MB or smaller.");
         }
         try {
-            return service.importCsv(market, new String(file.getBytes(), StandardCharsets.UTF_8));
+            return csvService.importCsv(market, new String(file.getBytes(), StandardCharsets.UTF_8));
         } catch (IOException exception) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The CSV file could not be read.");
         }

@@ -12,6 +12,10 @@ spring:
     init:
       mode: always
       schema-locations: classpath:test-schema.sql
+app:
+  auth:
+    # Most tests call without a token, as user 1. The default is false; RequiredTokenIntegrationTest tests that.
+    allow-anonymous: true
 ratelimit:
   # RateLimitWiringTest and ImportRateLimitFilterTest turn it on; the other tests import freely.
   enabled: false

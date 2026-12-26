@@ -37,7 +37,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  */
 @Tag("postgres")
 @Testcontainers(disabledWithoutDocker = true)
-@SpringBootTest
+// The calls here carry no token.
+@SpringBootTest(properties = "app.auth.allow-anonymous=true")
 @AutoConfigureMockMvc
 class PostgresMigrationIntegrationTest {
 
