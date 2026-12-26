@@ -491,6 +491,10 @@
           "done" : {
             "type" : "boolean"
           },
+          "kind" : {
+            "enum" : [ "NOTE", "TODO" ],
+            "type" : "string"
+          },
           "title" : {
             "maxLength" : 200,
             "minLength" : 0,
@@ -515,6 +519,10 @@
           "id" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "kind" : {
+            "enum" : [ "NOTE", "TODO" ],
+            "type" : "string"
           },
           "title" : {
             "type" : "string"
@@ -2167,7 +2175,7 @@
     },
     "/api/v1/notes" : {
       "get" : {
-        "description" : "Newest first. Only the caller's own notes.",
+        "description" : "Newest first, notes and to-do lists together. Only the caller's own.",
         "operationId" : "listNotes",
         "responses" : {
           "200" : {
@@ -4173,11 +4181,11 @@
     "description" : "The user's groups of coins (US only), the coins in them, their order and favorites",
     "name" : "Crypto page"
   }, {
-    "description" : "The signed-in person's own short notes and to-dos",
-    "name" : "My notes"
-  }, {
     "description" : "Stocks and ETFs a user holds, without prices (market: US, USA or India)",
     "name" : "Stock holdings"
+  }, {
+    "description" : "The signed-in person's own short notes (kind NOTE) and to-do lists (kind TODO)",
+    "name" : "My notes"
   }, {
     "description" : "Research sectors a user marked as favorite (market: US, USA or India)",
     "name" : "Favorite sectors"

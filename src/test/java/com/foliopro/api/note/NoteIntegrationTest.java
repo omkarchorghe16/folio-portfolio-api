@@ -61,6 +61,23 @@ class NoteIntegrationTest {
     }
 
     @Test
+    void keepsToDoListsApartFromNotes() throws Exception {
+        long note = createdId("milk");
+        create("{\"kind\":\"TODO\",\"title\":\"Today\",\"body\":\"call the bank\",\"done\":false}")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.kind").value("TODO")).andExpect(jsonPath("$.title").value("Today"));
+        long list = jdbc.queryForObject("SELECT id FROM user_notes WHERE kind = 'TODO'", Long.class);
+
+        // A page loaded before there were kinds sends none.
+        mvc.perform(put("/api/v1/notes/{id}", list).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Today\",\"body\":\"[x] call the bank\",\"done\":true}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.kind").value("TODO"));
+
+        assertThat(jdbc.queryForObject("SELECT kind FROM user_notes WHERE id = ?", String.class, note)).isEqualTo("NOTE");
+        create("{\"kind\":\"OTHER\",\"title\":\"\",\"body\":\"a\",\"done\":false}").andExpect(status().isBadRequest());
+    }
+
+    @Test
     void neitherShowsNorChangesAnotherPersonsNote() throws Exception {
         jdbc.update("INSERT INTO user_notes (user_id, title, body, is_done, created_at, updated_at) "
                 + "VALUES (2, '', 'theirs', FALSE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)");

@@ -35,14 +35,14 @@ public class NoteService {
     @Transactional
     public NoteResponse createNote(NoteRequest request) {
         NoteEntity note = new NoteEntity(ownerId());
-        note.change(request.title(), request.body(), request.done());
+        apply(request, note);
         return toResponse(noteRepository.save(note));
     }
 
     @Transactional
     public NoteResponse updateNote(Long id, NoteRequest request) {
         NoteEntity note = findOwned(id);
-        note.change(request.title(), request.body(), request.done());
+        apply(request, note);
         return toResponse(note);
     }
 
@@ -60,8 +60,15 @@ public class NoteService {
                 .orElseThrow(() -> new NoSuchElementException("Note " + id + " not found"));
     }
 
+    private static void apply(NoteRequest request, NoteEntity note) {
+        note.change(request.title(), request.body(), request.done());
+        if (request.kind() != null) {
+            note.moveTo(request.kind());
+        }
+    }
+
     private static NoteResponse toResponse(NoteEntity note) {
-        return new NoteResponse(note.getId(), note.getTitle(), note.getBody(), note.isDone(), note.getCreatedAt(),
-                note.getUpdatedAt());
+        return new NoteResponse(note.getId(), note.getKind(), note.getTitle(), note.getBody(), note.isDone(),
+                note.getCreatedAt(), note.getUpdatedAt());
     }
 }
