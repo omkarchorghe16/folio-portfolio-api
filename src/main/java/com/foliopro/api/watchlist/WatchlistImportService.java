@@ -8,6 +8,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Imports column-oriented watchlist CSV files. Imports only ever add: a column whose name matches one
@@ -38,7 +39,10 @@ public class WatchlistImportService {
         this.indiaItemRepository = indiaItemRepository;
     }
 
-    /** Validates the whole file first, then saves everything in one transaction or nothing. */
+    /**
+     * Validates the whole file first, then saves everything in one transaction or nothing. A symbol the user starred in
+     * another list of the market is added with its star.
+     */
     @Transactional
     public WatchlistImportResponse importWatchlists(MultipartFile file, String market, Long userId) {
         if (userId == null || userId < 1) {
@@ -47,6 +51,7 @@ public class WatchlistImportService {
         String normalizedMarket = WatchlistMarket.normalize(market);
         ParsedCsv parsed = parse(readCsv(file));
         Map<String, WatchlistEntity> existingByName = findExistingWatchlistsByName(userId, normalizedMarket);
+        Set<String> starredSymbols = findStarredSymbols(userId, normalizedMarket);
 
         int watchlistsCreated = 0;
         int watchlistsUpdated = 0;
@@ -68,7 +73,7 @@ public class WatchlistImportService {
 
             for (String symbol : data.symbols()) {
                 if (existingSymbols.add(symbol)) {
-                    addItem(watchlist, symbol);
+                    addItem(watchlist, symbol, starredSymbols.contains(symbol));
                     itemsCreated++;
                 } else {
                     itemsSkipped++;
@@ -121,18 +126,27 @@ public class WatchlistImportService {
         return symbols;
     }
 
-    private void addItem(WatchlistEntity watchlist, String symbol) {
+    private Set<String> findStarredSymbols(Long userId, String market) {
+        List<? extends WatchlistItemEntity> starred = WatchlistMarket.US.equals(market)
+                ? usaItemRepository.findByWatchlistUserIdAndFavoriteTrue(userId)
+                : indiaItemRepository.findByWatchlistUserIdAndFavoriteTrue(userId);
+        return starred.stream().map(WatchlistItemEntity::getSymbol).collect(Collectors.toSet());
+    }
+
+    private void addItem(WatchlistEntity watchlist, String symbol, boolean starred) {
         if (watchlist instanceof UsaWatchlistEntity usa) {
             UsaWatchlistItemEntity item = new UsaWatchlistItemEntity();
             item.setWatchlist(usa);
             item.setSymbol(symbol);
             item.setName(symbol);
+            item.setFavorite(starred);
             usaItemRepository.save(item);
         } else {
             IndiaWatchlistItemEntity item = new IndiaWatchlistItemEntity();
             item.setWatchlist((IndiaWatchlistEntity) watchlist);
             item.setSymbol(symbol);
             item.setName(symbol);
+            item.setFavorite(starred);
             indiaItemRepository.save(item);
         }
     }

@@ -7,11 +7,17 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -45,6 +51,41 @@ class FavoriteStockAndErrorIntegrationTest {
     }
 
     @Test
+    void keepsTheStarWhenTheStockMovesToAnotherListOrIsImported() throws Exception {
+        long first = createWatchlistWithStock("Moved from", 43);
+        mvc.perform(put("/api/v1/watchlists/us/favorite-symbols/ZZFAV?userId=43")
+                        .contentType(MediaType.APPLICATION_JSON).content(FAVORITE))
+                .andExpect(status().isNoContent());
+
+        long second = createWatchlistWithStock("Moved to", 43);
+        mvc.perform(delete("/api/v1/watchlists/us/" + first + "/items/ZZFAV?userId=43"))
+                .andExpect(status().isNoContent());
+        MockMultipartFile csv = new MockMultipartFile("file", "lists.csv", "text/csv",
+                "Imported list\nZZFAV\nZZPLAIN\n".getBytes(StandardCharsets.UTF_8));
+        mvc.perform(multipart("/api/v1/watchlists/import").file(csv).param("market", "US").param("userId", "43"))
+                .andExpect(status().is2xxSuccessful());
+        long otherUsers = createWatchlistWithStock("Not starred", 44);
+
+        assertEquals(1, favorites(second));
+        assertEquals(List.of("ZZFAV"), jdbc.queryForList("SELECT i.symbol FROM watchlist_items_usa i "
+                + "JOIN watchlists_usa w ON w.id = i.watchlist_id "
+                + "WHERE w.user_id = 43 AND w.name = 'Imported list' AND i.is_favorite = TRUE", String.class));
+        assertEquals(0, favorites(otherUsers));
+    }
+
+    @Test
+    void keepsTheStarOfAnIndiaStockInTheNextList() throws Exception {
+        long first = createWatchlistWithStock("India one", 45, "India");
+        mvc.perform(put("/api/v1/watchlists/india/favorite-symbols/ZZFAV?userId=45")
+                        .contentType(MediaType.APPLICATION_JSON).content(FAVORITE))
+                .andExpect(status().isNoContent());
+        long second = createWatchlistWithStock("India two", 45, "India");
+
+        assertEquals(List.of(first, second), jdbc.queryForList("SELECT watchlist_id FROM watchlist_items_india "
+                + "WHERE watchlist_id IN (?, ?) AND is_favorite = TRUE ORDER BY watchlist_id", Long.class, first, second));
+    }
+
+    @Test
     void answersNotFoundForAStockInNoWatchlist() throws Exception {
         mvc.perform(put("/api/v1/watchlists/india/favorite-symbols/NOSUCH?userId=41")
                         .contentType(MediaType.APPLICATION_JSON).content(FAVORITE))
@@ -62,8 +103,12 @@ class FavoriteStockAndErrorIntegrationTest {
     }
 
     private long createWatchlistWithStock(String name, long userId) throws Exception {
+        return createWatchlistWithStock(name, userId, "US");
+    }
+
+    private long createWatchlistWithStock(String name, long userId, String market) throws Exception {
         String response = mvc.perform(post("/api/v1/watchlists").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"" + name + "\",\"market\":\"US\",\"userId\":" + userId + "}"))
+                        .content("{\"name\":\"" + name + "\",\"market\":\"" + market + "\",\"userId\":" + userId + "}"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         long id = mapper.readTree(response).get("id").asLong(0);

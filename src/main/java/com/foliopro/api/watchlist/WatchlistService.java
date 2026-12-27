@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Watchlist CRUD and item management for both markets. USA and India watchlists keep their items in
@@ -156,7 +157,10 @@ public class WatchlistService {
 
     // ---- Watchlist items ----
 
-    /** Adds all items or none: a symbol repeated in the request or already in the watchlist is rejected. */
+    /**
+     * Adds all items or none: a symbol repeated in the request or already in the watchlist is rejected. A symbol the
+     * owner starred in another list of the market is added with its star.
+     */
     @Transactional
     public List<WatchlistItemResponse> addItems(long watchlistId, BulkItemsRequest request) {
         return addItemsTo(findWatchlist(watchlistId), request);
@@ -179,6 +183,7 @@ public class WatchlistService {
 
     private List<WatchlistItemResponse> addItemsTo(WatchlistEntity watchlist, BulkItemsRequest request) {
         Set<String> seenSymbols = new HashSet<>();
+        Set<String> starredSymbols = findStarredSymbols(watchlist);
         List<WatchlistItemResponse> added = new ArrayList<>();
         for (WatchlistItemRequest itemRequest : request.items()) {
             String symbol = normalizeSymbol(itemRequest.symbol());
@@ -187,6 +192,9 @@ public class WatchlistService {
             }
             WatchlistItemEntity item = newItemFor(watchlist);
             applyRequest(item, itemRequest);
+            if (starredSymbols.contains(symbol)) {
+                item.setFavorite(true);
+            }
             added.add(toItemResponse(saveItem(item)));
         }
         return added;
@@ -318,6 +326,14 @@ public class WatchlistService {
             return usaItemRepository.findByWatchlistId(watchlist.getId()).stream().map(WatchlistItemEntity.class::cast).toList();
         }
         return indiaItemRepository.findByWatchlistId(watchlist.getId()).stream().map(WatchlistItemEntity.class::cast).toList();
+    }
+
+    /** The symbols the watchlist's owner starred in any list of the same market. */
+    private Set<String> findStarredSymbols(WatchlistEntity watchlist) {
+        List<? extends WatchlistItemEntity> starred = watchlist instanceof UsaWatchlistEntity
+                ? usaItemRepository.findByWatchlistUserIdAndFavoriteTrue(watchlist.getUserId())
+                : indiaItemRepository.findByWatchlistUserIdAndFavoriteTrue(watchlist.getUserId());
+        return starred.stream().map(WatchlistItemEntity::getSymbol).collect(Collectors.toSet());
     }
 
     private void deleteItem(WatchlistItemEntity item) {

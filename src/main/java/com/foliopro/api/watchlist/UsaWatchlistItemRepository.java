@@ -16,5 +16,8 @@ public interface UsaWatchlistItemRepository extends JpaRepository<UsaWatchlistIt
     /** The symbol in every watchlist of one user. */
     List<UsaWatchlistItemEntity> findByWatchlistUserIdAndSymbol(Long userId, String symbol);
 
+    /** The user's starred stocks and ETFs, once per watchlist that holds them. */
+    List<UsaWatchlistItemEntity> findByWatchlistUserIdAndFavoriteTrue(Long userId);
+
     void deleteByWatchlistId(Long watchlistId);
 }
