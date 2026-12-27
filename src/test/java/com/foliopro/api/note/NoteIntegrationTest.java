@@ -51,10 +51,10 @@ class NoteIntegrationTest {
         createdId("eggs");
 
         mvc.perform(put("/api/v1/notes/{id}", first).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"\",\"body\":\"[x] milk\",\"done\":true}"))
+                        .content("{\"title\":\"\",\"body\":\"milk\",\"done\":true}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.done").value(true));
         mvc.perform(get("/api/v1/notes")).andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].body", contains("eggs", "[x] milk")));
+                .andExpect(jsonPath("$[*].body", contains("eggs", "milk")));
 
         mvc.perform(delete("/api/v1/notes/{id}", first)).andExpect(status().isNoContent());
         mvc.perform(get("/api/v1/notes")).andExpect(jsonPath("$[*].body", contains("eggs")));
@@ -70,7 +70,7 @@ class NoteIntegrationTest {
 
         // A page loaded before there were kinds sends none.
         mvc.perform(put("/api/v1/notes/{id}", list).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"Today\",\"body\":\"[x] call the bank\",\"done\":true}"))
+                        .content("{\"title\":\"Today\",\"body\":\"call the bank\",\"done\":true}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.kind").value("TODO"));
 
         assertThat(jdbc.queryForObject("SELECT kind FROM user_notes WHERE id = ?", String.class, note)).isEqualTo("NOTE");

@@ -67,6 +67,7 @@ Flyway files in `src/main/resources/db/migration`; each is mirrored in `src/test
 | `V27__crypto_starter_template.sql` | the fixed starter crypto list under user 0 |
 | `V28__create_user_notes.sql` | `user_notes`: each person's own notes and to-dos (Notes page) |
 | `V29__notes_kind.sql` | `user_notes.kind`: `NOTE` or `TODO` |
+| `V30__notes_done_as_a_whole.sql` | Column descriptions: one checkbox per note, not per line |
 | `V23__create_mutual_fund_preferences.sql` | create mutual fund preferences |
 | `V24__create_portfolio_manual_values.sql` | asset types that show the typed amount instead of the holdings |
 | `V25__drop_default_watchlist_user.sql` | watchlist `user_id` no longer defaults to 1: every row names its owner |

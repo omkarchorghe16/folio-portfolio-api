@@ -605,17 +605,15 @@ token, so nobody, the admin included, can read another person's notes; a call wi
 
 | Endpoint | Body and answer | Queries |
 |---|---|---|
-| `GET /api/v1/notes` | `[{"id":1,"kind":"NOTE","title":"","body":"milk\n[x] eggs","done":false,"createdAt":"…","updatedAt":"…"}]`, newest first | SELECT `user_notes` by `user_id` order by `created_at` desc, `id` desc |
+| `GET /api/v1/notes` | `[{"id":1,"kind":"NOTE","title":"","body":"milk\neggs","done":false,"createdAt":"…","updatedAt":"…"}]`, newest first | SELECT `user_notes` by `user_id` order by `created_at` desc, `id` desc |
 | `POST /api/v1/notes` | Body `{"kind":"TODO","title":"Today","body":"milk","done":false}`; 201 with the note. Without `kind` it is a `NOTE`. 400 when `title` (at most 200) or `body` (at most 20000) is missing or too long | INSERT |
 | `PUT /api/v1/notes/{id}` | Same body; 200 with the note. Without `kind` it keeps its kind. 404 when the note is not the caller's | SELECT by `id` and `user_id`, UPDATE |
 | `DELETE /api/v1/notes/{id}` | 204. 404 when the note is not the caller's | SELECT by `id` and `user_id`, DELETE |
 
-The web app keeps one to-do per line of `body` and marks a ticked line with `[x] ` in front. The open to-dos of a person, straight from the database:
+`done` is the checkbox before the title: the whole note or list is completed. `body` is plain text; in a to-do list usually one thing per line. The open to-do lists of a person, straight from the database:
 
 ```sql
-SELECT n.title, item FROM user_notes n, unnest(string_to_array(n.body, E'\n')) AS item
-WHERE n.user_id = 1 AND n.kind = 'TODO' AND trim(item) <> '' AND item NOT LIKE '[x] %'
-ORDER BY n.created_at;
+SELECT title, body FROM user_notes WHERE user_id = 1 AND kind = 'TODO' AND NOT is_done ORDER BY created_at;
 ```
 
 ## 14. Known issues / improvement notes
