@@ -80,15 +80,19 @@ script and this `application-k8s.env`. Behind the UI's nginx all calls are same-
 
 # CI/CD (GitHub Actions)
 
-`.github/workflows/ci-cd.yml` matches the folio-market-feed-svc and folio-pro-ui pipelines and runs on every push,
+`.github/workflows/ci-cd.yml` matches the folio-market-feed-svc pipeline and runs on every push,
 pull request and manual run:
 
 | Job | Runs on | Does |
 |---|---|---|
-| Build | every run | `mvn -DskipTests package` |
-| Tests and Docker image | every run | `mvn verify` (all tests: H2, plus `PostgresMigrationIntegrationTest` on a PostgreSQL 16 container that the runner's Docker starts, no database to set up; then the JaCoCo line-coverage gate in `pom.xml`. To skip the container test: `-DexcludedGroups=postgres` on that command) and `docker build`; uploads the Surefire and JaCoCo reports |
+| Tests and coverage gate | every run | docs check, then `mvn verify` in two test processes, without SpotBugs (H2, plus `PostgresMigrationIntegrationTest` on a PostgreSQL 16 container that the runner's Docker starts, no database to set up; then the JaCoCo line-coverage gate in `pom.xml`. To skip the container test: `-DexcludedGroups=postgres` on that command); uploads the Surefire and JaCoCo reports |
+| Bug scan (SpotBugs) | every run, side by side with the tests | `mvn compile spotbugs:check` |
+| Docker image | other branches and pull requests | `docker build`, to prove the image still builds |
 | Publish image to GHCR | pushes to `main`, manual runs | pushes `ghcr.io/omkarchorghe16/folio-portfolio-api:<sha>` and `:latest` to the GitHub Container Registry |
 | Deploy to dev (Docker Desktop Kubernetes) | pushes to `main` and manual runs on `main`, once enabled | on the self-hosted runner on the Mac: builds the image, updates the `folio-pro-secrets` Secret from the repository secret `APP_SECRETS_ENV` (the `KEY=value` lines of `application-k8s.env`) when set, otherwise keeps the one `scripts/deploy-local-k8s.sh` created, applies `k8s/` to namespace `dev` and waits for the rollout |
+
+Publish and deploy run side by side once the tests and the scan pass. A push with only documentation or assistant rules runs the docs
+check and skips the rest (`scripts/ci-scope.sh`); `docs/openapi.json` counts as code, because a test reads it.
 
 The deploy job runs on a GitHub Actions runner installed on the Mac (label `folio-dev`), because GitHub's own machines
 cannot reach Docker Desktop. It is skipped until the repository variable `KUBE_DEPLOY_ENABLED` is `true`, and it never

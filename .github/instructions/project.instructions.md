@@ -95,7 +95,7 @@ throwaway databases.
 - `.github/workflows/ci-cd.yml` tests and builds the image on every push and pull request, publishes it to GHCR
   from `main`, and deploys to Docker Desktop Kubernetes through the self-hosted Mac runner (label `folio-dev`) when
   the repository variable `KUBE_DEPLOY_ENABLED` is `true`; optional secret `APP_SECRETS_ENV`.
-  `../folio-market-feed-svc` and `../folio-pro-ui` have the same workflow; keep them alike. The deploy job must never
+  `../folio-market-feed-svc` has the same workflow and `../folio-pro-ui` the same publish and deploy jobs; keep them alike. The deploy job must never
   run for pull requests (public repository).
 - `../folio-pro-ui` runs this API with the UI and folio-market-feed-svc: its `compose.yaml` includes this
   `compose.yaml` (service name `folio-pro-api`) and its `scripts/deploy-local-k8s.sh` calls this repository's
@@ -136,7 +136,10 @@ Both run in `mvn verify` (and so in CI) and fail the build.
 
 ## Before finishing
 
-- [ ] `mvn test` passes.
+- [ ] The tests of the changed code pass: `mvn test -Dtest='Watchlist*Test'` (add `ArchitectureTest` for a new or moved class,
+      `OpenApiSnapshotTest` for an endpoint, `PostgresMigrationIntegrationTest` for a migration). Do not run the whole suite or
+      `mvn verify` before a push (owner, 2026-12-28): the pipeline runs everything before it deploys. Run it all only for a change
+      that reaches everywhere, such as a version update or `common`.
 - [ ] Flyway migration mirrored in `test-schema.sql`.
 - [ ] If an endpoint contract changed, the Angular app (`../folio-pro-ui`,
       `src/app/core/services/`) is checked and updated.
