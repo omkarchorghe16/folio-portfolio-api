@@ -13,6 +13,7 @@ table or migration is added, moved or removed, change it here in the same commit
 | `holding/StockHoldingController` | `/api/v1/users/{userId}/stock-holdings/{market}` | StockHoldingService | stock_holdings_usa, stock_holdings_india |
 | `ipo/IpoPreferenceController` | `/api/v1/users/{userId}/…` | IpoPreferenceService | favorite_ipos, ipo_orders |
 | `mutualfund/MutualFundPreferenceController` | `/api/v1/users/{userId}/…` | MutualFundPreferenceService | mutual_fund_favorites, mutual_fund_orders |
+| `mutualfund/MutualFundSaleController` | `/api/v1/users/{userId}/mutual-fund-sales` | MutualFundSaleService | mutual_fund_sales |
 | `mutualfund/MutualFundPurchaseController` | `/api/v1/users/{userId}/mutual-fund-purchases` | MutualFundPurchaseService | mutual_fund_purchases |
 | `note/NoteController` | `/api/v1/notes` | NoteService (the owner is always the token's account, the admin included) | user_notes |
 | `portfolio/PortfolioController` | `/api/v1/portfolios` | PortfolioService | holdings (HoldingEntity), asset types |
@@ -69,6 +70,7 @@ Flyway files in `src/main/resources/db/migration`; each is mirrored in `src/test
 | `V28__create_user_notes.sql` | `user_notes`: each person's own notes and to-dos (Notes page) |
 | `V29__notes_kind.sql` | `user_notes.kind`: `NOTE` or `TODO` |
 | `V30__notes_done_as_a_whole.sql` | Column descriptions: one checkbox per note, not per line |
+| `V33__create_mutual_fund_sales.sql` | `mutual_fund_sales`: the fund units each person sold; the purchases stay as they are |
 | `V32__add_sip_to_mutual_fund_purchases.sql` | SIP columns; the purchase date and amount became optional |
 | `V31__create_mutual_fund_purchases.sql` | `mutual_fund_purchases`: what each person put into mutual funds, one row per lump sum or SIP |
 | `V23__create_mutual_fund_preferences.sql` | create mutual fund preferences |

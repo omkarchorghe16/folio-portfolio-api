@@ -809,6 +809,125 @@
       ]
     },
     {"name": "Mutual fund purchases", "item": [{"name": "List mutual fund purchases", "request": {"method": "GET", "header": [], "url": {"raw": "{{baseUrl}}/api/v1/users/{{userId}}/mutual-fund-purchases", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users", "{{userId}}", "mutual-fund-purchases"]}, "description": "Newest first."}}, {"name": "Add a mutual fund purchase", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"schemeCode\": \"100001\",\n  \"fundName\": \"Sample Flexi Cap Fund\",\n  \"planType\": \"DIRECT\",\n  \"purchaseDate\": \"2026-01-05\",\n  \"amount\": 5000,\n  \"units\": 52.1234\n}", "options": {"raw": {"language": "json"}}}, "url": {"raw": "{{baseUrl}}/api/v1/users/{{userId}}/mutual-fund-purchases", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users", "{{userId}}", "mutual-fund-purchases"]}, "description": "Units are optional."}}, {"name": "Change a mutual fund purchase", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"planType\": \"DIRECT\",\n  \"purchaseDate\": \"2026-01-05\",\n  \"amount\": 5000,\n  \"units\": 52.1234\n}", "options": {"raw": {"language": "json"}}}, "url": {"raw": "{{baseUrl}}/api/v1/users/{{userId}}/mutual-fund-purchases/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users", "{{userId}}", "mutual-fund-purchases", "1"]}, "description": "Replace 1 with a purchase id. 404 when it is not the user's."}}, {"name": "Delete a mutual fund purchase", "request": {"method": "DELETE", "header": [], "url": {"raw": "{{baseUrl}}/api/v1/users/{{userId}}/mutual-fund-purchases/1", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users", "{{userId}}", "mutual-fund-purchases", "1"]}, "description": "Replace 1 with a purchase id."}}]},
+    {
+      "name": "Mutual fund sales",
+      "item": [
+        {
+          "name": "List mutual fund sales",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/{{userId}}/mutual-fund-sales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{userId}}",
+                "mutual-fund-sales"
+              ]
+            },
+            "description": "Newest first."
+          }
+        },
+        {
+          "name": "Add a mutual fund sale",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"schemeCode\": \"100001\",\n  \"fundName\": \"Sample Flexi Cap Fund\",\n  \"planType\": \"DIRECT\",\n  \"saleDate\": \"2026-06-05\",\n  \"units\": 10.5,\n  \"amount\": 1200\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/{{userId}}/mutual-fund-sales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{userId}}",
+                "mutual-fund-sales"
+              ]
+            },
+            "description": "amount is what was received."
+          }
+        },
+        {
+          "name": "Change a mutual fund sale",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"saleDate\": \"2026-06-05\",\n  \"units\": 10.5,\n  \"amount\": 1200\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/{{userId}}/mutual-fund-sales/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{userId}}",
+                "mutual-fund-sales",
+                "1"
+              ]
+            },
+            "description": "Replace 1 with a sale id. 404 when it is not the user's."
+          }
+        },
+        {
+          "name": "Delete a mutual fund sale",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/{{userId}}/mutual-fund-sales/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{userId}}",
+                "mutual-fund-sales",
+                "1"
+              ]
+            },
+            "description": "Replace 1 with a sale id."
+          }
+        }
+      ]
+    },
     {"name": "Notes", "item": [{"name": "List my notes", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/v1/notes"}}, {"name": "Add a note", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/notes", "body": {"mode": "raw", "raw": "{\"title\":\"\",\"body\":\"milk\",\"done\":false}"}}}, {"name": "Change a note", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/v1/notes/1", "body": {"mode": "raw", "raw": "{\"title\":\"\",\"body\":\"milk\",\"done\":false}"}}}, {"name": "Delete a note", "request": {"method": "DELETE", "header": [], "url": "{{baseUrl}}/api/v1/notes/1"}}]}
   ],
   "variable": [

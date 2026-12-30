@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Folio Pro API** (v1). 78 endpoints. `*` marks a required parameter.
+**Folio Pro API** (v1). 82 endpoints. `*` marks a required parameter.
 
 ## Crypto page
 
@@ -72,6 +72,15 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | POST | `/api/v1/users/{userId}/mutual-fund-purchases` | Add a mutual fund purchase | userId* (path) | MutualFundPurchaseRequest | 201 |
 | PUT | `/api/v1/users/{userId}/mutual-fund-purchases/{id}` | Change a mutual fund purchase | userId* (path), id* (path) | MutualFundPurchaseChangeRequest | 200 |
 | DELETE | `/api/v1/users/{userId}/mutual-fund-purchases/{id}` | Remove a mutual fund purchase | userId* (path), id* (path) |  | 204 |
+
+## Mutual fund sales
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/users/{userId}/mutual-fund-sales` | List mutual fund sales | userId* (path) |  | 200 |
+| POST | `/api/v1/users/{userId}/mutual-fund-sales` | Add a mutual fund sale | userId* (path) | MutualFundSaleRequest | 201 |
+| PUT | `/api/v1/users/{userId}/mutual-fund-sales/{id}` | Change a mutual fund sale | userId* (path), id* (path) | MutualFundSaleChangeRequest | 200 |
+| DELETE | `/api/v1/users/{userId}/mutual-fund-sales/{id}` | Undo a mutual fund sale | userId* (path), id* (path) |  | 204 |
 
 ## My notes
 

@@ -618,6 +618,19 @@ value or SIP instalment is stored: folio-market-feed-svc works the instalments o
 | `PUT /{id}` | The same body without the fund; replaces every value, one that is left out is cleared. 404 when not the user's |
 | `DELETE /{id}` | 204. 404 when the purchase is not the user's |
 
+### Mutual fund sales — `MutualFundSaleController`
+
+`/api/v1/users/{userId}/mutual-fund-sales`: the units a user sold, one row per sale in `mutual_fund_sales` (V33). A sale never
+changes a purchase. Which purchases it used up (oldest units first), its cost and its profit are worked out by the UI. Whether the
+user held that many units is not checked, because the units of a SIP come from past NAVs.
+
+| Endpoint | Behavior |
+|---|---|
+| `GET /` | Newest first |
+| `POST /` | Body: `schemeCode`, `fundName`, `planType`, `saleDate`, `units`, `amount` (rupees received), all needed. 201. 400 for 0 or less or a future date (one day ahead is allowed, for time zones) |
+| `PUT /{id}` | `saleDate`, `units` and `amount`; the fund and plan stay. 404 when not the user's |
+| `DELETE /{id}` | Undoes the sale: 204. 404 when it is not the user's |
+
 ## 13. Notes — `NoteController`
 
 Each person's own short notes (`kind` `NOTE`) and to-do lists (`TODO`) (the Notes page of the web app). The owner is always the account in the access

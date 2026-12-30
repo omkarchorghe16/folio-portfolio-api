@@ -615,6 +615,89 @@
         },
         "type" : "object"
       },
+      "MutualFundSaleChangeRequest" : {
+        "properties" : {
+          "amount" : {
+            "minimum" : 0.01,
+            "type" : "number"
+          },
+          "saleDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "units" : {
+            "minimum" : 1.0E-4,
+            "type" : "number"
+          }
+        },
+        "required" : [ "amount", "saleDate", "units" ],
+        "type" : "object"
+      },
+      "MutualFundSaleRequest" : {
+        "properties" : {
+          "amount" : {
+            "minimum" : 0.01,
+            "type" : "number"
+          },
+          "fundName" : {
+            "maxLength" : 255,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "planType" : {
+            "enum" : [ "DIRECT", "REGULAR" ],
+            "type" : "string"
+          },
+          "saleDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "schemeCode" : {
+            "minLength" : 1,
+            "pattern" : "[0-9A-Za-z]{1,20}",
+            "type" : "string"
+          },
+          "units" : {
+            "minimum" : 1.0E-4,
+            "type" : "number"
+          }
+        },
+        "required" : [ "amount", "fundName", "planType", "saleDate", "schemeCode", "units" ],
+        "type" : "object"
+      },
+      "MutualFundSaleResponse" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "fundName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "planType" : {
+            "enum" : [ "DIRECT", "REGULAR" ],
+            "type" : "string"
+          },
+          "saleDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "schemeCode" : {
+            "type" : "string"
+          },
+          "units" : {
+            "type" : "number"
+          },
+          "userId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "NoteRequest" : {
         "properties" : {
           "body" : {
@@ -3174,6 +3257,156 @@
         "tags" : [ "Mutual fund purchases" ]
       }
     },
+    "/api/v1/users/{userId}/mutual-fund-sales" : {
+      "get" : {
+        "description" : "All of the user's sales, newest first.",
+        "operationId" : "listSales",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/MutualFundSaleResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List mutual fund sales",
+        "tags" : [ "Mutual fund sales" ]
+      },
+      "post" : {
+        "description" : "units is what was sold and amount the rupees received. Whether the user held that many units is not checked. 400 for a missing or zero value or a date in the future.",
+        "operationId" : "createSale",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MutualFundSaleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MutualFundSaleResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a mutual fund sale",
+        "tags" : [ "Mutual fund sales" ]
+      }
+    },
+    "/api/v1/users/{userId}/mutual-fund-sales/{id}" : {
+      "delete" : {
+        "description" : "Removes the sale, so its units are held again. 404 for a sale that is not the user's.",
+        "operationId" : "deleteSale",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Undo a mutual fund sale",
+        "tags" : [ "Mutual fund sales" ]
+      },
+      "put" : {
+        "description" : "Replaces the date, units and amount; the fund stays. 404 for a sale that is not the user's.",
+        "operationId" : "updateSale",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MutualFundSaleChangeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MutualFundSaleResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a mutual fund sale",
+        "tags" : [ "Mutual fund sales" ]
+      }
+    },
     "/api/v1/users/{userId}/portfolio-entries/{market}/months/{month}" : {
       "get" : {
         "description" : "month is yyyy-MM. When the month has no entries, saved is false and the entries are copied from the latest earlier month (sourceMonth) as a suggestion, without hidden types. assetTypes and subAssetTypes list every one.",
@@ -4500,5 +4733,8 @@
   }, {
     "description" : "Portfolio and holdings endpoints",
     "name" : "Portfolios"
+  }, {
+    "description" : "Mutual fund units a user sold (India, rupees). A sale never changes the purchases; its cost and profit are worked out by the clients, oldest units first.",
+    "name" : "Mutual fund sales"
   } ]
 }

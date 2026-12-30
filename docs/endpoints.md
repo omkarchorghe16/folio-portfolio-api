@@ -36,6 +36,8 @@ See [API_ENDPOINTS.md](API_ENDPOINTS.md) for a per-endpoint reference, including
 | PUT | `/users/{userId}/favorite-mutual-funds/{schemeCode}`, `/favorite-mutual-fund-categories/{categoryKey}` | Body `{"isFavorite": true}`; repeating changes nothing (204) |
 | PUT | `/users/{userId}/mutual-fund-order/categories` | Body `{"categoryKeys": [...]}`, top first; an empty list removes it |
 | PUT | `/users/{userId}/mutual-fund-order/categories/{categoryKey}` | Body `{"schemeCodes": [...]}`: the order of the funds in that category |
+| GET, POST | `/users/{userId}/mutual-fund-sales` | List (newest first) / add a sale of mutual fund units (201) |
+| PUT, DELETE | `/users/{userId}/mutual-fund-sales/{id}` | Change date, units and amount / undo the sale (204) |
 | GET, POST | `/users/{userId}/mutual-fund-purchases` | List (newest first) / add a lump sum or SIP in a mutual fund (201) |
 | PUT, DELETE | `/users/{userId}/mutual-fund-purchases/{id}` | Change (replaces every value but the fund) / remove (204) |
 | GET, PUT | `/users/{userId}/sector-order/{market}` | The user's order of the research sector list, top first (`us` or `india`); PUT `{"sectorIds": [9, 4]}` replaces it, an empty list removes it |
