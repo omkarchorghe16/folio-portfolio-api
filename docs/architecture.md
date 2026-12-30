@@ -65,6 +65,7 @@ erDiagram
     WATCHLISTS ||--o{ WATCHLIST_ITEMS : contains
     PORTFOLIO_ASSET_TYPES ||--o{ PORTFOLIO_SUB_ASSET_TYPES : groups
     PORTFOLIO_ASSET_TYPES ||--o{ PORTFOLIO_ENTRIES : classifies
+    ACCOUNT ||--o{ MUTUAL_FUND_PURCHASES : bought
     ACCOUNT ||--o{ USER_NOTES : writes
 ```
 
@@ -85,4 +86,4 @@ sector tables exist twice, `…_usa` and `…_india`. Every table and migration:
 - The tables are in the schema `public`, next to those of folio-market-feed-svc; only the names keep them apart.
 - Lists are returned whole, without pages. Fine for hundreds of rows, not for thousands.
 - `allow-anonymous` is `false` everywhere; only the test profile sets it to `true`.
-- There is no transaction history, so no cost basis per lot, realised gain or time-weighted return.
+- Only mutual funds have a purchase history. Stocks and ETFs have none, so no cost basis per lot, realised gain or time-weighted return.

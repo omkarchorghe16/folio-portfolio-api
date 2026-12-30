@@ -481,6 +481,93 @@
         },
         "type" : "object"
       },
+      "MutualFundPurchaseChangeRequest" : {
+        "properties" : {
+          "amount" : {
+            "minimum" : 0.01,
+            "type" : "number"
+          },
+          "planType" : {
+            "enum" : [ "DIRECT", "REGULAR" ],
+            "type" : "string"
+          },
+          "purchaseDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "units" : {
+            "minimum" : 1.0E-4,
+            "type" : "number"
+          }
+        },
+        "required" : [ "amount", "planType", "purchaseDate" ],
+        "type" : "object"
+      },
+      "MutualFundPurchaseRequest" : {
+        "properties" : {
+          "amount" : {
+            "minimum" : 0.01,
+            "type" : "number"
+          },
+          "fundName" : {
+            "maxLength" : 255,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "planType" : {
+            "enum" : [ "DIRECT", "REGULAR" ],
+            "type" : "string"
+          },
+          "purchaseDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "schemeCode" : {
+            "minLength" : 1,
+            "pattern" : "[0-9A-Za-z]{1,20}",
+            "type" : "string"
+          },
+          "units" : {
+            "minimum" : 1.0E-4,
+            "type" : "number"
+          }
+        },
+        "required" : [ "amount", "fundName", "planType", "purchaseDate", "schemeCode" ],
+        "type" : "object"
+      },
+      "MutualFundPurchaseResponse" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "fundName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "planType" : {
+            "enum" : [ "DIRECT", "REGULAR" ],
+            "type" : "string"
+          },
+          "purchaseDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "schemeCode" : {
+            "type" : "string"
+          },
+          "units" : {
+            "type" : "number"
+          },
+          "userId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "NoteRequest" : {
         "properties" : {
           "body" : {
@@ -2890,6 +2977,156 @@
         "tags" : [ "Mutual fund favorites and order" ]
       }
     },
+    "/api/v1/users/{userId}/mutual-fund-purchases" : {
+      "get" : {
+        "description" : "All of the user's purchases, newest first.",
+        "operationId" : "listPurchases",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/MutualFundPurchaseResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List mutual fund purchases",
+        "tags" : [ "Mutual fund purchases" ]
+      },
+      "post" : {
+        "description" : "The same fund can be bought any number of times. Units are optional; without them the purchase has no current value. 400 for a date in the future.",
+        "operationId" : "createPurchase",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MutualFundPurchaseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MutualFundPurchaseResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a mutual fund purchase",
+        "tags" : [ "Mutual fund purchases" ]
+      }
+    },
+    "/api/v1/users/{userId}/mutual-fund-purchases/{id}" : {
+      "delete" : {
+        "description" : "404 for a purchase that is not the user's.",
+        "operationId" : "deletePurchase",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Remove a mutual fund purchase",
+        "tags" : [ "Mutual fund purchases" ]
+      },
+      "put" : {
+        "description" : "Replaces all four; without units the purchase has none. 404 for a purchase that is not the user's.",
+        "operationId" : "updatePurchase",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MutualFundPurchaseChangeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MutualFundPurchaseResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a mutual fund purchase's plan, date, amount and units",
+        "tags" : [ "Mutual fund purchases" ]
+      }
+    },
     "/api/v1/users/{userId}/portfolio-entries/{market}/months/{month}" : {
       "get" : {
         "description" : "month is yyyy-MM. When the month has no entries, saved is false and the entries are copied from the latest earlier month (sourceMonth) as a suggestion, without hidden types. assetTypes and subAssetTypes list every one.",
@@ -4189,6 +4426,9 @@
   }, {
     "description" : "Research sectors a user marked as favorite (market: US, USA or India)",
     "name" : "Favorite sectors"
+  }, {
+    "description" : "What a user put into mutual funds (India, rupees), one entry per purchase, without NAV or value. Scheme codes come from folio-market-feed-svc and are not checked here.",
+    "name" : "Mutual fund purchases"
   }, {
     "description" : "A user's favorite mutual funds and categories, and own order of them. Scheme codes and category keys come from folio-market-feed-svc and are not checked here.",
     "name" : "Mutual fund favorites and order"

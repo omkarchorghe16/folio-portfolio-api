@@ -36,6 +36,8 @@ See [API_ENDPOINTS.md](API_ENDPOINTS.md) for a per-endpoint reference, including
 | PUT | `/users/{userId}/favorite-mutual-funds/{schemeCode}`, `/favorite-mutual-fund-categories/{categoryKey}` | Body `{"isFavorite": true}`; repeating changes nothing (204) |
 | PUT | `/users/{userId}/mutual-fund-order/categories` | Body `{"categoryKeys": [...]}`, top first; an empty list removes it |
 | PUT | `/users/{userId}/mutual-fund-order/categories/{categoryKey}` | Body `{"schemeCodes": [...]}`: the order of the funds in that category |
+| GET, POST | `/users/{userId}/mutual-fund-purchases` | List (newest first) / add a purchase of a mutual fund (201) |
+| PUT, DELETE | `/users/{userId}/mutual-fund-purchases/{id}` | Change plan, date, amount and units / remove (204) |
 | GET, PUT | `/users/{userId}/sector-order/{market}` | The user's order of the research sector list, top first (`us` or `india`); PUT `{"sectorIds": [9, 4]}` replaces it, an empty list removes it |
 | GET, PUT | `/users/{userId}/watchlist-column-preferences` | The user's watchlist table columns and order (GET returns 404 until first saved) |
 

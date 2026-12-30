@@ -598,6 +598,19 @@ tables, synced from Groww), so a scheme code (`[0-9A-Za-z]{1,20}`) or category k
 | `PUT /mutual-fund-order/categories` | Body `{categoryKeys}` (up to 200, no repeats). Replaces the order; an empty list removes it. Answers the preferences |
 | `PUT /mutual-fund-order/categories/{categoryKey}` | Body `{schemeCodes}` (up to 2000, no repeats): the order of the funds in that category |
 
+### Mutual fund purchases — `MutualFundPurchaseController`
+
+`/api/v1/users/{userId}/mutual-fund-purchases`: what a user put into mutual funds (India, rupees), one row per purchase or SIP
+instalment in `mutual_fund_purchases` (V31). `schemeCode` is the catalog's code for either plan; `planType` is `DIRECT` or `REGULAR`. No
+NAV or value is stored: the UI works them out from folio-market-feed-svc.
+
+| Endpoint | Behavior |
+|---|---|
+| `GET /` | `[{id, userId, schemeCode, fundName, planType, purchaseDate, amount, units}]`, newest first; `units` is left out when not known |
+| `POST /` | Body `{schemeCode, fundName, planType, purchaseDate, amount, units?}`. 201. 400 for an amount or units of 0 or less, or a future date (one day ahead is allowed, for time zones) |
+| `PUT /{id}` | Body `{planType, purchaseDate, amount, units?}`; replaces all four. 404 when the purchase is not the user's |
+| `DELETE /{id}` | 204. 404 when the purchase is not the user's |
+
 ## 13. Notes — `NoteController`
 
 Each person's own short notes (`kind` `NOTE`) and to-do lists (`TODO`) (the Notes page of the web app). The owner is always the account in the access
