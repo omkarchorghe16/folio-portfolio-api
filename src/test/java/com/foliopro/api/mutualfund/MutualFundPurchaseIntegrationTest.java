@@ -86,4 +86,44 @@ class MutualFundPurchaseIntegrationTest {
         add(1, "2026-01-05", "100", "0").andExpect(status().isBadRequest());
         add(1, LocalDate.now().plusDays(5).toString(), "100", "null").andExpect(status().isBadRequest());
     }
+
+    private ResultActions send(String values) throws Exception {
+        return mvc.perform(post(PURCHASES, 1).contentType(MediaType.APPLICATION_JSON).content("""
+                {"schemeCode":"100001","fundName":"Sample","planType":"DIRECT",%s}""".formatted(values)));
+    }
+
+    @Test
+    void keepsASipWithOrWithoutItsTotalsAndEntriesWithoutADateLast() throws Exception {
+        send("\"amount\":900,\"units\":9").andExpect(status().isCreated())
+                .andExpect(jsonPath("$.purchaseDate").doesNotExist())
+                .andExpect(jsonPath("$.investmentType").doesNotExist());
+        send("\"investmentType\":\"SIP\",\"purchaseDate\":\"2024-01-05\",\"sipAmount\":5000")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.sipAmount").value(5000))
+                .andExpect(jsonPath("$.amount").doesNotExist());
+        send("""
+                "investmentType":"SIP","purchaseDate":"2025-01-05","sipAmount":5000,"sipEndDate":"2026-02-05",
+                "amount":60000,"units":700.5,"totalsDate":"2026-01-31\"""").andExpect(status().isCreated());
+
+        mvc.perform(get(PURCHASES, 1))
+                .andExpect(jsonPath("$[0].totalsDate").value("2026-01-31"))
+                .andExpect(jsonPath("$[0].sipEndDate").value("2026-02-05"))
+                .andExpect(jsonPath("$[1].purchaseDate").value("2024-01-05"))
+                .andExpect(jsonPath("$[2].amount").value(900));
+    }
+
+    @Test
+    void refusesValuesThatDoNotFitTogether() throws Exception {
+        String sip = "\"investmentType\":\"SIP\",\"purchaseDate\":\"2025-01-05\"";
+        for (String values : new String[] {
+                "\"units\":10",
+                "\"amount\":100,\"sipAmount\":5000",
+                sip,
+                sip + ",\"sipAmount\":5000,\"amount\":60000",
+                sip + ",\"sipAmount\":5000,\"totalsDate\":\"2026-01-05\"",
+                sip + ",\"sipAmount\":5000,\"sipEndDate\":\"2024-12-05\"",
+                "\"investmentType\":\"MONTHLY\",\"amount\":100"}) {
+            send(values).andExpect(status().isBadRequest());
+        }
+    }
 }

@@ -25,7 +25,8 @@ import java.util.List;
 @RequestMapping("/api/v1/users/{userId}/mutual-fund-purchases")
 @Validated
 @Tag(name = "Mutual fund purchases",
-        description = "What a user put into mutual funds (India, rupees), one entry per purchase, without NAV or value. "
+        description = "What a user put into mutual funds (India, rupees), one entry per lump sum or SIP, without NAV or "
+                + "value. "
                 + "Scheme codes come from folio-market-feed-svc and are not checked here.")
 public class MutualFundPurchaseController {
     private final MutualFundPurchaseService mutualFundPurchaseService;
@@ -41,8 +42,10 @@ public class MutualFundPurchaseController {
     }
 
     @Operation(summary = "Add a mutual fund purchase",
-            description = "The same fund can be bought any number of times. Units are optional; without them the "
-                    + "purchase has no current value. 400 for a date in the future.")
+            description = "A fund can have any number of entries. investmentType (LUMP_SUM or SIP), dates and units are "
+                    + "optional. Needed is amount, or for a SIP purchaseDate (first instalment) and sipAmount (per "
+                    + "month). For a SIP amount and units are the totals up to totalsDate, and without sipEndDate it "
+                    + "is still running. 400 for a date in the future or values that do not fit together.")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public MutualFundPurchaseResponse createPurchase(@PathVariable @Positive Long userId,
@@ -50,9 +53,9 @@ public class MutualFundPurchaseController {
         return mutualFundPurchaseService.createPurchase(userId, request);
     }
 
-    @Operation(summary = "Change a mutual fund purchase's plan, date, amount and units",
-            description = "Replaces all four; without units the purchase has none. 404 for a purchase that is not the "
-                    + "user's.")
+    @Operation(summary = "Change a mutual fund purchase",
+            description = "Replaces every value but the fund; one that is left out is cleared. 404 for a purchase that is "
+                    + "not the user's.")
     @PutMapping("/{id}")
     public MutualFundPurchaseResponse updatePurchase(@PathVariable @Positive Long userId,
                                                      @PathVariable @Positive Long id,

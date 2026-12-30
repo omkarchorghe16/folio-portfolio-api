@@ -600,15 +600,22 @@ tables, synced from Groww), so a scheme code (`[0-9A-Za-z]{1,20}`) or category k
 
 ### Mutual fund purchases — `MutualFundPurchaseController`
 
-`/api/v1/users/{userId}/mutual-fund-purchases`: what a user put into mutual funds (India, rupees), one row per purchase or SIP
-instalment in `mutual_fund_purchases` (V31). `schemeCode` is the catalog's code for either plan; `planType` is `DIRECT` or `REGULAR`. No
-NAV or value is stored: the UI works them out from folio-market-feed-svc.
+`/api/v1/users/{userId}/mutual-fund-purchases`: what a user put into mutual funds (India, rupees), one row per lump sum or SIP in
+`mutual_fund_purchases` (V31, V32). `schemeCode` is the catalog's code for either plan; `planType` is `DIRECT` or `REGULAR`. No NAV,
+value or SIP instalment is stored: folio-market-feed-svc works the instalments out from past NAVs, and the UI adds them up.
+
+| Field | Meaning |
+|---|---|
+| `investmentType` | `LUMP_SUM`, `SIP`, or left out when the user did not say |
+| `purchaseDate` | Day of the lump sum or of the first SIP instalment; optional |
+| `amount`, `units` | What was invested and allotted. For a SIP the totals up to `totalsDate`; later instalments come on top |
+| `sipAmount`, `sipEndDate` | SIP only: rupees per month, and the last day of a stopped SIP (left out while it runs) |
 
 | Endpoint | Behavior |
 |---|---|
-| `GET /` | `[{id, userId, schemeCode, fundName, planType, purchaseDate, amount, units}]`, newest first; `units` is left out when not known |
-| `POST /` | Body `{schemeCode, fundName, planType, purchaseDate, amount, units?}`. 201. 400 for an amount or units of 0 or less, or a future date (one day ahead is allowed, for time zones) |
-| `PUT /{id}` | Body `{planType, purchaseDate, amount, units?}`; replaces all four. 404 when the purchase is not the user's |
+| `GET /` | Newest first, entries without a date last; values that are not known are left out |
+| `POST /` | Body: `schemeCode`, `fundName`, `planType` and the fields above. Needed is `amount`, or for a SIP `purchaseDate` and `sipAmount`. 201. 400 for 0 or less, a future date (one day ahead is allowed, for time zones) or values that do not fit together |
+| `PUT /{id}` | The same body without the fund; replaces every value, one that is left out is cleared. 404 when not the user's |
 | `DELETE /{id}` | 204. 404 when the purchase is not the user's |
 
 ## 13. Notes — `NoteController`

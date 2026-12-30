@@ -1,5 +1,6 @@
 package com.foliopro.api.mutualfund;
 
+import com.foliopro.api.mutualfund.MutualFundPurchaseDtos.MutualFundPurchaseChangeRequest;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -15,7 +16,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-/** One purchase (or SIP instalment) of a mutual fund. Its value is calculated from the NAV and not stored here. */
+/** One investment in a mutual fund, a lump sum or a SIP. Its value and a SIP's instalments are calculated and not stored. */
 @Entity
 @Table(name = "mutual_fund_purchases")
 public class MutualFundPurchaseEntity {
@@ -38,15 +39,34 @@ public class MutualFundPurchaseEntity {
     @Column(name = "plan_type", nullable = false, length = 10)
     private MutualFundPlanType planType;
 
-    @Column(name = "purchase_date", nullable = false)
+    /** Null when the user did not say. */
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "investment_type", length = 10)
+    private MutualFundInvestmentType investmentType;
+
+    /** The day of the lump sum or of the first SIP instalment; null when not known. */
+    @Column(name = "purchase_date")
     private LocalDate purchaseDate;
 
-    @Column(nullable = false, precision = 20, scale = 2)
+    /** For a SIP the total up to totalsDate; null when it is to be worked out from the instalments. */
+    @Column(precision = 20, scale = 2)
     private BigDecimal amount;
 
     /** Null when the user does not know them. */
     @Column(precision = 20, scale = 4)
     private BigDecimal units;
+
+    /** Rupees per month. */
+    @Column(name = "sip_amount", precision = 20, scale = 2)
+    private BigDecimal sipAmount;
+
+    /** Null while the SIP runs. */
+    @Column(name = "sip_end_date")
+    private LocalDate sipEndDate;
+
+    @Column(name = "totals_date")
+    private LocalDate totalsDate;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -64,12 +84,15 @@ public class MutualFundPurchaseEntity {
         this.createdAt = LocalDateTime.now();
     }
 
-    public void change(MutualFundPlanType newPlanType, LocalDate newPurchaseDate, BigDecimal newAmount,
-                       BigDecimal newUnits) {
-        this.planType = newPlanType;
-        this.purchaseDate = newPurchaseDate;
-        this.amount = newAmount;
-        this.units = newUnits;
+    public void change(MutualFundPurchaseChangeRequest values) {
+        this.planType = values.planType();
+        this.investmentType = values.investmentType();
+        this.purchaseDate = values.purchaseDate();
+        this.amount = values.amount();
+        this.units = values.units();
+        this.sipAmount = values.sipAmount();
+        this.sipEndDate = values.sipEndDate();
+        this.totalsDate = values.totalsDate();
         this.updatedAt = LocalDateTime.now();
     }
 
@@ -103,5 +126,21 @@ public class MutualFundPurchaseEntity {
 
     public BigDecimal getUnits() {
         return units;
+    }
+
+    public MutualFundInvestmentType getInvestmentType() {
+        return investmentType;
+    }
+
+    public BigDecimal getSipAmount() {
+        return sipAmount;
+    }
+
+    public LocalDate getSipEndDate() {
+        return sipEndDate;
+    }
+
+    public LocalDate getTotalsDate() {
+        return totalsDate;
     }
 }

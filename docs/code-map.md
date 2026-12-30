@@ -69,7 +69,8 @@ Flyway files in `src/main/resources/db/migration`; each is mirrored in `src/test
 | `V28__create_user_notes.sql` | `user_notes`: each person's own notes and to-dos (Notes page) |
 | `V29__notes_kind.sql` | `user_notes.kind`: `NOTE` or `TODO` |
 | `V30__notes_done_as_a_whole.sql` | Column descriptions: one checkbox per note, not per line |
-| `V31__create_mutual_fund_purchases.sql` | `mutual_fund_purchases`: what each person put into mutual funds, one row per purchase |
+| `V32__add_sip_to_mutual_fund_purchases.sql` | SIP columns; the purchase date and amount became optional |
+| `V31__create_mutual_fund_purchases.sql` | `mutual_fund_purchases`: what each person put into mutual funds, one row per lump sum or SIP |
 | `V23__create_mutual_fund_preferences.sql` | create mutual fund preferences |
 | `V24__create_portfolio_manual_values.sql` | asset types that show the typed amount instead of the holdings |
 | `V25__drop_default_watchlist_user.sql` | watchlist `user_id` no longer defaults to 1: every row names its owner |

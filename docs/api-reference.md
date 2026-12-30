@@ -70,7 +70,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 |---|---|---|---|---|---|
 | GET | `/api/v1/users/{userId}/mutual-fund-purchases` | List mutual fund purchases | userId* (path) |  | 200 |
 | POST | `/api/v1/users/{userId}/mutual-fund-purchases` | Add a mutual fund purchase | userId* (path) | MutualFundPurchaseRequest | 201 |
-| PUT | `/api/v1/users/{userId}/mutual-fund-purchases/{id}` | Change a mutual fund purchase's plan, date, amount and units | userId* (path), id* (path) | MutualFundPurchaseChangeRequest | 200 |
+| PUT | `/api/v1/users/{userId}/mutual-fund-purchases/{id}` | Change a mutual fund purchase | userId* (path), id* (path) | MutualFundPurchaseChangeRequest | 200 |
 | DELETE | `/api/v1/users/{userId}/mutual-fund-purchases/{id}` | Remove a mutual fund purchase | userId* (path), id* (path) |  | 204 |
 
 ## My notes
