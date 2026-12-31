@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/users/{userId}/portfolio-value-sources/{market}")
 @Validated
 @Tag(name = "Portfolio value sources",
-        description = "Whether STOCKS and ETFS show the value of the holdings or the typed amount "
+        description = "Whether STOCKS, ETFS and MUTUAL_FUNDS show the value of the holdings or the typed amount "
                 + "(market: US, USA or India)")
 public class PortfolioValueSourceController {
     private final PortfolioValueSourceService valueSourceService;
@@ -34,7 +34,7 @@ public class PortfolioValueSourceController {
         return valueSourceService.listManualAssetTypes(userId, market);
     }
 
-    @Operation(summary = "Choose the typed amount or the holdings for STOCKS or ETFS")
+    @Operation(summary = "Choose the typed amount or the holdings for STOCKS, ETFS or MUTUAL_FUNDS")
     @PutMapping("/{assetType}")
     public PortfolioValueSourcesResponse setManual(@PathVariable @Positive Long userId, @PathVariable String market,
                                                    @PathVariable String assetType,

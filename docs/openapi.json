@@ -3625,7 +3625,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Choose the typed amount or the holdings for STOCKS or ETFS",
+        "summary" : "Choose the typed amount or the holdings for STOCKS, ETFS or MUTUAL_FUNDS",
         "tags" : [ "Portfolio value sources" ]
       }
     },
@@ -4713,14 +4713,14 @@
     "description" : "A user's favorite IPOs and own order of the IPO list (market: US, USA or India)",
     "name" : "IPO favorites and order"
   }, {
+    "description" : "Whether STOCKS, ETFS and MUTUAL_FUNDS show the value of the holdings or the typed amount (market: US, USA or India)",
+    "name" : "Portfolio value sources"
+  }, {
     "description" : "What a user put into mutual funds (India, rupees), one entry per lump sum or SIP, without NAV or value. Scheme codes come from folio-market-feed-svc and are not checked here.",
     "name" : "Mutual fund purchases"
   }, {
     "description" : "Monthly invested amount and current value per asset type (market: US, USA or India)",
     "name" : "Portfolio entries"
-  }, {
-    "description" : "Whether STOCKS and ETFS show the value of the holdings or the typed amount (market: US, USA or India)",
-    "name" : "Portfolio value sources"
   }, {
     "description" : "Per-user selection and left-to-right order of watchlist table columns",
     "name" : "Watchlist column preferences"

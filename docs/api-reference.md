@@ -104,7 +104,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
 | GET | `/api/v1/users/{userId}/portfolio-value-sources/{market}` | List the asset types that show the typed amount | userId* (path), market* (path) |  | 200 |
-| PUT | `/api/v1/users/{userId}/portfolio-value-sources/{market}/{assetType}` | Choose the typed amount or the holdings for STOCKS or ETFS | userId* (path), market* (path), assetType* (path) | PortfolioValueSourceRequest | 200 |
+| PUT | `/api/v1/users/{userId}/portfolio-value-sources/{market}/{assetType}` | Choose the typed amount or the holdings for STOCKS, ETFS or MUTUAL_FUNDS | userId* (path), market* (path), assetType* (path) | PortfolioValueSourceRequest | 200 |
 
 ## Portfolios
 

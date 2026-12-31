@@ -8,10 +8,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Set;
 
-/** Whether a user's Stocks and ETFs amounts come from their holdings (the default) or from what they typed. */
+/** Whether a user's Stocks, ETFs and Mutual funds amounts come from their holdings (the default) or from what they typed. */
 @Service
 public class PortfolioValueSourceService {
-    private static final Set<String> HELD_ASSET_TYPES = Set.of("STOCKS", "ETFS");
+    private static final Set<String> HELD_ASSET_TYPES = Set.of("STOCKS", "ETFS", "MUTUAL_FUNDS");
 
     private final PortfolioManualValueRepository manualValueRepository;
 
@@ -34,7 +34,7 @@ public class PortfolioValueSourceService {
     public PortfolioValueSourcesResponse setManual(Long userId, String market, String assetType, boolean isManual) {
         String country = WatchlistMarket.normalize(market);
         if (!HELD_ASSET_TYPES.contains(assetType)) {
-            throw new IllegalArgumentException("Only STOCKS and ETFS can be valued from holdings");
+            throw new IllegalArgumentException("Only STOCKS, ETFS and MUTUAL_FUNDS can be valued from holdings");
         }
         if (!isManual) {
             manualValueRepository.deleteByUserIdAndCountryAndAssetType(userId, country, assetType);

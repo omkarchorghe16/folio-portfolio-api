@@ -75,6 +75,7 @@ Flyway files in `src/main/resources/db/migration`; each is mirrored in `src/test
 | `V31__create_mutual_fund_purchases.sql` | `mutual_fund_purchases`: what each person put into mutual funds, one row per lump sum or SIP |
 | `V23__create_mutual_fund_preferences.sql` | create mutual fund preferences |
 | `V24__create_portfolio_manual_values.sql` | asset types that show the typed amount instead of the holdings |
+| `V34__allow_manual_value_of_mutual_funds.sql` | the typed amount can be chosen for mutual funds too |
 | `V25__drop_default_watchlist_user.sql` | watchlist `user_id` no longer defaults to 1: every row names its owner |
 
 ## Common tasks

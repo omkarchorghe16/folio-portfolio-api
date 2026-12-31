@@ -35,6 +35,15 @@ class PortfolioValueSourceIntegrationTest {
     }
 
     @Test
+    void remembersTheChoiceForMutualFunds() throws Exception {
+        choose("India/MUTUAL_FUNDS", true);
+        mvc.perform(get(URL + "India")).andExpect(jsonPath("$.manualAssetTypes", contains("MUTUAL_FUNDS")));
+
+        choose("India/MUTUAL_FUNDS", false);
+        mvc.perform(get(URL + "India")).andExpect(jsonPath("$.manualAssetTypes", empty()));
+    }
+
+    @Test
     void rejectsAnAssetTypeWithoutHoldings() throws Exception {
         mvc.perform(put(URL + "US/LAND").contentType(MediaType.APPLICATION_JSON).content("{\"manual\":true}"))
                 .andExpect(status().isBadRequest());
