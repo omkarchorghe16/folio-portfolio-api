@@ -1259,6 +1259,101 @@
         },
         "type" : "object"
       },
+      "StockSaleChangeRequest" : {
+        "properties" : {
+          "amount" : {
+            "minimum" : 0.01,
+            "type" : "number"
+          },
+          "boughtDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "quantity" : {
+            "minimum" : 1.0E-8,
+            "type" : "number"
+          },
+          "saleDate" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "quantity", "saleDate" ],
+        "type" : "object"
+      },
+      "StockSaleRequest" : {
+        "properties" : {
+          "amount" : {
+            "minimum" : 0.01,
+            "type" : "number"
+          },
+          "boughtDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "holdingId" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "quantity" : {
+            "minimum" : 1.0E-8,
+            "type" : "number"
+          },
+          "saleDate" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "holdingId", "quantity", "saleDate" ],
+        "type" : "object"
+      },
+      "StockSaleResponse" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "assetType" : {
+            "enum" : [ "STOCK", "ETF" ],
+            "type" : "string"
+          },
+          "averageCost" : {
+            "type" : "number"
+          },
+          "boughtDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "country" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "type" : "number"
+          },
+          "saleDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "sector" : {
+            "type" : "string"
+          },
+          "symbol" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "WatchlistColumnPreferenceDto" : {
         "properties" : {
           "columnKey" : {
@@ -3260,7 +3355,7 @@
     "/api/v1/users/{userId}/mutual-fund-sales" : {
       "get" : {
         "description" : "All of the user's sales, newest first.",
-        "operationId" : "listSales",
+        "operationId" : "listSales_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "userId",
@@ -3291,7 +3386,7 @@
       },
       "post" : {
         "description" : "units is what was sold and amount the rupees received. Whether the user held that many units is not checked. 400 for a missing or zero value or a date in the future.",
-        "operationId" : "createSale",
+        "operationId" : "createSale_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "userId",
@@ -3331,7 +3426,7 @@
     "/api/v1/users/{userId}/mutual-fund-sales/{id}" : {
       "delete" : {
         "description" : "Removes the sale, so its units are held again. 404 for a sale that is not the user's.",
-        "operationId" : "deleteSale",
+        "operationId" : "deleteSale_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "userId",
@@ -3361,7 +3456,7 @@
       },
       "put" : {
         "description" : "Replaces the date, units and amount; the fund stays. 404 for a sale that is not the user's.",
-        "operationId" : "updateSale",
+        "operationId" : "updateSale_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "userId",
@@ -3886,6 +3981,184 @@
         },
         "summary" : "Change a holding's quantity, average cost and sector",
         "tags" : [ "Stock holdings" ]
+      }
+    },
+    "/api/v1/users/{userId}/stock-sales/{market}" : {
+      "get" : {
+        "description" : "All of the user's sales in the market, newest first.",
+        "operationId" : "listSales",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/StockSaleResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List stock sales",
+        "tags" : [ "Stock sales" ]
+      },
+      "post" : {
+        "description" : "amount is what was received for all of them; boughtDate is optional. The holding keeps its average cost and is deleted when everything is sold. 400 for more shares than held, a holding without a quantity or a date in the future; 404 for a holding that is not the user's.",
+        "operationId" : "createSale",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StockSaleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StockSaleResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Sell shares of a holding",
+        "tags" : [ "Stock sales" ]
+      }
+    },
+    "/api/v1/users/{userId}/stock-sales/{market}/{id}" : {
+      "delete" : {
+        "description" : "Puts its shares back into the holding, which is made again when it is gone.",
+        "operationId" : "deleteSale",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Remove a stock sale",
+        "tags" : [ "Stock sales" ]
+      },
+      "put" : {
+        "description" : "Replaces the dates, quantity and amount. The holding changes by the difference in quantity.",
+        "operationId" : "updateSale",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StockSaleChangeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StockSaleResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a stock sale",
+        "tags" : [ "Stock sales" ]
       }
     },
     "/api/v1/users/{userId}/watchlist-column-preferences" : {
@@ -4718,6 +4991,9 @@
   }, {
     "description" : "What a user put into mutual funds (India, rupees), one entry per lump sum or SIP, without NAV or value. Scheme codes come from folio-market-feed-svc and are not checked here.",
     "name" : "Mutual fund purchases"
+  }, {
+    "description" : "Stocks and ETFs a user sold (market: US, USA or India). A sale takes its shares off the holding, and removing it puts them back.",
+    "name" : "Stock sales"
   }, {
     "description" : "Monthly invested amount and current value per asset type (market: US, USA or India)",
     "name" : "Portfolio entries"

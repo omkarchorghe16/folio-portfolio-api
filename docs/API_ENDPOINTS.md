@@ -26,6 +26,7 @@ Schema is managed by Flyway (`src/main/resources/db/migration`, V1–V15). Hiber
 | `portfolio_asset_types_usa`, `portfolio_asset_types_india` | A user's own asset types and renamed defaults | `id` identity, `user_id`, `country` (CHECK), `code` ≤40, `name` ≤60, `is_hidden` default false, `created_at`, `updated_at`; UNIQUE(`user_id`,`code`). Unchanged defaults have no row | `UsaPortfolioAssetTypeEntity`, `IndiaPortfolioAssetTypeEntity` |
 | `portfolio_sub_asset_types_usa`, `portfolio_sub_asset_types_india` | Many sub asset types per asset type | `id` identity, `user_id`, `country` (CHECK), `asset_type_id` NOT NULL, `code` ≤40, `name` ≤60, `is_hidden` default false, `created_at`, `updated_at`; FK(`user_id`,`asset_type_id`) → `portfolio_asset_types_*`(`user_id`,`id`); UNIQUE(`user_id`,`code`). A default asset type gets its row when its first sub asset type is added | `UsaPortfolioSubAssetTypeEntity`, `IndiaPortfolioSubAssetTypeEntity` |
 | `stock_holdings_usa`, `stock_holdings_india` | Stocks and ETFs held | `id` identity, `user_id`, `country`, `currency` (both CHECK), `symbol` ≤20, `exchange` (India only, `NSE`/`BSE`, default `NSE`), `name` ≤160, `asset_type` (`STOCK`/`ETF`), `quantity` > 0 or null (not known), `average_cost` ≥ 0, `sector` ≤100 (name, nullable), `created_at`, `updated_at`; UNIQUE(`user_id`,`symbol`), plus `exchange` for India | `UsaStockHoldingEntity`, `IndiaStockHoldingEntity` |
+| `stock_sales` | Stocks and ETFs sold, both markets (V35) | `id` identity, `user_id`, `country` (`US`/`India`), `symbol` ≤20, `name` ≤160, `asset_type`, `sector` (nullable), `sale_date`, `bought_date` (nullable), `quantity` > 0, `average_cost` ≥ 0 (at the time of the sale), `amount` (received), `created_at`, `updated_at` |
 | `watchlist_column_preferences` | Each user's watchlist table columns and their order | PK (`user_id`,`column_key`), `display_order` ≥ 1, UNIQUE(`user_id`,`display_order`), `created_at`, `updated_at` | `WatchlistColumnPreferenceEntity` |
 | `favorite_sectors_usa`, `favorite_sectors_india` | Research sectors each user marked as favorite | `id` PK, UNIQUE(`user_id`,`sector_id`), `created_at`; no foreign key (sectors belong to folio-market-feed-svc) | `UsaFavoriteSectorEntity`, `IndiaFavoriteSectorEntity` |
 | `sector_orders_usa`, `sector_orders_india` | Each user's order of the research sector list | `id` PK, `sort_order` ≥ 1 (1 is the top), UNIQUE(`user_id`,`sector_id`), `updated_at`; no foreign key | `UsaSectorOrderEntity`, `IndiaSectorOrderEntity` |
@@ -473,6 +474,18 @@ folio-market-feed-svc by `symbol` (US, `fmp_stock_profiles`) or `symbol` + `exch
 | `POST` | Add `{symbol,name,assetType,quantity?,averageCost,sector?}` (sector: name, at most 100 characters); 201, or 409 if already held. India: `.NS`/`.BO` is removed. US symbols must match what FMP accepts (`[A-Z0-9][A-Z0-9.-]{0,19}`), else 400 |
 | `PUT /{id}` | Replace `{quantity?,averageCost,sector?}` (left out: cleared); 404 if not the user's holding in that market |
 | `DELETE /{id}` | Remove; 204, or 404 |
+
+### Stock sales — `StockSaleController`
+
+`/api/v1/users/{userId}/stock-sales/{market}`: what a user sold, one row per sale in `stock_sales` (V35). Unlike mutual fund
+sales, a sale changes the holding, in the same transaction (the holding's row is locked first). Amounts are in the market's currency.
+
+| Endpoint | What it does |
+|---|---|
+| `GET` | All sales, newest first |
+| `POST` | `{holdingId,saleDate,boughtDate?,quantity,amount}`; 201. Takes the shares off the holding, whose average cost stays; a holding sold completely is removed. 400 for more than is held, a holding without a quantity, a future date, or bought after sold; 404 if not the user's holding |
+| `PUT /{id}` | Replace `{saleDate,boughtDate?,quantity,amount}`; the holding changes by the difference. 400 or 404 as above |
+| `DELETE /{id}` | Undo; 204. The shares go back at the cost they were sold from (weighted average); the holding is made again if it is gone |
 
 ---
 

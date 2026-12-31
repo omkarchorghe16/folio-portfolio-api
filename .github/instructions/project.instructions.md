@@ -47,7 +47,7 @@ throwaway databases.
   or a cross-market foreign key.
 - The `folio_pro` database is shared with `../folio-market-feed-svc`, which creates its own tables in
   the same `public` schema through Hibernate. This service owns `portfolios`, `holdings`,
-  `portfolio_entries_*`, `portfolio_asset_types_*`, `portfolio_sub_asset_types_*`, `stock_holdings_*`, `watchlists_*`, `watchlist_items_*` and
+  `portfolio_entries_*`, `portfolio_asset_types_*`, `portfolio_sub_asset_types_*`, `stock_holdings_*`, `stock_sales`, `watchlists_*`, `watchlist_items_*` and
   `watchlist_column_preferences`, `favorite_sectors_*`, `sector_orders_*`, `mutual_fund_*` and `user_notes`.
 
 ## Who is calling

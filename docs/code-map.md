@@ -11,6 +11,7 @@ table or migration is added, moved or removed, change it here in the same commit
 | `crypto/CryptoCatalogController` | `/api/v1/crypto-catalog` | CryptoCatalogService (`CryptoStarterCatalog` copies the fixed list of user 0 into an account's first empty catalog) | crypto_categories, crypto_coins, crypto_category_members |
 | `etf/EtfCatalogController` | `/api/v1/etf-catalog/{market}` | EtfCatalogService (types, ETFs and places per market come from the Caffeine cache `etfCatalog` in `EtfSharedCatalog`, 10 minutes, dropped by every catalog edit; favorites are read fresh) | etf_categories, etf_funds, etf_category_members, etf_favorites, etf_category_favorites |
 | `holding/StockHoldingController` | `/api/v1/users/{userId}/stock-holdings/{market}` | StockHoldingService | stock_holdings_usa, stock_holdings_india |
+| `holding/StockSaleController` | `/api/v1/users/{userId}/stock-sales/{market}` | StockSaleService | stock_sales, stock_holdings_usa, stock_holdings_india |
 | `ipo/IpoPreferenceController` | `/api/v1/users/{userId}/…` | IpoPreferenceService | favorite_ipos, ipo_orders |
 | `mutualfund/MutualFundPreferenceController` | `/api/v1/users/{userId}/…` | MutualFundPreferenceService | mutual_fund_favorites, mutual_fund_orders |
 | `mutualfund/MutualFundSaleController` | `/api/v1/users/{userId}/mutual-fund-sales` | MutualFundSaleService | mutual_fund_sales |
@@ -76,6 +77,7 @@ Flyway files in `src/main/resources/db/migration`; each is mirrored in `src/test
 | `V23__create_mutual_fund_preferences.sql` | create mutual fund preferences |
 | `V24__create_portfolio_manual_values.sql` | asset types that show the typed amount instead of the holdings |
 | `V34__allow_manual_value_of_mutual_funds.sql` | the typed amount can be chosen for mutual funds too |
+| `V35__create_stock_sales.sql` | `stock_sales`: the stocks and ETFs each person sold; the holding is changed with each sale |
 | `V25__drop_default_watchlist_user.sql` | watchlist `user_id` no longer defaults to 1: every row names its owner |
 
 ## Common tasks
