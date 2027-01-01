@@ -47,7 +47,8 @@ public class PortfolioController {
         return portfolioService.replacePortfolio(id, request);
     }
 
-    @Operation(summary = "Delete a portfolio")
+    @Operation(summary = "Delete a portfolio",
+            description = "Deletes the portfolio with its holdings. 404 for an unknown ID.")
     @DeleteMapping("/{id}")
     public void deletePortfolio(@PathVariable @Positive long id) {
         portfolioService.deletePortfolio(id);

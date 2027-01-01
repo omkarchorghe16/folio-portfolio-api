@@ -36,7 +36,9 @@ public class NoteController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Add a note")
+    @Operation(summary = "Add a note",
+            description = "Saves a note or a to-do of the signed-in person for the Notes page and returns it with "
+                    + "its ID.")
     public NoteResponse createNote(@Valid @RequestBody NoteRequest request) {
         return noteService.createNote(request);
     }

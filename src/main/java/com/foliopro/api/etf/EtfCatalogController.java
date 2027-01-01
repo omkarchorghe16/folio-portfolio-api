@@ -38,7 +38,9 @@ public class EtfCatalogController {
         this.currentUser = currentUser;
     }
 
-    @Operation(summary = "The groups, the ETFs and the user's favorites of a market")
+    @Operation(summary = "The groups, the ETFs and the user's favorites of a market",
+            description = "Everything the ETFs page shows. Groups and ETFs are shared by all users; the favorite "
+                    + "marks are the user's own.")
     @GetMapping
     public CatalogResponse catalog(@PathVariable @Pattern(regexp = WatchlistMarket.ACCEPTED_VALUES_PATTERN) String market,
                                    @RequestParam(defaultValue = "1") @Positive long userId) {
@@ -112,7 +114,8 @@ public class EtfCatalogController {
         service.replaceEtfOrder(market, categoryId, request.etfIds());
     }
 
-    @Operation(summary = "Mark or unmark an ETF as the user's favorite")
+    @Operation(summary = "Mark or unmark an ETF as the user's favorite",
+            description = "Only this user's mark changes, not the shared catalog.")
     @PutMapping("/favorites/{etfId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void setFavorite(@PathVariable String market, @PathVariable @Positive long etfId,
@@ -121,7 +124,8 @@ public class EtfCatalogController {
         service.setFavorite(userId, market, etfId, request.isFavorite());
     }
 
-    @Operation(summary = "Mark or unmark an ETF group (type) as the user's favorite")
+    @Operation(summary = "Mark or unmark an ETF group (type) as the user's favorite",
+            description = "Favorite types are pinned at the top of the ETFs page. Only this user's marks change.")
     @PutMapping("/category-favorites/{categoryId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void setCategoryFavorite(@PathVariable String market, @PathVariable @Positive long categoryId,

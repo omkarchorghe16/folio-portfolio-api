@@ -182,7 +182,8 @@ public class WatchlistController {
         return watchlistService.updateItem(id, symbol, request);
     }
 
-    @Operation(summary = "Remove an item from a watchlist")
+    @Operation(summary = "Remove an item from a watchlist",
+            description = "Takes the stock or ETF out of this watchlist only; other watchlists keep it.")
     @DeleteMapping("/{id}/items/{symbol}")
     public void removeItem(@PathVariable @Positive long id, @PathVariable String symbol) {
         watchlistService.removeItem(id, symbol);

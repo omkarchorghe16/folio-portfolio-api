@@ -4,6 +4,7 @@
       "BulkItemsRequest" : {
         "properties" : {
           "items" : {
+            "description" : "The stocks or ETFs to add, 1 to 100",
             "items" : {
               "$ref" : "#/components/schemas/WatchlistItemRequest"
             },
@@ -38,6 +39,7 @@
       "CategoryOrderRequest" : {
         "properties" : {
           "categoryKeys" : {
+            "description" : "Every category key in the wanted order; an empty list removes the order",
             "items" : {
               "pattern" : "[a-z0-9-]{1,120}",
               "type" : "string"
@@ -53,15 +55,18 @@
       "CategoryRequest" : {
         "properties" : {
           "description" : {
+            "description" : "What belongs in the group; optional",
             "maxLength" : 500,
             "minLength" : 0,
             "type" : "string"
           },
           "kind" : {
+            "description" : "TYPE or SECTOR (ETF groups only)",
             "pattern" : "(?i)TYPE|SECTOR",
             "type" : "string"
           },
           "name" : {
+            "description" : "Name of the group, at most 100 characters",
             "maxLength" : 100,
             "minLength" : 0,
             "type" : "string"
@@ -105,6 +110,7 @@
       "CoinOrderRequest" : {
         "properties" : {
           "coinIds" : {
+            "description" : "IDs of the coins of the group, in the wanted order",
             "items" : {
               "format" : "int64",
               "type" : "integer"
@@ -120,6 +126,7 @@
       "CoinRequest" : {
         "properties" : {
           "categoryIds" : {
+            "description" : "IDs of the groups to put the coin in, at least one",
             "items" : {
               "format" : "int64",
               "type" : "integer"
@@ -129,16 +136,19 @@
             "type" : "array"
           },
           "name" : {
+            "description" : "Name of the coin; optional",
             "maxLength" : 200,
             "minLength" : 0,
             "type" : "string"
           },
           "notes" : {
+            "description" : "Your own notes; optional",
             "maxLength" : 1000,
             "minLength" : 0,
             "type" : "string"
           },
           "symbol" : {
+            "description" : "Ticker of the coin, for example BTC",
             "minLength" : 1,
             "pattern" : "[A-Za-z0-9]{1,30}",
             "type" : "string"
@@ -195,6 +205,7 @@
       "EtfOrderRequest" : {
         "properties" : {
           "etfIds" : {
+            "description" : "IDs of the ETFs of the group, in the wanted order",
             "items" : {
               "format" : "int64",
               "type" : "integer"
@@ -210,6 +221,7 @@
       "EtfRequest" : {
         "properties" : {
           "categoryIds" : {
+            "description" : "IDs of the groups to put the ETF in",
             "items" : {
               "format" : "int64",
               "type" : "integer"
@@ -219,16 +231,19 @@
             "type" : "array"
           },
           "name" : {
+            "description" : "Name of the ETF; optional",
             "maxLength" : 200,
             "minLength" : 0,
             "type" : "string"
           },
           "notes" : {
+            "description" : "Notes; optional",
             "maxLength" : 1000,
             "minLength" : 0,
             "type" : "string"
           },
           "symbol" : {
+            "description" : "Ticker of the ETF, for example SPY or NIFTYBEES",
             "minLength" : 1,
             "pattern" : "[A-Za-z0-9.&$-]{1,30}",
             "type" : "string"
@@ -261,6 +276,7 @@
       "FavoriteEtfRequest" : {
         "properties" : {
           "isFavorite" : {
+            "description" : "true marks it as a favorite, false removes the mark",
             "type" : "boolean"
           }
         },
@@ -270,6 +286,7 @@
       "FavoriteIpoRequest" : {
         "properties" : {
           "isFavorite" : {
+            "description" : "true marks it as a favorite, false removes the mark",
             "type" : "boolean"
           }
         },
@@ -297,6 +314,7 @@
       "FavoriteRequest" : {
         "properties" : {
           "isFavorite" : {
+            "description" : "true marks it as a favorite, false removes the mark",
             "type" : "boolean"
           }
         },
@@ -306,6 +324,7 @@
       "FavoriteSectorRequest" : {
         "properties" : {
           "isFavorite" : {
+            "description" : "true marks it as a favorite, false removes the mark",
             "type" : "boolean"
           }
         },
@@ -334,6 +353,7 @@
       "FundOrderRequest" : {
         "properties" : {
           "schemeCodes" : {
+            "description" : "Scheme codes of the category, in the wanted order; an empty list removes the order",
             "items" : {
               "pattern" : "[0-9A-Za-z]{1,20}",
               "type" : "string"
@@ -349,10 +369,12 @@
       "GoalLink" : {
         "properties" : {
           "kind" : {
+            "description" : "HOLDING (a stock or ETF) or FUND (a mutual fund, India only)",
             "enum" : [ "HOLDING", "FUND" ],
             "type" : "string"
           },
           "reference" : {
+            "description" : "Symbol of the stock or ETF, or scheme code of the fund",
             "maxLength" : 40,
             "minLength" : 0,
             "type" : "string"
@@ -364,10 +386,12 @@
       "GoalRequest" : {
         "properties" : {
           "country" : {
+            "description" : "Country: US (also USA) or India, in any case. It cannot change later",
             "pattern" : "(?i)US|USA|India",
             "type" : "string"
           },
           "links" : {
+            "description" : "The holdings that count for the goal; may be empty",
             "items" : {
               "$ref" : "#/components/schemas/GoalLink"
             },
@@ -376,15 +400,18 @@
             "type" : "array"
           },
           "name" : {
+            "description" : "Name of the goal, at most 80 characters",
             "maxLength" : 80,
             "minLength" : 0,
             "type" : "string"
           },
           "targetAmount" : {
+            "description" : "Amount to reach, in the currency of the country",
             "minimum" : 1,
             "type" : "number"
           },
           "targetDate" : {
+            "description" : "Day by which it is needed (yyyy-MM-dd)",
             "format" : "date",
             "type" : "string"
           }
@@ -423,28 +450,34 @@
       "HoldingRequest" : {
         "properties" : {
           "averageCost" : {
+            "description" : "Average price paid for one",
             "minimum" : 0,
             "type" : "number"
           },
           "currency" : {
+            "description" : "USD or INR",
             "minLength" : 1,
             "pattern" : "USD|INR",
             "type" : "string"
           },
           "instrument" : {
+            "description" : "Name of the stock or fund",
             "maxLength" : 160,
             "minLength" : 0,
             "type" : "string"
           },
           "marketValue" : {
+            "description" : "Value of the whole holding now; optional",
             "minimum" : 0,
             "type" : "number"
           },
           "quantity" : {
+            "description" : "Number of shares or units",
             "minimum" : 1.0E-8,
             "type" : "number"
           },
           "symbol" : {
+            "description" : "Ticker of the holding",
             "maxLength" : 20,
             "minLength" : 0,
             "type" : "string"
@@ -479,6 +512,7 @@
       "IpoOrderRequest" : {
         "properties" : {
           "ipoIds" : {
+            "description" : "IDs of the IPOs, in the wanted order",
             "items" : {
               "pattern" : "[A-Za-z0-9._-]{1,150}",
               "type" : "string"
@@ -512,6 +546,7 @@
       "MembershipRequest" : {
         "properties" : {
           "etfId" : {
+            "description" : "ID of the ETF to put in the group",
             "format" : "int64",
             "type" : "integer"
           }
@@ -558,34 +593,42 @@
       "MutualFundPurchaseChangeRequest" : {
         "properties" : {
           "amount" : {
+            "description" : "Rupees invested; for a SIP the total up to totalsDate. Needed unless it is a SIP with purchaseDate and sipAmount",
             "minimum" : 0.01,
             "type" : "number"
           },
           "investmentType" : {
+            "description" : "SIP (every month) or LUMP_SUM (one time); leave out when not known",
             "enum" : [ "LUMP_SUM", "SIP" ],
             "type" : "string"
           },
           "planType" : {
+            "description" : "DIRECT (bought without a distributor) or REGULAR (through a bank or distributor)",
             "enum" : [ "DIRECT", "REGULAR" ],
             "type" : "string"
           },
           "purchaseDate" : {
+            "description" : "Day of the purchase, or of the first instalment of a SIP (yyyy-MM-dd); optional",
             "format" : "date",
             "type" : "string"
           },
           "sipAmount" : {
+            "description" : "Rupees per monthly instalment; for a SIP only",
             "minimum" : 0.01,
             "type" : "number"
           },
           "sipEndDate" : {
+            "description" : "Day of the last instalment; leave out while the SIP is running",
             "format" : "date",
             "type" : "string"
           },
           "totalsDate" : {
+            "description" : "The day up to which amount and units of a SIP are counted",
             "format" : "date",
             "type" : "string"
           },
           "units" : {
+            "description" : "Units received, at most 4 decimals; for a SIP the total up to totalsDate. Optional",
             "minimum" : 1.0E-4,
             "type" : "number"
           }
@@ -596,44 +639,54 @@
       "MutualFundPurchaseRequest" : {
         "properties" : {
           "amount" : {
+            "description" : "Rupees invested; for a SIP the total up to totalsDate. Needed unless it is a SIP with purchaseDate and sipAmount",
             "minimum" : 0.01,
             "type" : "number"
           },
           "fundName" : {
+            "description" : "Name of the fund, as shown in the list",
             "maxLength" : 255,
             "minLength" : 0,
             "type" : "string"
           },
           "investmentType" : {
+            "description" : "SIP (every month) or LUMP_SUM (one time); leave out when not known",
             "enum" : [ "LUMP_SUM", "SIP" ],
             "type" : "string"
           },
           "planType" : {
+            "description" : "DIRECT (bought without a distributor) or REGULAR (through a bank or distributor)",
             "enum" : [ "DIRECT", "REGULAR" ],
             "type" : "string"
           },
           "purchaseDate" : {
+            "description" : "Day of the purchase, or of the first instalment of a SIP (yyyy-MM-dd); optional",
             "format" : "date",
             "type" : "string"
           },
           "schemeCode" : {
+            "description" : "Scheme code of the fund, from the mutual fund catalog of folio-market-feed-svc",
             "minLength" : 1,
             "pattern" : "[0-9A-Za-z]{1,20}",
             "type" : "string"
           },
           "sipAmount" : {
+            "description" : "Rupees per monthly instalment; for a SIP only",
             "minimum" : 0.01,
             "type" : "number"
           },
           "sipEndDate" : {
+            "description" : "Day of the last instalment; leave out while the SIP is running",
             "format" : "date",
             "type" : "string"
           },
           "totalsDate" : {
+            "description" : "The day up to which amount and units of a SIP are counted",
             "format" : "date",
             "type" : "string"
           },
           "units" : {
+            "description" : "Units received, at most 4 decimals; for a SIP the total up to totalsDate. Optional",
             "minimum" : 1.0E-4,
             "type" : "number"
           }
@@ -692,14 +745,17 @@
       "MutualFundSaleChangeRequest" : {
         "properties" : {
           "amount" : {
+            "description" : "Rupees received for them",
             "minimum" : 0.01,
             "type" : "number"
           },
           "saleDate" : {
+            "description" : "Day of the sale (yyyy-MM-dd)",
             "format" : "date",
             "type" : "string"
           },
           "units" : {
+            "description" : "Units sold, at most 4 decimals",
             "minimum" : 1.0E-4,
             "type" : "number"
           }
@@ -710,28 +766,34 @@
       "MutualFundSaleRequest" : {
         "properties" : {
           "amount" : {
+            "description" : "Rupees received for them",
             "minimum" : 0.01,
             "type" : "number"
           },
           "fundName" : {
+            "description" : "Name of the fund, as shown in the list",
             "maxLength" : 255,
             "minLength" : 0,
             "type" : "string"
           },
           "planType" : {
+            "description" : "DIRECT (bought without a distributor) or REGULAR (through a bank or distributor)",
             "enum" : [ "DIRECT", "REGULAR" ],
             "type" : "string"
           },
           "saleDate" : {
+            "description" : "Day of the sale (yyyy-MM-dd)",
             "format" : "date",
             "type" : "string"
           },
           "schemeCode" : {
+            "description" : "Scheme code of the fund, from the mutual fund catalog of folio-market-feed-svc",
             "minLength" : 1,
             "pattern" : "[0-9A-Za-z]{1,20}",
             "type" : "string"
           },
           "units" : {
+            "description" : "Units sold, at most 4 decimals",
             "minimum" : 1.0E-4,
             "type" : "number"
           }
@@ -775,18 +837,22 @@
       "NoteRequest" : {
         "properties" : {
           "body" : {
+            "description" : "Text, at most 20,000 characters; may be empty",
             "maxLength" : 20000,
             "minLength" : 0,
             "type" : "string"
           },
           "done" : {
+            "description" : "For a to-do: true when it is finished",
             "type" : "boolean"
           },
           "kind" : {
+            "description" : "NOTE or TODO. Left out, a new entry is a note and a changed one keeps its kind",
             "enum" : [ "NOTE", "TODO" ],
             "type" : "string"
           },
           "title" : {
+            "description" : "Title, at most 200 characters; may be empty",
             "maxLength" : 200,
             "minLength" : 0,
             "type" : "string"
@@ -887,14 +953,17 @@
       "PortfolioAssetTypeDto" : {
         "properties" : {
           "assetType" : {
+            "description" : "Fixed code of the asset type, which entries refer to",
             "maxLength" : 40,
             "minLength" : 0,
             "type" : "string"
           },
           "hidden" : {
+            "description" : "true: not suggested for new months; past amounts stay. Leave out to keep it as it is",
             "type" : "boolean"
           },
           "name" : {
+            "description" : "Name shown on the page",
             "maxLength" : 60,
             "minLength" : 0,
             "type" : "string"
@@ -906,19 +975,23 @@
       "PortfolioEntryDto" : {
         "properties" : {
           "assetType" : {
+            "description" : "Code of the asset type",
             "maxLength" : 40,
             "minLength" : 0,
             "type" : "string"
           },
           "currentValue" : {
+            "description" : "Value at the end of that month, in the currency of the country",
             "minimum" : 0,
             "type" : "number"
           },
           "investedAmount" : {
+            "description" : "Total cost still held in that month, not what was added in it",
             "minimum" : 0,
             "type" : "number"
           },
           "subAssetType" : {
+            "description" : "Code of the sub type; leave out for the asset type itself",
             "maxLength" : 40,
             "minLength" : 0,
             "type" : "string"
@@ -947,6 +1020,7 @@
       "PortfolioMonthRequest" : {
         "properties" : {
           "assetTypes" : {
+            "description" : "Only new or changed asset types; they apply to every month",
             "items" : {
               "$ref" : "#/components/schemas/PortfolioAssetTypeDto"
             },
@@ -955,6 +1029,7 @@
             "type" : "array"
           },
           "entries" : {
+            "description" : "The complete list of the month; an empty list clears it",
             "items" : {
               "$ref" : "#/components/schemas/PortfolioEntryDto"
             },
@@ -963,6 +1038,7 @@
             "type" : "array"
           },
           "subAssetTypes" : {
+            "description" : "Only new or changed sub types; they apply to every month",
             "items" : {
               "$ref" : "#/components/schemas/PortfolioSubAssetTypeDto"
             },
@@ -1019,27 +1095,32 @@
       "PortfolioRequest" : {
         "properties" : {
           "assetType" : {
+            "description" : "Kind of assets in it; optional",
             "maxLength" : 160,
             "minLength" : 0,
             "type" : "string"
           },
           "country" : {
+            "description" : "Country of the portfolio",
             "maxLength" : 40,
             "minLength" : 0,
             "type" : "string"
           },
           "currency" : {
+            "description" : "USD or INR",
             "minLength" : 1,
             "pattern" : "USD|INR",
             "type" : "string"
           },
           "holdings" : {
+            "description" : "What it holds",
             "items" : {
               "$ref" : "#/components/schemas/HoldingRequest"
             },
             "type" : "array"
           },
           "name" : {
+            "description" : "Name of the portfolio",
             "maxLength" : 100,
             "minLength" : 0,
             "type" : "string"
@@ -1104,19 +1185,23 @@
       "PortfolioSubAssetTypeDto" : {
         "properties" : {
           "assetType" : {
+            "description" : "Code of the asset type it belongs to",
             "maxLength" : 40,
             "minLength" : 0,
             "type" : "string"
           },
           "hidden" : {
+            "description" : "true: not suggested for new months; past amounts stay. Leave out to keep it as it is",
             "type" : "boolean"
           },
           "name" : {
+            "description" : "Name shown on the page",
             "maxLength" : 60,
             "minLength" : 0,
             "type" : "string"
           },
           "subAssetType" : {
+            "description" : "Fixed code of the sub type",
             "maxLength" : 40,
             "minLength" : 0,
             "type" : "string"
@@ -1181,6 +1266,7 @@
       "PortfolioValueSourceRequest" : {
         "properties" : {
           "manual" : {
+            "description" : "true shows the amount typed in the monthly entries, false the value of the holdings",
             "type" : "boolean"
           }
         },
@@ -1208,6 +1294,7 @@
       "SectorOrderRequest" : {
         "properties" : {
           "sectorIds" : {
+            "description" : "IDs of the sectors, in the wanted order",
             "items" : {
               "exclusiveMinimum" : 0,
               "format" : "int32",
@@ -1243,14 +1330,17 @@
       "StockHoldingPositionRequest" : {
         "properties" : {
           "averageCost" : {
+            "description" : "Average price paid per share, in the currency of the country",
             "minimum" : 0,
             "type" : "number"
           },
           "quantity" : {
+            "description" : "Number of shares; leave out when not known",
             "minimum" : 1.0E-8,
             "type" : "number"
           },
           "sector" : {
+            "description" : "Sector to count it under; optional",
             "maxLength" : 100,
             "minLength" : 0,
             "type" : "string"
@@ -1262,28 +1352,34 @@
       "StockHoldingRequest" : {
         "properties" : {
           "assetType" : {
+            "description" : "STOCK or ETF",
             "enum" : [ "STOCK", "ETF" ],
             "type" : "string"
           },
           "averageCost" : {
+            "description" : "Average price paid per share, in the currency of the country",
             "minimum" : 0,
             "type" : "number"
           },
           "name" : {
+            "description" : "Name of the company or fund",
             "maxLength" : 160,
             "minLength" : 0,
             "type" : "string"
           },
           "quantity" : {
+            "description" : "Number of shares; leave out when not known",
             "minimum" : 1.0E-8,
             "type" : "number"
           },
           "sector" : {
+            "description" : "Sector to count it under; optional",
             "maxLength" : 100,
             "minLength" : 0,
             "type" : "string"
           },
           "symbol" : {
+            "description" : "Ticker, for example AAPL or RELIANCE",
             "maxLength" : 24,
             "minLength" : 0,
             "type" : "string"
@@ -1336,6 +1432,7 @@
       "StockHoldingsReplaceRequest" : {
         "properties" : {
           "holdings" : {
+            "description" : "The whole new list, 1 to 1,000 holdings",
             "items" : {
               "$ref" : "#/components/schemas/StockHoldingRequest"
             },
@@ -1344,6 +1441,7 @@
             "type" : "array"
           },
           "replaceExisting" : {
+            "description" : "Must be true when there are holdings already, because they are deleted (409 otherwise)",
             "type" : "boolean"
           }
         },
@@ -1353,10 +1451,12 @@
       "StockPurchaseRequest" : {
         "properties" : {
           "price" : {
+            "description" : "Price paid for one share, in the currency of the country",
             "minimum" : 0,
             "type" : "number"
           },
           "quantity" : {
+            "description" : "Number of shares bought",
             "minimum" : 1.0E-8,
             "type" : "number"
           }
@@ -1367,18 +1467,22 @@
       "StockSaleChangeRequest" : {
         "properties" : {
           "amount" : {
+            "description" : "What was received for all of them, in the currency of the country",
             "minimum" : 0.01,
             "type" : "number"
           },
           "boughtDate" : {
+            "description" : "Day the shares were bought; optional",
             "format" : "date",
             "type" : "string"
           },
           "quantity" : {
+            "description" : "Number of shares sold, at most 8 decimals",
             "minimum" : 1.0E-8,
             "type" : "number"
           },
           "saleDate" : {
+            "description" : "Day of the sale (yyyy-MM-dd)",
             "format" : "date",
             "type" : "string"
           }
@@ -1389,23 +1493,28 @@
       "StockSaleRequest" : {
         "properties" : {
           "amount" : {
+            "description" : "What was received for all of them, in the currency of the country",
             "minimum" : 0.01,
             "type" : "number"
           },
           "boughtDate" : {
+            "description" : "Day the shares were bought; optional",
             "format" : "date",
             "type" : "string"
           },
           "holdingId" : {
+            "description" : "ID of the holding that was sold from",
             "exclusiveMinimum" : 0,
             "format" : "int64",
             "type" : "integer"
           },
           "quantity" : {
+            "description" : "Number of shares sold, at most 8 decimals",
             "minimum" : 1.0E-8,
             "type" : "number"
           },
           "saleDate" : {
+            "description" : "Day of the sale (yyyy-MM-dd)",
             "format" : "date",
             "type" : "string"
           }
@@ -1462,12 +1571,14 @@
       "WatchlistColumnPreferenceDto" : {
         "properties" : {
           "columnKey" : {
+            "description" : "Key of the column",
             "maxLength" : 50,
             "minLength" : 0,
             "pattern" : "[A-Za-z0-9_]+",
             "type" : "string"
           },
           "displayOrder" : {
+            "description" : "Place of the column, from 1",
             "format" : "int32",
             "minimum" : 1,
             "type" : "integer"
@@ -1479,6 +1590,7 @@
       "WatchlistColumnPreferencesRequest" : {
         "properties" : {
           "columns" : {
+            "description" : "The columns to show, each with its place",
             "items" : {
               "$ref" : "#/components/schemas/WatchlistColumnPreferenceDto"
             },
@@ -1512,6 +1624,7 @@
       "WatchlistFavoriteRequest" : {
         "properties" : {
           "isFavorite" : {
+            "description" : "true marks it as a favorite, false removes the mark",
             "type" : "boolean"
           }
         },
@@ -1552,14 +1665,17 @@
       "WatchlistItemRequest" : {
         "properties" : {
           "isFavorite" : {
+            "description" : "Whether the stock is a favorite; optional",
             "type" : "boolean"
           },
           "name" : {
+            "description" : "Name of the company; optional",
             "maxLength" : 160,
             "minLength" : 0,
             "type" : "string"
           },
           "symbol" : {
+            "description" : "Ticker, for example AAPL or M&M",
             "minLength" : 1,
             "pattern" : "[A-Za-z0-9.&$-]{1,15}",
             "type" : "string"
@@ -1589,6 +1705,7 @@
       "WatchlistOrderRequest" : {
         "properties" : {
           "watchlistIds" : {
+            "description" : "IDs of every watchlist of the market, once each, from the top down",
             "items" : {
               "exclusiveMinimum" : 0,
               "format" : "int64",
@@ -1605,16 +1722,19 @@
       "WatchlistRequest" : {
         "properties" : {
           "market" : {
+            "description" : "Country: US (also USA) or India, in any case",
             "minLength" : 1,
             "pattern" : "(?i)US|USA|India",
             "type" : "string"
           },
           "name" : {
+            "description" : "Name of the watchlist, at most 40 characters",
             "maxLength" : 40,
             "minLength" : 0,
             "type" : "string"
           },
           "userId" : {
+            "description" : "ID of the owner; leave out for your own",
             "exclusiveMinimum" : 0,
             "format" : "int64",
             "type" : "integer"
@@ -1654,10 +1774,18 @@
         },
         "type" : "object"
       }
+    },
+    "securitySchemes" : {
+      "accessToken" : {
+        "bearerFormat" : "JWT",
+        "description" : "The access token of a sign in. Run POST /api/v1/auth/login (or /api/v1/auth/admin/login) in the Swagger of folio-accounts-api, copy accessToken from the answer and paste it here, without the word Bearer. It is valid for a few minutes.",
+        "scheme" : "bearer",
+        "type" : "http"
+      }
     }
   },
   "info" : {
-    "description" : "REST API for portfolio management, watchlists, watchlist favorites, and watchlist column preferences.\nAuthentication and per-user\nownership are not implemented; do not expose this development API publicly.\n",
+    "description" : "What each person of Folio Pro saves: portfolio entries, stock holdings and sales, mutual fund purchases and sales, goals, watchlists, favorites, own orders, notes, the crypto list, and the shared ETF catalog. Every call needs \"Authorization: Bearer\" with an access token of folio-accounts-api (401 without one). A person reads and changes only their own data (403 for another user's); an admin may use any user ID.\n",
     "title" : "Folio Pro API",
     "version" : "v1"
   },
@@ -1665,8 +1793,10 @@
   "paths" : {
     "/api/v1/crypto-catalog" : {
       "get" : {
+        "description" : "Everything the Crypto page shows: the groups in order, the coins of each, and which are favorites. The first call of an account with an empty list gives it a starting list, once.",
         "operationId" : "catalog_1",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -1698,6 +1828,7 @@
         "description" : "Goes to the bottom of the list. 409 if the user has it.",
         "operationId" : "addCategory_1",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -1739,6 +1870,7 @@
         "description" : "Its coins stay in the user's coins and in their other groups.",
         "operationId" : "deleteCategory_1",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -1749,6 +1881,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "ID of the group (an ETF type, or a group of coins)",
           "in" : "path",
           "name" : "categoryId",
           "required" : true,
@@ -1772,6 +1905,7 @@
         "description" : "coinIds must be every coin in it, once each.",
         "operationId" : "replaceCoinOrder",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -1782,6 +1916,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "ID of the group (an ETF type, or a group of coins)",
           "in" : "path",
           "name" : "categoryId",
           "required" : true,
@@ -1812,8 +1947,10 @@
     },
     "/api/v1/crypto-catalog/categories/{categoryId}/coins" : {
       "post" : {
+        "description" : "The coin stays in its other groups as well. 404 for a group or coin that is not the user's.",
         "operationId" : "addMembership_1",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -1824,6 +1961,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "ID of the group (an ETF type, or a group of coins)",
           "in" : "path",
           "name" : "categoryId",
           "required" : true,
@@ -1857,6 +1995,7 @@
         "description" : "It stays in the user's coins and in its other groups.",
         "operationId" : "removeMembership_1",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -1867,6 +2006,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "ID of the group (an ETF type, or a group of coins)",
           "in" : "path",
           "name" : "categoryId",
           "required" : true,
@@ -1876,6 +2016,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "ID of the coin in your crypto list",
           "in" : "path",
           "name" : "coinId",
           "required" : true,
@@ -1896,8 +2037,10 @@
     },
     "/api/v1/crypto-catalog/category-favorites/{categoryId}" : {
       "put" : {
+        "description" : "Favorite groups are pinned at the top of the Crypto page.",
         "operationId" : "setCategoryFavorite_2",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -1908,6 +2051,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "ID of the group (an ETF type, or a group of coins)",
           "in" : "path",
           "name" : "categoryId",
           "required" : true,
@@ -1941,6 +2085,7 @@
         "description" : "categoryIds must be every group, once each.",
         "operationId" : "replaceCategoryOrder_2",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -1972,8 +2117,10 @@
     },
     "/api/v1/crypto-catalog/coin-favorites/{coinId}" : {
       "put" : {
+        "description" : "Favorite coins are marked with a star on the Crypto page.",
         "operationId" : "setCoinFavorite",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -1984,6 +2131,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "ID of the coin in your crypto list",
           "in" : "path",
           "name" : "coinId",
           "required" : true,
@@ -2017,6 +2165,7 @@
         "description" : "Reuses the coin when the symbol exists, and puts it in categoryIds (at least one).",
         "operationId" : "addCoin",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -2058,6 +2207,7 @@
         "description" : "It leaves every group.",
         "operationId" : "deleteCoin",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -2068,6 +2218,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "ID of the coin in your crypto list",
           "in" : "path",
           "name" : "coinId",
           "required" : true,
@@ -2088,8 +2239,10 @@
     },
     "/api/v1/etf-catalog/{market}" : {
       "get" : {
+        "description" : "Everything the ETFs page shows. Groups and ETFs are shared by all users; the favorite marks are the user's own.",
         "operationId" : "catalog",
         "parameters" : [ {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -2098,6 +2251,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -2129,6 +2283,7 @@
         "description" : "Admin only (403 for another signed-in person). 409 if it exists.",
         "operationId" : "addCategory",
         "parameters" : [ {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -2167,6 +2322,7 @@
         "description" : "Admin only. Its ETFs stay in the market and in their other groups.",
         "operationId" : "deleteCategory",
         "parameters" : [ {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -2174,6 +2330,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the group (an ETF type, or a group of coins)",
           "in" : "path",
           "name" : "categoryId",
           "required" : true,
@@ -2197,6 +2354,7 @@
         "description" : "etfIds must be every ETF in it, once each.",
         "operationId" : "replaceEtfOrder",
         "parameters" : [ {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -2204,6 +2362,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the group (an ETF type, or a group of coins)",
           "in" : "path",
           "name" : "categoryId",
           "required" : true,
@@ -2237,6 +2396,7 @@
         "description" : "Admin only.",
         "operationId" : "addMembership",
         "parameters" : [ {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -2244,6 +2404,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the group (an ETF type, or a group of coins)",
           "in" : "path",
           "name" : "categoryId",
           "required" : true,
@@ -2277,6 +2438,7 @@
         "description" : "Admin only. It stays in the market and in its other groups.",
         "operationId" : "removeMembership",
         "parameters" : [ {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -2284,6 +2446,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the group (an ETF type, or a group of coins)",
           "in" : "path",
           "name" : "categoryId",
           "required" : true,
@@ -2293,6 +2456,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "ID of the ETF in the catalog",
           "in" : "path",
           "name" : "etfId",
           "required" : true,
@@ -2313,8 +2477,10 @@
     },
     "/api/v1/etf-catalog/{market}/category-favorites/{categoryId}" : {
       "put" : {
+        "description" : "Favorite types are pinned at the top of the ETFs page. Only this user's marks change.",
         "operationId" : "setCategoryFavorite_1",
         "parameters" : [ {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -2322,6 +2488,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the group (an ETF type, or a group of coins)",
           "in" : "path",
           "name" : "categoryId",
           "required" : true,
@@ -2331,6 +2498,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -2365,6 +2533,7 @@
         "description" : "categoryIds must be every group of that kind, once each.",
         "operationId" : "replaceCategoryOrder_1",
         "parameters" : [ {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -2396,6 +2565,7 @@
         "description" : "Admin only. Reuses the ETF when the symbol exists, and puts it in categoryIds.",
         "operationId" : "addEtf",
         "parameters" : [ {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -2403,6 +2573,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -2444,6 +2615,7 @@
         "description" : "Admin only. It leaves every group and every favorites list.",
         "operationId" : "deleteEtf",
         "parameters" : [ {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -2451,6 +2623,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the ETF in the catalog",
           "in" : "path",
           "name" : "etfId",
           "required" : true,
@@ -2474,6 +2647,7 @@
         "description" : "Columns kind, group, description, symbol, name, notes; the same file POST import reads.",
         "operationId" : "exportCsv",
         "parameters" : [ {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -2499,8 +2673,10 @@
     },
     "/api/v1/etf-catalog/{market}/favorites/{etfId}" : {
       "put" : {
+        "description" : "Only this user's mark changes, not the shared catalog.",
         "operationId" : "setFavorite",
         "parameters" : [ {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -2508,6 +2684,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the ETF in the catalog",
           "in" : "path",
           "name" : "etfId",
           "required" : true,
@@ -2517,6 +2694,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -2551,6 +2729,7 @@
         "description" : "Admin only (403 for another signed-in person). Only adds: new groups, new ETFs and ETFs in new groups; nothing is removed or renamed. Rows with a kind\nother than TYPE or SECTOR, a missing group or a symbol that is not valid are skipped and counted.",
         "operationId" : "importCsv",
         "parameters" : [ {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -2613,6 +2792,7 @@
         "tags" : [ "My notes" ]
       },
       "post" : {
+        "description" : "Saves a note or a to-do of the signed-in person for the Notes page and returns it with its ID.",
         "operationId" : "createNote",
         "requestBody" : {
           "content" : {
@@ -2645,6 +2825,7 @@
         "description" : "404 for a note that is not the caller's.",
         "operationId" : "deleteNote",
         "parameters" : [ {
+          "description" : "ID of the note or to-do",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -2665,6 +2846,7 @@
         "description" : "404 for a note that is not the caller's.",
         "operationId" : "updateNote",
         "parameters" : [ {
+          "description" : "ID of the note or to-do",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -2704,6 +2886,7 @@
         "description" : "Returns portfolios using zero-based pagination; page size is limited to 100.",
         "operationId" : "listPortfolios",
         "parameters" : [ {
+          "description" : "Page to return; the first one is 0",
           "in" : "query",
           "name" : "page",
           "required" : false,
@@ -2714,6 +2897,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Number of entries per page",
           "in" : "query",
           "name" : "size",
           "required" : false,
@@ -2771,8 +2955,10 @@
     },
     "/api/v1/portfolios/{id}" : {
       "delete" : {
+        "description" : "Deletes the portfolio with its holdings. 404 for an unknown ID.",
         "operationId" : "deletePortfolio",
         "parameters" : [ {
+          "description" : "ID of the portfolio",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -2794,6 +2980,7 @@
         "description" : "Returns one portfolio and its holdings.",
         "operationId" : "getPortfolio",
         "parameters" : [ {
+          "description" : "ID of the portfolio",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -2822,6 +3009,7 @@
         "description" : "Replaces the portfolio fields and holdings.",
         "operationId" : "replacePortfolio",
         "parameters" : [ {
+          "description" : "ID of the portfolio",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -2862,6 +3050,7 @@
         "description" : "The ids of the user's favorite IPOs in the market.",
         "operationId" : "listFavoriteIpos",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -2871,6 +3060,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -2899,6 +3089,7 @@
         "description" : "ipoId is the id of an entry of the IPO list of folio-market-feed-svc; it is not checked here.",
         "operationId" : "setIpoFavorite",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -2908,6 +3099,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -2915,6 +3107,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the IPO, as folio-market-feed-svc returns it",
           "in" : "path",
           "name" : "ipoId",
           "required" : true,
@@ -2944,8 +3137,10 @@
     },
     "/api/v1/users/{userId}/favorite-mutual-fund-categories/{categoryKey}" : {
       "put" : {
+        "description" : "Favorite categories are pinned on the Mutual Funds page. The key is not checked against the fund catalog.",
         "operationId" : "setCategoryFavorite",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -2955,6 +3150,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Key of the mutual fund category, for example equity-flexi-cap",
           "in" : "path",
           "name" : "categoryKey",
           "required" : true,
@@ -2984,8 +3180,10 @@
     },
     "/api/v1/users/{userId}/favorite-mutual-funds/{schemeCode}" : {
       "put" : {
+        "description" : "Favorite funds are pinned on the Mutual Funds page. The scheme code is not checked against the fund catalog.",
         "operationId" : "setFundFavorite",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -2995,6 +3193,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Scheme code of the mutual fund, for example 122639",
           "in" : "path",
           "name" : "schemeCode",
           "required" : true,
@@ -3027,6 +3226,7 @@
         "description" : "The IDs of the user's favorite sectors in the market.",
         "operationId" : "listFavoriteSectors",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3036,6 +3236,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -3064,6 +3265,7 @@
         "description" : "sectorId is a research sector ID of folio-market-feed-svc; it is not checked here.",
         "operationId" : "setSectorFavorite",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3073,6 +3275,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -3080,6 +3283,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the sector, as folio-market-feed-svc returns it",
           "in" : "path",
           "name" : "sectorId",
           "required" : true,
@@ -3113,6 +3317,7 @@
         "description" : "All of the user's goals of both countries, the soonest first.",
         "operationId" : "listGoals",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3144,6 +3349,7 @@
         "description" : "links are the stocks and ETFs (by symbol) and mutual funds (by scheme code, India only) that count for it. 409 when one of them already counts for another goal of the user.",
         "operationId" : "createGoal",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3184,6 +3390,7 @@
         "description" : "The holdings stay.",
         "operationId" : "deleteGoal",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3193,6 +3400,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "ID of the goal",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -3214,6 +3422,7 @@
         "description" : "Replaces its values and links; the country cannot change.",
         "operationId" : "updateGoal",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3223,6 +3432,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "ID of the goal",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -3263,6 +3473,7 @@
         "description" : "The IPO ids from the top of the list down; empty when the user has saved no order.",
         "operationId" : "getIpoOrder",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3272,6 +3483,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -3298,6 +3510,7 @@
         "description" : "Saves the whole order; an empty list removes it. The ids are those of the IPO list of folio-market-feed-svc and are not checked here.",
         "operationId" : "replaceIpoOrder",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3307,6 +3520,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -3345,6 +3559,7 @@
         "description" : "An empty list removes it.",
         "operationId" : "replaceCategoryOrder",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3385,6 +3600,7 @@
         "description" : "An empty list removes it.",
         "operationId" : "replaceFundOrder",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3394,6 +3610,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Key of the mutual fund category, for example equity-flexi-cap",
           "in" : "path",
           "name" : "categoryKey",
           "required" : true,
@@ -3430,8 +3647,10 @@
     },
     "/api/v1/users/{userId}/mutual-fund-preferences" : {
       "get" : {
+        "description" : "The user's favorite funds and categories, and the user's own order of them, for the Mutual Funds page.",
         "operationId" : "getPreferences_1",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3462,6 +3681,7 @@
         "description" : "All of the user's purchases, newest first.",
         "operationId" : "listPurchases",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3493,6 +3713,7 @@
         "description" : "A fund can have any number of entries. investmentType (LUMP_SUM or SIP), dates and units are optional. Needed is amount, or for a SIP purchaseDate (first instalment) and sipAmount (per month). For a SIP amount and units are the totals up to totalsDate, and without sipEndDate it is still running. 400 for a date in the future or values that do not fit together.",
         "operationId" : "createPurchase",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3533,6 +3754,7 @@
         "description" : "404 for a purchase that is not the user's.",
         "operationId" : "deletePurchase",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3542,6 +3764,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "ID of the purchase",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -3563,6 +3786,7 @@
         "description" : "Replaces every value but the fund; one that is left out is cleared. 404 for a purchase that is not the user's.",
         "operationId" : "updatePurchase",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3572,6 +3796,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "ID of the purchase",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -3612,6 +3837,7 @@
         "description" : "All of the user's sales, newest first.",
         "operationId" : "listSales_1",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3643,6 +3869,7 @@
         "description" : "units is what was sold and amount the rupees received. Whether the user held that many units is not checked. 400 for a missing or zero value or a date in the future.",
         "operationId" : "createSale_1",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3683,6 +3910,7 @@
         "description" : "Removes the sale, so its units are held again. 404 for a sale that is not the user's.",
         "operationId" : "deleteSale_1",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3692,6 +3920,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "ID of the sale",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -3713,6 +3942,7 @@
         "description" : "Replaces the date, units and amount; the fund stays. 404 for a sale that is not the user's.",
         "operationId" : "updateSale_1",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3722,6 +3952,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "ID of the sale",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -3762,6 +3993,7 @@
         "description" : "month is yyyy-MM. When the month has no entries, saved is false and the entries are copied from the latest earlier month (sourceMonth) as a suggestion, without hidden types. assetTypes and subAssetTypes list every one.",
         "operationId" : "getMonth",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3771,6 +4003,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -3778,6 +4011,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Month of the entries as yyyy-MM, for example 2026-12",
           "in" : "path",
           "name" : "month",
           "required" : true,
@@ -3804,6 +4038,7 @@
         "description" : "month is yyyy-MM and not in the future. The request is the month's complete content: asset types left out are deleted. investedAmount is the total cost still held. assetTypes (optional) adds the user's own types (code CUSTOM_ and 32 hex digits) and renames types for every month. subAssetTypes does the same for sub asset types (code SUB_ and 32 hex digits). In one month an asset type has either its own entry or entries of its sub asset types.",
         "operationId" : "replaceMonth",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3813,6 +4048,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -3820,6 +4056,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Month of the entries as yyyy-MM, for example 2026-12",
           "in" : "path",
           "name" : "month",
           "required" : true,
@@ -3858,6 +4095,7 @@
         "description" : "Totals, per-asset lines and allocation of the latest recorded month, plus the totals of every recorded month, oldest first. Empty lists when nothing is recorded.",
         "operationId" : "getSummary",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3867,6 +4105,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -3892,8 +4131,10 @@
     },
     "/api/v1/users/{userId}/portfolio-value-sources/{market}" : {
       "get" : {
+        "description" : "Every other asset type that has holdings shows the value of the holdings on the Dashboard and the Portfolio page.",
         "operationId" : "listManualAssetTypes",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3903,6 +4144,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -3928,8 +4170,10 @@
     },
     "/api/v1/users/{userId}/portfolio-value-sources/{market}/{assetType}" : {
       "put" : {
+        "description" : "Decides which amount the Dashboard and the Portfolio page show for the asset type. No amount is changed or deleted.",
         "operationId" : "setManual",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3939,6 +4183,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -3946,6 +4191,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Asset type: STOCKS, ETFS or MUTUAL_FUNDS",
           "in" : "path",
           "name" : "assetType",
           "required" : true,
@@ -3984,6 +4230,7 @@
         "description" : "The sector IDs from the top of the list down; empty when the user has saved no order.",
         "operationId" : "getSectorOrder",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -3993,6 +4240,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -4019,6 +4267,7 @@
         "description" : "Saves the whole order; an empty list removes it. The IDs are research sector IDs of folio-market-feed-svc and are not checked here.",
         "operationId" : "replaceSectorOrder",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -4028,6 +4277,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -4066,6 +4316,7 @@
         "description" : "All of the user's holdings in the market, by symbol.",
         "operationId" : "listHoldings",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -4075,6 +4326,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -4104,6 +4356,7 @@
         "description" : "India symbols are NSE symbols; a .NS or .BO suffix is removed. Quantity is optional. 409 if already held.",
         "operationId" : "createHolding",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -4113,6 +4366,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -4149,6 +4403,7 @@
         "description" : "For an import: deletes the user's holdings in the market and saves the given list, all or nothing. 409 when there are holdings and replaceExisting is not true. Sales are kept. A holding without a sector keeps the one its symbol had.",
         "operationId" : "replaceHoldings",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -4158,6 +4413,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -4196,8 +4452,10 @@
     },
     "/api/v1/users/{userId}/stock-holdings/{market}/{id}" : {
       "delete" : {
+        "description" : "Deletes the holding without recording a sale; use the stock sales endpoint for shares that were sold. 404 for an ID that is not the user's.",
         "operationId" : "deleteHolding",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -4207,6 +4465,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -4214,6 +4473,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the holding",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -4235,6 +4495,7 @@
         "description" : "Replaces all three; without a quantity or sector the holding has none.",
         "operationId" : "updateHoldingPosition",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -4244,6 +4505,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -4251,6 +4513,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the holding",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -4291,6 +4554,7 @@
         "description" : "Adds the shares to the holding, whose average cost becomes the average of all its shares. 400 for a holding without a quantity; 404 for one that is not the user's.",
         "operationId" : "addPurchase",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -4300,6 +4564,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -4307,6 +4572,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the holding",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -4347,6 +4613,7 @@
         "description" : "All of the user's sales in the market, newest first.",
         "operationId" : "listSales",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -4356,6 +4623,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -4385,6 +4653,7 @@
         "description" : "amount is what was received for all of them; boughtDate is optional. The holding keeps its average cost and is deleted when everything is sold. 400 for more shares than held, a holding without a quantity or a date in the future; 404 for a holding that is not the user's.",
         "operationId" : "createSale",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -4394,6 +4663,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -4432,6 +4702,7 @@
         "description" : "Puts its shares back into the holding, which is made again when it is gone.",
         "operationId" : "deleteSale",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -4441,6 +4712,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -4448,6 +4720,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the sale",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -4469,6 +4742,7 @@
         "description" : "Replaces the dates, quantity and amount. The holding changes by the difference in quantity.",
         "operationId" : "updateSale",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -4478,6 +4752,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -4485,6 +4760,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the sale",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -4525,6 +4801,7 @@
         "description" : "Returns the user's selected columns sorted by displayOrder (1 = leftmost). Responds 404 when the user has not saved any preferences; clients should fall back to defaults.",
         "operationId" : "getPreferences",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -4553,6 +4830,7 @@
         "description" : "Replaces the user's full column selection. Column keys and display orders must be unique. Orders are normalized to a contiguous 1..N sequence (e.g. 2,5 becomes 1,2).",
         "operationId" : "replacePreferences",
         "parameters" : [ {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "path",
           "name" : "userId",
           "required" : true,
@@ -4593,6 +4871,7 @@
         "description" : "Returns the watchlists of userId (not paginated; defaults to 1, and to the signed-in person with a token) with all of their tickers and names nested in the items array, favorites first, then by id. market accepts US, USA or India; omitting it includes both.",
         "operationId" : "listWatchlists",
         "parameters" : [ {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "query",
           "name" : "market",
           "required" : false,
@@ -4601,6 +4880,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -4790,6 +5070,7 @@
         "description" : "Saves up to 100 NSE stocks into watchlist_items_india for an India watchlist owned by userId (defaults to 1). All items are saved or none: a symbol repeated in the request or already in the watchlist returns 400. Returns 404 if the watchlist does not exist, is a USA watchlist, or belongs to another user.",
         "operationId" : "addIndiaItems",
         "parameters" : [ {
+          "description" : "ID of the watchlist",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -4799,6 +5080,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -4843,6 +5125,7 @@
         "description" : "Deletes one row from watchlist_items_india for an India watchlist owned by userId (defaults to 1). The symbol is matched case-insensitively. Returns 204 when deleted and 404 if the watchlist does not exist, is a USA watchlist, belongs to another user, or does not contain the symbol.",
         "operationId" : "removeIndiaItem",
         "parameters" : [ {
+          "description" : "ID of the watchlist",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -4852,6 +5135,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Ticker of the stock or ETF, for example AAPL or RELIANCE",
           "in" : "path",
           "name" : "symbol",
           "required" : true,
@@ -4860,6 +5144,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -4884,6 +5169,7 @@
         "description" : "Saves up to 100 US stocks into watchlist_items_usa for a USA watchlist owned by userId (defaults to 1). All items are saved or none: a symbol repeated in the request or already in the watchlist returns 400. Returns 404 if the watchlist does not exist, is an India watchlist, or belongs to another user.",
         "operationId" : "addUsaItems",
         "parameters" : [ {
+          "description" : "ID of the watchlist",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -4893,6 +5179,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -4937,6 +5224,7 @@
         "description" : "Deletes one row from watchlist_items_usa for a USA watchlist owned by userId (defaults to 1). The symbol is matched case-insensitively. Returns 204 when deleted and 404 if the watchlist does not exist, is an India watchlist, belongs to another user, or does not contain the symbol.",
         "operationId" : "removeUsaItem",
         "parameters" : [ {
+          "description" : "ID of the watchlist",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -4946,6 +5234,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Ticker of the stock or ETF, for example AAPL or RELIANCE",
           "in" : "path",
           "name" : "symbol",
           "required" : true,
@@ -4954,6 +5243,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -4978,6 +5268,7 @@
         "description" : "Deletes the watchlist and its items.",
         "operationId" : "deleteWatchlist",
         "parameters" : [ {
+          "description" : "ID of the watchlist",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -4999,6 +5290,7 @@
         "description" : "Returns a watchlist with all of its items (not paginated).",
         "operationId" : "getWatchlist",
         "parameters" : [ {
+          "description" : "ID of the watchlist",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -5027,6 +5319,7 @@
         "description" : "Updates the watchlist name. Its market cannot be changed, and the name must not be used by another of the owner's watchlists in that market (400).",
         "operationId" : "renameWatchlist",
         "parameters" : [ {
+          "description" : "ID of the watchlist",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -5067,6 +5360,7 @@
         "description" : "Sets is_favorite on a USA or India watchlist owned by userId (defaults to 1). Returns 404 if the watchlist does not exist or belongs to another user.",
         "operationId" : "setWatchlistFavorite",
         "parameters" : [ {
+          "description" : "ID of the watchlist",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -5076,6 +5370,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -5117,6 +5412,7 @@
         "description" : "Adds up to 100 items atomically. Duplicate symbols in a list are rejected.",
         "operationId" : "addItems",
         "parameters" : [ {
+          "description" : "ID of the watchlist",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -5157,8 +5453,10 @@
     },
     "/api/v1/watchlists/{id}/items/{symbol}" : {
       "delete" : {
+        "description" : "Takes the stock or ETF out of this watchlist only; other watchlists keep it.",
         "operationId" : "removeItem",
         "parameters" : [ {
+          "description" : "ID of the watchlist",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -5168,6 +5466,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Ticker of the stock or ETF, for example AAPL or RELIANCE",
           "in" : "path",
           "name" : "symbol",
           "required" : true,
@@ -5187,6 +5486,7 @@
         "description" : "Updates an item identified by its symbol.",
         "operationId" : "updateItem",
         "parameters" : [ {
+          "description" : "ID of the watchlist",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -5196,6 +5496,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Ticker of the stock or ETF, for example AAPL or RELIANCE",
           "in" : "path",
           "name" : "symbol",
           "required" : true,
@@ -5234,6 +5535,7 @@
         "description" : "market is us or india. Sets is_favorite on the symbol in every watchlist of that market owned by userId (defaults to 1). Returns 204, or 404 if none of those watchlists has it.",
         "operationId" : "setStockFavorite",
         "parameters" : [ {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -5241,6 +5543,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Ticker of the stock or ETF, for example AAPL or RELIANCE",
           "in" : "path",
           "name" : "symbol",
           "required" : true,
@@ -5249,6 +5552,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -5283,6 +5587,7 @@
         "description" : "market is us or india. watchlistIds are the user's watchlists of that market from the top of the dropdown down; they are saved as sort_order 1, 2, ... and listed in that order. Watchlists left out follow the named ones; an empty list removes the order. 404 if an ID is not the user's watchlist in that market, 400 if an ID repeats. Returns 204.",
         "operationId" : "replaceWatchlistOrder",
         "parameters" : [ {
+          "description" : "Country: US (also USA) or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -5290,6 +5595,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the account that owns the data. It must be your own (403 otherwise), unless you are an admin. As a query parameter, leave it out for your own",
           "in" : "query",
           "name" : "userId",
           "required" : false,
@@ -5320,6 +5626,9 @@
       }
     }
   },
+  "security" : [ {
+    "accessToken" : [ ]
+  } ],
   "tags" : [ {
     "description" : "ETF groups (types and sectors), the ETFs in them, their order, favorites and CSV",
     "name" : "ETF page"

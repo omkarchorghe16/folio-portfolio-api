@@ -32,13 +32,17 @@ public class MutualFundPreferenceController {
         this.preferenceService = preferenceService;
     }
 
-    @Operation(summary = "Get the favorites and orders")
+    @Operation(summary = "Get the favorites and orders",
+            description = "The user's favorite funds and categories, and the user's own order of them, for the "
+                    + "Mutual Funds page.")
     @GetMapping("/mutual-fund-preferences")
     public MutualFundPreferencesResponse getPreferences(@PathVariable @Positive Long userId) {
         return preferenceService.getPreferences(userId);
     }
 
-    @Operation(summary = "Mark or unmark a fund as favorite")
+    @Operation(summary = "Mark or unmark a fund as favorite",
+            description = "Favorite funds are pinned on the Mutual Funds page. The scheme code is not checked "
+                    + "against the fund catalog.")
     @PutMapping("/favorite-mutual-funds/{schemeCode}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void setFundFavorite(@PathVariable @Positive Long userId,
@@ -47,7 +51,9 @@ public class MutualFundPreferenceController {
         preferenceService.setFavorite(userId, MutualFundFavoriteEntity.FUND, schemeCode, request.isFavorite());
     }
 
-    @Operation(summary = "Mark or unmark a category as favorite")
+    @Operation(summary = "Mark or unmark a category as favorite",
+            description = "Favorite categories are pinned on the Mutual Funds page. The key is not checked against "
+                    + "the fund catalog.")
     @PutMapping("/favorite-mutual-fund-categories/{categoryKey}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void setCategoryFavorite(@PathVariable @Positive Long userId,

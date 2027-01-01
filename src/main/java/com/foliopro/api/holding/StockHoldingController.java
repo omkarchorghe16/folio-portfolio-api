@@ -80,7 +80,9 @@ public class StockHoldingController {
         return stockHoldingService.addPurchase(userId, market, id, request);
     }
 
-    @Operation(summary = "Remove a stock holding")
+    @Operation(summary = "Remove a stock holding",
+            description = "Deletes the holding without recording a sale; use the stock sales endpoint for shares "
+                    + "that were sold. 404 for an ID that is not the user's.")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteHolding(@PathVariable @Positive Long userId, @PathVariable String market,

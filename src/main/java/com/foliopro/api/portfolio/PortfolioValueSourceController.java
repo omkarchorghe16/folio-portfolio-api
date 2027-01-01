@@ -27,14 +27,18 @@ public class PortfolioValueSourceController {
         this.valueSourceService = valueSourceService;
     }
 
-    @Operation(summary = "List the asset types that show the typed amount")
+    @Operation(summary = "List the asset types that show the typed amount",
+            description = "Every other asset type that has holdings shows the value of the holdings on the "
+                    + "Dashboard and the Portfolio page.")
     @GetMapping
     public PortfolioValueSourcesResponse listManualAssetTypes(@PathVariable @Positive Long userId,
                                                               @PathVariable String market) {
         return valueSourceService.listManualAssetTypes(userId, market);
     }
 
-    @Operation(summary = "Choose the typed amount or the holdings for STOCKS, ETFS or MUTUAL_FUNDS")
+    @Operation(summary = "Choose the typed amount or the holdings for STOCKS, ETFS or MUTUAL_FUNDS",
+            description = "Decides which amount the Dashboard and the Portfolio page show for the asset type. No "
+                    + "amount is changed or deleted.")
     @PutMapping("/{assetType}")
     public PortfolioValueSourcesResponse setManual(@PathVariable @Positive Long userId, @PathVariable String market,
                                                    @PathVariable String assetType,

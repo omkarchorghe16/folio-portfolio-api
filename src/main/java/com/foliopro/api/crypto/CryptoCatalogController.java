@@ -20,7 +20,10 @@ public class CryptoCatalogController {
         this.service = service;
     }
 
-    @Operation(summary = "The user's groups, coins and favorites")
+    @Operation(summary = "The user's groups, coins and favorites",
+            description = "Everything the Crypto page shows: the groups in order, the coins of each, and which are "
+                    + "favorites. The first call of an account with an empty list gives it a starting list, "
+                    + "once.")
     @GetMapping
     public CatalogResponse catalog(@RequestParam(defaultValue = "1") @Positive long userId) {
         return service.catalog(userId);
@@ -66,7 +69,9 @@ public class CryptoCatalogController {
         service.deleteCoin(userId, coinId);
     }
 
-    @Operation(summary = "Put an existing coin in a group")
+    @Operation(summary = "Put an existing coin in a group",
+            description = "The coin stays in its other groups as well. 404 for a group or coin that is not the "
+                    + "user's.")
     @PostMapping("/categories/{categoryId}/coins")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void addMembership(@RequestParam(defaultValue = "1") @Positive long userId,
@@ -90,7 +95,8 @@ public class CryptoCatalogController {
         service.replaceCoinOrder(userId, categoryId, request.coinIds());
     }
 
-    @Operation(summary = "Mark or unmark a coin as the user's favorite")
+    @Operation(summary = "Mark or unmark a coin as the user's favorite",
+            description = "Favorite coins are marked with a star on the Crypto page.")
     @PutMapping("/coin-favorites/{coinId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void setCoinFavorite(@RequestParam(defaultValue = "1") @Positive long userId,
@@ -98,7 +104,8 @@ public class CryptoCatalogController {
         service.setCoinFavorite(userId, coinId, request.isFavorite());
     }
 
-    @Operation(summary = "Mark or unmark a group as the user's favorite")
+    @Operation(summary = "Mark or unmark a group as the user's favorite",
+            description = "Favorite groups are pinned at the top of the Crypto page.")
     @PutMapping("/category-favorites/{categoryId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void setCategoryFavorite(@RequestParam(defaultValue = "1") @Positive long userId,
