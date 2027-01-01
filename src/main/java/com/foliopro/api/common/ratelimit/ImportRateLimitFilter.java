@@ -1,5 +1,6 @@
 package com.foliopro.api.common.ratelimit;
 
+import com.foliopro.api.common.config.RequestPaths;
 import tools.jackson.databind.ObjectMapper;
 import com.foliopro.api.auth.AuthenticatedUser;
 import com.foliopro.api.auth.CurrentUser;
@@ -51,7 +52,7 @@ public class ImportRateLimitFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         return !properties.enabled() || !"POST".equals(request.getMethod())
-                || !isImport(request.getRequestURI());
+                || !isImport(RequestPaths.of(request));
     }
 
     /**

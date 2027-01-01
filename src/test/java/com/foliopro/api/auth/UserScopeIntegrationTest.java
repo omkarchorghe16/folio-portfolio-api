@@ -22,6 +22,7 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.net.URI;
 import java.time.Instant;
 import java.util.Date;
 import java.util.UUID;
@@ -169,6 +170,17 @@ class UserScopeIntegrationTest {
         mvc.perform(get("/api/v1/watchlists?userId=1").header("Authorization", ana)).andExpect(status().isForbidden());
         mvc.perform(get("/api/v1/users/5002/stock-holdings/us").header("Authorization", ana)).andExpect(status().isOk());
         mvc.perform(get("/api/v1/watchlists?userId=5002").header("Authorization", ana)).andExpect(status().isOk());
+    }
+
+    /** Spring decodes the path before it finds the controller, so the filter must compare the decoded path. */
+    @Test
+    void anotherSpellingOfThePathDoesNotGetPastTheCheck() throws Exception {
+        for (String path : new String[] {"/api/v1/%75sers/1/stock-holdings/us", "/%61pi/v1/users/1/stock-holdings/us",
+                "/api/v1/users;x=1/1/stock-holdings/us", "/api/v1/users/%31/stock-holdings/us"}) {
+            mvc.perform(get(URI.create(path)).header("Authorization", user(5002))).andExpect(status().isForbidden());
+        }
+        mvc.perform(get(URI.create("/api/v1/%75sers/5002/stock-holdings/us")).header("Authorization", user(5002)))
+                .andExpect(status().isOk());
     }
 
     @Test

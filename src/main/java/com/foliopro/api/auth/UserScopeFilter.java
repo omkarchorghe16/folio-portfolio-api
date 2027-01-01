@@ -1,5 +1,6 @@
 package com.foliopro.api.auth;
 
+import com.foliopro.api.common.config.RequestPaths;
 import tools.jackson.databind.ObjectMapper;
 import com.foliopro.api.common.exception.Problems;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -52,7 +53,7 @@ public class UserScopeFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         // Probes, the API docs and the browser's CORS preflight carry no token.
-        return !request.getRequestURI().startsWith("/api/") || "OPTIONS".equals(request.getMethod());
+        return !RequestPaths.of(request).startsWith("/api/") || "OPTIONS".equals(request.getMethod());
     }
 
     @Override
@@ -86,7 +87,7 @@ public class UserScopeFilter extends OncePerRequestFilter {
 
     private static boolean namesAnotherUser(HttpServletRequest request, long accountId) {
         String own = Long.toString(accountId);
-        Matcher inPath = USER_IN_PATH.matcher(request.getRequestURI());
+        Matcher inPath = USER_IN_PATH.matcher(RequestPaths.of(request));
         if (inPath.matches() && !own.equals(inPath.group(1))) {
             return true;
         }
