@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -19,8 +18,6 @@ import java.util.function.Supplier;
 /** The shares each user sold. The holding and the sale always change together, so no share is counted twice. */
 @Service
 public class StockSaleService {
-    private static final int COST_DECIMALS = 6;
-
     private final StockSaleRepository stockSaleRepository;
     private final UsaStockHoldingRepository usaStockHoldingRepository;
     private final IndiaStockHoldingRepository indiaStockHoldingRepository;
@@ -58,7 +55,7 @@ public class StockSaleService {
             BigDecimal costOfMore = WatchlistMarket.isUs(market)
                     ? takeMore(usaStockHoldingRepository, sale, more)
                     : takeMore(indiaStockHoldingRepository, sale, more);
-            averageCost = averageOf(sale.getQuantity(), averageCost, more, costOfMore);
+            averageCost = StockHoldingEntity.averageOf(sale.getQuantity(), averageCost, more, costOfMore);
         } else if (more.signum() < 0) {
             putBack(market, sale, more.negate());
         }
@@ -134,19 +131,8 @@ public class StockSaleService {
             holding.setPosition(quantity, sale.getAverageCost());
             repository.save(holding);
         } else if (held.get().getQuantity() != null) {
-            T holding = held.get();
-            holding.setPosition(holding.getQuantity().add(quantity),
-                    averageOf(holding.getQuantity(), holding.getAverageCost(), quantity, sale.getAverageCost()));
+            held.get().addShares(quantity, sale.getAverageCost());
         }
-    }
-
-    private static BigDecimal averageOf(BigDecimal firstQuantity, BigDecimal firstCost,
-                                        BigDecimal secondQuantity, BigDecimal secondCost) {
-        if (firstCost.compareTo(secondCost) == 0) {
-            return firstCost;
-        }
-        return firstQuantity.multiply(firstCost).add(secondQuantity.multiply(secondCost))
-                .divide(firstQuantity.add(secondQuantity), COST_DECIMALS, RoundingMode.HALF_UP);
     }
 
     private StockSaleEntity findSale(Long userId, String market, Long id) {

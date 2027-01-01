@@ -26,6 +26,11 @@ public final class StockHoldingDtos {
             @NotNull @DecimalMin("0") @Digits(integer = 12, fraction = 6) BigDecimal averageCost,
             @Size(max = 100) String sector) {}
 
+    /** Shares bought on top of a holding; price is what one of them cost, in the market's currency. */
+    public record StockPurchaseRequest(
+            @NotNull @DecimalMin("0.00000001") @Digits(integer = 12, fraction = 8) BigDecimal quantity,
+            @NotNull @DecimalMin("0") @Digits(integer = 12, fraction = 6) BigDecimal price) {}
+
     /** exchange is present for India only. */
     public record StockHoldingResponse(Long id, Long userId, String country, String currency, String symbol,
             String exchange, String name, StockHoldingAssetType assetType, BigDecimal quantity,

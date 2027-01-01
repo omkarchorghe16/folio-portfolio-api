@@ -1259,6 +1259,20 @@
         },
         "type" : "object"
       },
+      "StockPurchaseRequest" : {
+        "properties" : {
+          "price" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "quantity" : {
+            "minimum" : 1.0E-8,
+            "type" : "number"
+          }
+        },
+        "required" : [ "price", "quantity" ],
+        "type" : "object"
+      },
       "StockSaleChangeRequest" : {
         "properties" : {
           "amount" : {
@@ -3980,6 +3994,62 @@
           }
         },
         "summary" : "Change a holding's quantity, average cost and sector",
+        "tags" : [ "Stock holdings" ]
+      }
+    },
+    "/api/v1/users/{userId}/stock-holdings/{market}/{id}/purchases" : {
+      "post" : {
+        "description" : "Adds the shares to the holding, whose average cost becomes the average of all its shares. 400 for a holding without a quantity; 404 for one that is not the user's.",
+        "operationId" : "addPurchase",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StockPurchaseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StockHoldingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Buy more of a holding",
         "tags" : [ "Stock holdings" ]
       }
     },

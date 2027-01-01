@@ -3,6 +3,7 @@ package com.foliopro.api.holding;
 import com.foliopro.api.holding.StockHoldingDtos.StockHoldingPositionRequest;
 import com.foliopro.api.holding.StockHoldingDtos.StockHoldingRequest;
 import com.foliopro.api.holding.StockHoldingDtos.StockHoldingResponse;
+import com.foliopro.api.holding.StockHoldingDtos.StockPurchaseRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -56,6 +57,16 @@ public class StockHoldingController {
                                                       @PathVariable String market, @PathVariable @Positive Long id,
                                                       @Valid @RequestBody StockHoldingPositionRequest request) {
         return stockHoldingService.updateHoldingPosition(userId, market, id, request);
+    }
+
+    @Operation(summary = "Buy more of a holding",
+            description = "Adds the shares to the holding, whose average cost becomes the average of all its shares. 400 for a "
+                    + "holding without a quantity; 404 for one that is not the user's.")
+    @PostMapping("/{id}/purchases")
+    public StockHoldingResponse addPurchase(@PathVariable @Positive Long userId, @PathVariable String market,
+                                            @PathVariable @Positive Long id,
+                                            @Valid @RequestBody StockPurchaseRequest request) {
+        return stockHoldingService.addPurchase(userId, market, id, request);
     }
 
     @Operation(summary = "Remove a stock holding")

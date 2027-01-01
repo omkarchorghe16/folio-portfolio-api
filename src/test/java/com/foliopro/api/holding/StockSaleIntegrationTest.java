@@ -136,4 +136,34 @@ class StockSaleIntegrationTest {
         sell(1, "US", id, "2026-01-05", "1").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail", containsString("Enter the quantity")));
     }
+
+    private ResultActions buy(long userId, String market, long id, String quantity, String price) throws Exception {
+        return mvc.perform(post(HOLDINGS + "/{id}/purchases", userId, market, id).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"quantity\":%s,\"price\":%s}".formatted(quantity, price)));
+    }
+
+    @Test
+    void buyingMoreKeepsOneHoldingWithTheAverageCostOfAllShares() throws Exception {
+        for (String market : new String[]{"US", "India"}) {
+            long id = hold(market, "10");
+            buy(1, market, id, "5", "130").andExpect(status().isOk())
+                    .andExpect(jsonPath("$.quantity").value(15)).andExpect(jsonPath("$.averageCost").value(110))
+                    .andExpect(jsonPath("$.sector").value("Tech"));
+            buy(1, market, id, "0.5", "100").andExpect(jsonPath("$.averageCost").value(109.677419));
+            holdings(market).andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].quantity").value(15.5));
+        }
+    }
+
+    @Test
+    void refusesWhatCannotBeBought() throws Exception {
+        long id = hold("US", "10");
+        buy(2, "US", id, "1", "100").andExpect(status().isNotFound());
+        buy(1, "US", id, "0", "100").andExpect(status().isBadRequest());
+        buy(1, "US", id, "1", "-1").andExpect(status().isBadRequest());
+        buy(1, "US", id, "1", "null").andExpect(status().isBadRequest());
+        holdings("US").andExpect(jsonPath("$[0].quantity").value(10));
+        jdbc.update("UPDATE stock_holdings_usa SET quantity = NULL");
+        buy(1, "US", id, "1", "100").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail", containsString("Enter the quantity")));
+    }
 }

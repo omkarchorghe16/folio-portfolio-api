@@ -4,6 +4,7 @@ import com.foliopro.api.watchlist.WatchlistMarket;
 import com.foliopro.api.holding.StockHoldingDtos.StockHoldingPositionRequest;
 import com.foliopro.api.holding.StockHoldingDtos.StockHoldingRequest;
 import com.foliopro.api.holding.StockHoldingDtos.StockHoldingResponse;
+import com.foliopro.api.holding.StockHoldingDtos.StockPurchaseRequest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -58,6 +59,18 @@ public class StockHoldingService {
         StockHoldingEntity holding = findHolding(repositoryOf(market), userId, id);
         holding.setPosition(request.quantity(), request.averageCost());
         holding.setSector(normalizeSector(request.sector()));
+        return toResponse(holding);
+    }
+
+    /** The row is locked, so that two purchases, or a purchase and a sale, at the same time both count. */
+    @Transactional
+    public StockHoldingResponse addPurchase(Long userId, String market, Long id, StockPurchaseRequest request) {
+        StockHoldingEntity holding = repositoryOf(market).findForChangeByIdAndUserId(id, userId)
+                .orElseThrow(() -> new NoSuchElementException(HOLDING_NOT_FOUND));
+        if (holding.getQuantity() == null) {
+            throw new IllegalArgumentException("Enter the quantity of " + holding.getSymbol() + " before you buy more");
+        }
+        holding.addShares(request.quantity(), request.price());
         return toResponse(holding);
     }
 

@@ -11,11 +11,14 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 
 /** One stock or ETF a user holds: total quantity (if known) and average cost per share. Prices are not stored here. */
 @MappedSuperclass
 public abstract class StockHoldingEntity {
+    private static final int COST_DECIMALS = 6;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -80,6 +83,20 @@ public abstract class StockHoldingEntity {
     public BigDecimal getAverageCost() { return averageCost; }
     public String getSector() { return sector; }
     public void setSector(String sector) { this.sector = sector; }
+
+    /** The average cost becomes that of all shares together. Only for a holding with a quantity. */
+    void addShares(BigDecimal more, BigDecimal costOfEach) {
+        setPosition(quantity.add(more), averageOf(quantity, averageCost, more, costOfEach));
+    }
+
+    static BigDecimal averageOf(BigDecimal firstQuantity, BigDecimal firstCost,
+                                BigDecimal secondQuantity, BigDecimal secondCost) {
+        if (firstCost.compareTo(secondCost) == 0) {
+            return firstCost;
+        }
+        return firstQuantity.multiply(firstCost).add(secondQuantity.multiply(secondCost))
+                .divide(firstQuantity.add(secondQuantity), COST_DECIMALS, RoundingMode.HALF_UP);
+    }
 
     public void setPosition(BigDecimal quantity, BigDecimal averageCost) {
         this.quantity = quantity;

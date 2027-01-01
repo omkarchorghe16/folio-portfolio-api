@@ -25,6 +25,7 @@ See [API_ENDPOINTS.md](API_ENDPOINTS.md) for a per-endpoint reference, including
 | GET, PUT | `/users/{userId}/portfolio-entries/{market}/months/{yyyy-MM}` | One month's invested amount and value per asset type. GET suggests the latest earlier month when the month is not saved and lists the user's asset types; PUT replaces the month and, with the optional `assetTypes` and `subAssetTypes`, adds, renames, hides or shows asset types and their sub asset types in the same transaction |
 | GET, POST | `/users/{userId}/stock-holdings/{market}` | List / add held stocks and ETFs (201; 409 if already held) |
 | PUT, DELETE | `/users/{userId}/stock-holdings/{market}/{id}` | Change quantity, average cost and sector / remove (204) |
+| POST | `/users/{userId}/stock-holdings/{market}/{id}/purchases` | `{"quantity": 5, "price": 130}`: add bought shares to a holding at the average cost of all its shares |
 | GET | `/users/{userId}/favorite-sectors/{market}` | IDs of the user's favorite research sectors (`us` or `india`) |
 | PUT | `/users/{userId}/favorite-sectors/{market}/{sectorId}` | `{"isFavorite": true}`: add or remove a favorite sector (204; repeating it changes nothing) |
 | GET | `/users/{userId}/favorite-ipos/{market}` | IDs of the user's favorite IPOs (`us` or `india`; an IPO id is the text id the IPO list of folio-market-feed-svc gives it) |

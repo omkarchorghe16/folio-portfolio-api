@@ -665,6 +665,44 @@
           }
         },
         {
+          "name": "Buy more of a holding",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 5,\n  \"price\": 130\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/{{userId}}/stock-holdings/US/{{holdingId}}/purchases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{userId}}",
+                "stock-holdings",
+                "US",
+                "{{holdingId}}",
+                "purchases"
+              ]
+            },
+            "description": "Adds the shares; the average cost becomes that of all shares."
+          }
+        },
+        {
           "name": "Delete stock holding (destructive)",
           "request": {
             "method": "DELETE",

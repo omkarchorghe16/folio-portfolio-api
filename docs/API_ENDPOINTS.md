@@ -473,6 +473,7 @@ folio-market-feed-svc by `symbol` (US, `fmp_stock_profiles`) or `symbol` + `exch
 | `GET` | All holdings by symbol |
 | `POST` | Add `{symbol,name,assetType,quantity?,averageCost,sector?}` (sector: name, at most 100 characters); 201, or 409 if already held. India: `.NS`/`.BO` is removed. US symbols must match what FMP accepts (`[A-Z0-9][A-Z0-9.-]{0,19}`), else 400 |
 | `PUT /{id}` | Replace `{quantity?,averageCost,sector?}` (left out: cleared); 404 if not the user's holding in that market |
+| `POST /{id}/purchases` | Buy more: `{quantity,price}` (price per share); answers with the holding, whose average cost is now that of all its shares. The row is locked first. 400 for a holding without a quantity; 404 as above |
 | `DELETE /{id}` | Remove; 204, or 404 |
 
 ### Stock sales — `StockSaleController`
