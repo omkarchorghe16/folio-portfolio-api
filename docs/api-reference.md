@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Folio Pro API** (v1). 87 endpoints. `*` marks a required parameter.
+**Folio Pro API** (v1). 91 endpoints. `*` marks a required parameter.
 
 ## Crypto page
 
@@ -44,6 +44,15 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 |---|---|---|---|---|---|
 | GET | `/api/v1/users/{userId}/favorite-sectors/{market}` | List favorite sectors | userId* (path), market* (path) |  | 200 |
 | PUT | `/api/v1/users/{userId}/favorite-sectors/{market}/{sectorId}` | Mark or unmark a sector as favorite | userId* (path), market* (path), sectorId* (path) | FavoriteSectorRequest | 204 |
+
+## Goals
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/v1/users/{userId}/goals` | List goals | userId* (path) |  | 200 |
+| POST | `/api/v1/users/{userId}/goals` | Add a goal | userId* (path) | GoalRequest | 201 |
+| PUT | `/api/v1/users/{userId}/goals/{id}` | Change a goal | userId* (path), id* (path) | GoalRequest | 200 |
+| DELETE | `/api/v1/users/{userId}/goals/{id}` | Delete a goal | userId* (path), id* (path) |  | 204 |
 
 ## IPO favorites and order
 

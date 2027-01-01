@@ -346,6 +346,80 @@
         "required" : [ "schemeCodes" ],
         "type" : "object"
       },
+      "GoalLink" : {
+        "properties" : {
+          "kind" : {
+            "enum" : [ "HOLDING", "FUND" ],
+            "type" : "string"
+          },
+          "reference" : {
+            "maxLength" : 40,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "kind", "reference" ],
+        "type" : "object"
+      },
+      "GoalRequest" : {
+        "properties" : {
+          "country" : {
+            "pattern" : "(?i)US|USA|India",
+            "type" : "string"
+          },
+          "links" : {
+            "items" : {
+              "$ref" : "#/components/schemas/GoalLink"
+            },
+            "maxItems" : 500,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "name" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "targetAmount" : {
+            "minimum" : 1,
+            "type" : "number"
+          },
+          "targetDate" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "country", "links", "name", "targetAmount", "targetDate" ],
+        "type" : "object"
+      },
+      "GoalResponse" : {
+        "properties" : {
+          "country" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "links" : {
+            "items" : {
+              "$ref" : "#/components/schemas/GoalLink"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "targetAmount" : {
+            "type" : "number"
+          },
+          "targetDate" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "HoldingRequest" : {
         "properties" : {
           "averageCost" : {
@@ -3017,6 +3091,156 @@
         "tags" : [ "Favorite sectors" ]
       }
     },
+    "/api/v1/users/{userId}/goals" : {
+      "get" : {
+        "description" : "All of the user's goals of both countries, the soonest first.",
+        "operationId" : "listGoals",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/GoalResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List goals",
+        "tags" : [ "Goals" ]
+      },
+      "post" : {
+        "description" : "links are the stocks and ETFs (by symbol) and mutual funds (by scheme code, India only) that count for it. 409 when one of them already counts for another goal of the user.",
+        "operationId" : "createGoal",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GoalRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GoalResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a goal",
+        "tags" : [ "Goals" ]
+      }
+    },
+    "/api/v1/users/{userId}/goals/{id}" : {
+      "delete" : {
+        "description" : "The holdings stay.",
+        "operationId" : "deleteGoal",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete a goal",
+        "tags" : [ "Goals" ]
+      },
+      "put" : {
+        "description" : "Replaces its values and links; the country cannot change.",
+        "operationId" : "updateGoal",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GoalRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GoalResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a goal",
+        "tags" : [ "Goals" ]
+      }
+    },
     "/api/v1/users/{userId}/ipo-order/{market}" : {
       "get" : {
         "description" : "The IPO ids from the top of the list down; empty when the user has saved no order.",
@@ -5034,6 +5258,9 @@
   "tags" : [ {
     "description" : "ETF groups (types and sectors), the ETFs in them, their order, favorites and CSV",
     "name" : "ETF page"
+  }, {
+    "description" : "What a user saves for, such as a house, and the holdings that count for it.",
+    "name" : "Goals"
   }, {
     "description" : "A user's own order of the research sector list (market: US, USA or India)",
     "name" : "Sector order"

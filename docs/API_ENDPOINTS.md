@@ -27,6 +27,8 @@ Schema is managed by Flyway (`src/main/resources/db/migration`, V1–V15). Hiber
 | `portfolio_sub_asset_types_usa`, `portfolio_sub_asset_types_india` | Many sub asset types per asset type | `id` identity, `user_id`, `country` (CHECK), `asset_type_id` NOT NULL, `code` ≤40, `name` ≤60, `is_hidden` default false, `created_at`, `updated_at`; FK(`user_id`,`asset_type_id`) → `portfolio_asset_types_*`(`user_id`,`id`); UNIQUE(`user_id`,`code`). A default asset type gets its row when its first sub asset type is added | `UsaPortfolioSubAssetTypeEntity`, `IndiaPortfolioSubAssetTypeEntity` |
 | `stock_holdings_usa`, `stock_holdings_india` | Stocks and ETFs held | `id` identity, `user_id`, `country`, `currency` (both CHECK), `symbol` ≤20, `exchange` (India only, `NSE`/`BSE`, default `NSE`), `name` ≤160, `asset_type` (`STOCK`/`ETF`), `quantity` > 0 or null (not known), `average_cost` ≥ 0, `sector` ≤100 (name, nullable), `created_at`, `updated_at`; UNIQUE(`user_id`,`symbol`), plus `exchange` for India | `UsaStockHoldingEntity`, `IndiaStockHoldingEntity` |
 | `stock_sales` | Stocks and ETFs sold, both markets (V35) | `id` identity, `user_id`, `country` (`US`/`India`), `symbol` ≤20, `name` ≤160, `asset_type`, `sector` (nullable), `sale_date`, `bought_date` (nullable), `quantity` > 0, `average_cost` ≥ 0 (at the time of the sale), `amount` (received), `created_at`, `updated_at` |
+| `goals` | What a user saves for (V36) | `id` identity, `user_id`, `country` (`US`/`India`), `name` ≤80, `target_amount` > 0 (currency of the country), `target_date`, `created_at`, `updated_at` |
+| `goal_links` | Holdings that count for a goal (V36) | `id` identity, `goal_id` FK (cascade), `user_id`, `country`, `kind` (`HOLDING`/`FUND`), `reference` ≤40; UNIQUE(`user_id`,`country`,`kind`,`reference`) |
 | `watchlist_column_preferences` | Each user's watchlist table columns and their order | PK (`user_id`,`column_key`), `display_order` ≥ 1, UNIQUE(`user_id`,`display_order`), `created_at`, `updated_at` | `WatchlistColumnPreferenceEntity` |
 | `favorite_sectors_usa`, `favorite_sectors_india` | Research sectors each user marked as favorite | `id` PK, UNIQUE(`user_id`,`sector_id`), `created_at`; no foreign key (sectors belong to folio-market-feed-svc) | `UsaFavoriteSectorEntity`, `IndiaFavoriteSectorEntity` |
 | `sector_orders_usa`, `sector_orders_india` | Each user's order of the research sector list | `id` PK, `sort_order` ≥ 1 (1 is the top), UNIQUE(`user_id`,`sector_id`), `updated_at`; no foreign key | `UsaSectorOrderEntity`, `IndiaSectorOrderEntity` |
@@ -475,6 +477,18 @@ folio-market-feed-svc by `symbol` (US, `fmp_stock_profiles`) or `symbol` + `exch
 | `PUT /{id}` | Replace `{quantity?,averageCost,sector?}` (left out: cleared); 404 if not the user's holding in that market |
 | `POST /{id}/purchases` | Buy more: `{quantity,price}` (price per share); answers with the holding, whose average cost is now that of all its shares. The row is locked first. 400 for a holding without a quantity; 404 as above |
 | `DELETE /{id}` | Remove; 204, or 404 |
+
+### Goals — `GoalController`
+
+`/api/v1/users/{userId}/goals`: what a user saves for (`goals`, `goal_links`, V36). The client works out what the linked holdings are
+worth. A link names a stock or ETF by symbol or a mutual fund by scheme code, so it stays when the holding is sold or imported again.
+
+| Endpoint | What it does |
+|---|---|
+| `GET` | All goals of both countries with their links, soonest first |
+| `POST` | `{country,name,targetAmount,targetDate,links:[{kind:HOLDING\|FUND,reference}]}`; 201. 400 for a fund in a US goal or more than 30 goals; 409 when a link already counts for another goal |
+| `PUT /{id}` | Replace values and links; 400 when the country differs, 404 if not the user's goal |
+| `DELETE /{id}` | 204; the holdings stay |
 
 ### Stock sales — `StockSaleController`
 
