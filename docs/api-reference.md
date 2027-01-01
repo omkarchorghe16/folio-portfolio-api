@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Folio Pro API** (v1). 91 endpoints. `*` marks a required parameter.
+**Folio Pro API** (v1). 92 endpoints. `*` marks a required parameter.
 
 ## Crypto page
 
@@ -138,6 +138,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 |---|---|---|---|---|---|
 | GET | `/api/v1/users/{userId}/stock-holdings/{market}` | List stock holdings | userId* (path), market* (path) |  | 200 |
 | POST | `/api/v1/users/{userId}/stock-holdings/{market}` | Add a stock holding | userId* (path), market* (path) | StockHoldingRequest | 201 |
+| PUT | `/api/v1/users/{userId}/stock-holdings/{market}` | Replace all stock holdings of a market | userId* (path), market* (path) | StockHoldingsReplaceRequest | 200 |
 | PUT | `/api/v1/users/{userId}/stock-holdings/{market}/{id}` | Change a holding's quantity, average cost and sector | userId* (path), market* (path), id* (path) | StockHoldingPositionRequest | 200 |
 | DELETE | `/api/v1/users/{userId}/stock-holdings/{market}/{id}` | Remove a stock holding | userId* (path), market* (path), id* (path) |  | 204 |
 | POST | `/api/v1/users/{userId}/stock-holdings/{market}/{id}/purchases` | Buy more of a holding | userId* (path), market* (path), id* (path) | StockPurchaseRequest | 200 |

@@ -1333,6 +1333,23 @@
         },
         "type" : "object"
       },
+      "StockHoldingsReplaceRequest" : {
+        "properties" : {
+          "holdings" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StockHoldingRequest"
+            },
+            "maxItems" : 1000,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "replaceExisting" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "holdings" ],
+        "type" : "object"
+      },
       "StockPurchaseRequest" : {
         "properties" : {
           "price" : {
@@ -4126,6 +4143,54 @@
           }
         },
         "summary" : "Add a stock holding",
+        "tags" : [ "Stock holdings" ]
+      },
+      "put" : {
+        "description" : "For an import: deletes the user's holdings in the market and saves the given list, all or nothing. 409 when there are holdings and replaceExisting is not true. Sales are kept. A holding without a sector keeps the one its symbol had.",
+        "operationId" : "replaceHoldings",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StockHoldingsReplaceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/StockHoldingResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Replace all stock holdings of a market",
         "tags" : [ "Stock holdings" ]
       }
     },

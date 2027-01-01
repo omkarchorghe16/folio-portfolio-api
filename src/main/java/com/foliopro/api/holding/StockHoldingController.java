@@ -3,6 +3,7 @@ package com.foliopro.api.holding;
 import com.foliopro.api.holding.StockHoldingDtos.StockHoldingPositionRequest;
 import com.foliopro.api.holding.StockHoldingDtos.StockHoldingRequest;
 import com.foliopro.api.holding.StockHoldingDtos.StockHoldingResponse;
+import com.foliopro.api.holding.StockHoldingDtos.StockHoldingsReplaceRequest;
 import com.foliopro.api.holding.StockHoldingDtos.StockPurchaseRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -48,6 +49,16 @@ public class StockHoldingController {
     public StockHoldingResponse createHolding(@PathVariable @Positive Long userId, @PathVariable String market,
                                               @Valid @RequestBody StockHoldingRequest request) {
         return stockHoldingService.createHolding(userId, market, request);
+    }
+
+    @Operation(summary = "Replace all stock holdings of a market",
+            description = "For an import: deletes the user's holdings in the market and saves the given list, all or nothing. "
+                    + "409 when there are holdings and replaceExisting is not true. Sales are kept. A holding without a sector "
+                    + "keeps the one its symbol had.")
+    @PutMapping
+    public List<StockHoldingResponse> replaceHoldings(@PathVariable @Positive Long userId, @PathVariable String market,
+                                                      @Valid @RequestBody StockHoldingsReplaceRequest request) {
+        return stockHoldingService.replaceHoldings(userId, market, request);
     }
 
     @Operation(summary = "Change a holding's quantity, average cost and sector",

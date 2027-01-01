@@ -1,19 +1,23 @@
 package com.foliopro.api.holding;
 
-import com.foliopro.api.watchlist.WatchlistMarket;
 import com.foliopro.api.holding.StockHoldingDtos.StockHoldingPositionRequest;
 import com.foliopro.api.holding.StockHoldingDtos.StockHoldingRequest;
 import com.foliopro.api.holding.StockHoldingDtos.StockHoldingResponse;
+import com.foliopro.api.holding.StockHoldingDtos.StockHoldingsReplaceRequest;
 import com.foliopro.api.holding.StockHoldingDtos.StockPurchaseRequest;
+import com.foliopro.api.watchlist.WatchlistMarket;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.TreeMap;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
@@ -53,6 +57,17 @@ public class StockHoldingService {
                 : saveNewHolding(indiaStockHoldingRepository, IndiaStockHoldingEntity::new, userId, symbol, request);
     }
 
+    /**
+     * The list becomes all of the user's holdings in the market; when one row is refused nothing changes. Sales stay.
+     * Fails with 409 when holdings would be deleted and the request does not say that they may be.
+     */
+    @Transactional
+    public List<StockHoldingResponse> replaceHoldings(Long userId, String market, StockHoldingsReplaceRequest request) {
+        return WatchlistMarket.isUs(market)
+                ? replaceAll(usaStockHoldingRepository, UsaStockHoldingEntity::new, userId, market, request)
+                : replaceAll(indiaStockHoldingRepository, IndiaStockHoldingEntity::new, userId, market, request);
+    }
+
     @Transactional
     public StockHoldingResponse updateHoldingPosition(Long userId, String market, Long id,
                                                       StockHoldingPositionRequest request) {
@@ -79,19 +94,53 @@ public class StockHoldingService {
         deleteOwnedHolding(repositoryOf(market), userId, id);
     }
 
-    private <T extends StockHoldingEntity> StockHoldingResponse saveNewHolding(
-            StockHoldingRepository<T> repository, Supplier<T> newHolding, Long userId, String symbol,
-            StockHoldingRequest request) {
-        if (repository.existsByUserIdAndSymbol(userId, symbol)) {
-            throw alreadyHeld(symbol);
+    private <T extends StockHoldingEntity> List<StockHoldingResponse> replaceAll(
+            StockHoldingRepository<T> repository, Supplier<T> newHolding, Long userId, String market,
+            StockHoldingsReplaceRequest request) {
+        List<T> existing = repository.findByUserIdOrderBySymbolAsc(userId);
+        if (!existing.isEmpty() && !request.replaceExisting()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "You already have holdings here. Confirm that they may be replaced");
         }
-        T holding = newHolding.get();
+        Map<String, String> sectors = new HashMap<>();
+        existing.forEach(holding -> sectors.put(holding.getSymbol(), holding.getSector()));
+        Map<String, T> replacements = new TreeMap<>();
+        for (StockHoldingRequest row : request.holdings()) {
+            String symbol = normalizeSymbol(row.symbol(), market);
+            T holding = fill(newHolding.get(), userId, symbol, row);
+            if (holding.getSector() == null) {
+                holding.setSector(sectors.get(symbol));
+            }
+            if (replacements.put(symbol, holding) != null) {
+                throw new IllegalArgumentException(symbol + " is in the list more than once");
+            }
+        }
+        // At once, so that a symbol in both lists does not meet its old row.
+        repository.deleteAllInBatch(existing);
+        try {
+            return repository.saveAllAndFlush(replacements.values()).stream().map(StockHoldingService::toResponse).toList();
+        } catch (DataIntegrityViolationException exception) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Your holdings changed at the same time. Try again");
+        }
+    }
+
+    private static <T extends StockHoldingEntity> T fill(T holding, Long userId, String symbol, StockHoldingRequest request) {
         holding.setUserId(userId);
         holding.setSymbol(symbol);
         holding.setName(request.name().trim());
         holding.setAssetType(request.assetType());
         holding.setPosition(request.quantity(), request.averageCost());
         holding.setSector(normalizeSector(request.sector()));
+        return holding;
+    }
+
+    private <T extends StockHoldingEntity> StockHoldingResponse saveNewHolding(
+            StockHoldingRepository<T> repository, Supplier<T> newHolding, Long userId, String symbol,
+            StockHoldingRequest request) {
+        if (repository.existsByUserIdAndSymbol(userId, symbol)) {
+            throw alreadyHeld(symbol);
+        }
+        T holding = fill(newHolding.get(), userId, symbol, request);
         try {
             return toResponse(repository.saveAndFlush(holding));
         } catch (DataIntegrityViolationException exception) {

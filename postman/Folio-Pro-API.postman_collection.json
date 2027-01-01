@@ -703,6 +703,37 @@
           }
         },
         {
+          "name": "Replace all holdings of a market (destructive)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"holdings\": [\n    {\"symbol\": \"CHIP\", \"name\": \"Chip Maker Inc\", \"assetType\": \"STOCK\", \"quantity\": 5, \"averageCost\": 130}\n  ],\n  \"replaceExisting\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/{{userId}}/stock-holdings/US",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "{{userId}}",
+                "stock-holdings",
+                "US"
+              ]
+            },
+            "description": "The list becomes all holdings of the market. 409 when there are holdings already and replaceExisting is not true."
+          }
+        },
+        {
           "name": "Delete stock holding (destructive)",
           "request": {
             "method": "DELETE",
